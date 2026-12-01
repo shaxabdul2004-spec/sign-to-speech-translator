@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-to-Speech Translator</title>
+<meta name="description" content="Spell words with sign-language letters in front of your camera and hear them spoken. Runs entirely in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#121419);--card:light-dark(#ffffff,#1c1f27);--sunk:light-dark(#e8ebf2,#272b35);--line:light-dark(#dde1ea,#2d313c);--ink:light-dark(#141821,#f1f2f5);--muted:light-dark(#5b6373,#9aa1ae);--green:light-dark(#11994f,#4cd47a);--yellow:light-dark(#c98f00,#ffd23f);--blue:light-dark(#2f6bff,#5b8cff);--red:light-dark(#d93d3d,#ff6767)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:24px max(4vw,16px) 40px}
+h1,h2{font-family:Outfit,Inter,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(28px,4vw,40px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{color:var(--muted);margin:6px 0 20px;max-width:68ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.label{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
+.stage{position:relative;aspect-ratio:4/3;background:#0d0f14;border-radius:14px;overflow:hidden}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:#f1f2f5;background:radial-gradient(circle at 50% 40%,#232836,#0d0f14)}
+.start p{margin:0;max-width:40ch;color:#b9bfcb;font-size:15px}
+.hand-art{width:110px;height:110px}
+button{font:600 15px Inter,system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.primary{background:var(--blue);color:#fff;font-size:17px;padding:12px 26px}
+.primary:disabled{opacity:.6;cursor:wait}
+.now{display:flex;align-items:center;gap:14px}
+.big{font:700 64px/1 Outfit,Inter,sans-serif;color:var(--green);min-width:1.2em}
+.big.idle{color:var(--muted)}
+.status{font-size:15px}
+.bar{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden;margin-top:12px}
+.bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .08s linear}
+.word{font:700 34px/1.2 ui-monospace,Consolas,monospace;color:var(--yellow);overflow-wrap:anywhere;min-height:42px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.speak{background:var(--green);color:#0b1a10}
+.del{background:var(--yellow);color:#1d1500}
+.clr{background:var(--red);color:#fff}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+select{width:100%;font:15px Inter,system-ui,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);min-height:44px}
+.side{display:grid;gap:14px}
+ol.history{margin:0;padding-left:20px;max-height:150px;overflow:auto}
+ol.history li{padding:2px 0}
+.empty{color:var(--muted);font-size:14px;margin:0}
+.guide{margin-top:18px}
+.letters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.letters button{width:44px;padding:0;background:var(--sunk);color:var(--ink);font:700 17px Outfit,Inter,sans-serif}
+.letters button[aria-pressed=true]{background:var(--blue);color:#fff}
+.tip{margin:0;font-size:15px}
+.foot{margin-top:22px;font-size:13px;color:var(--muted)}
+.foot a{color:var(--blue)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.big{font-size:52px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sign-to-Speech Translator</h1>
+  <p class="lead">Spell words with sign-language letters in front of your camera. Hold each sign until the yellow bar fills, then lower your hands to hear the whole word. Use one hand or both.</p>
+
+  <div class="grid">
+    <div>
+      <div class="stage" id="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="canvas"></canvas>
+        <div class="start" id="start">
+          <svg class="hand-art" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="56" fill="#2f6bff" opacity=".18"/>
+            <g fill="#ffd23f"><rect x="40" y="52" width="40" height="44" rx="14"/><rect x="41" y="22" width="9" height="40" rx="4.5"/><rect x="52" y="16" width="9" height="44" rx="4.5"/><rect x="63" y="20" width="9" height="40" rx="4.5"/><rect x="72" y="30" width="8" height="32" rx="4"/><rect x="26" y="50" width="22" height="9" rx="4.5" transform="rotate(-35 37 54)"/></g>
+          </svg>
+          <button class="primary" id="startBtn" disabled>Loading the AI…</button>
+          <p id="startNote">Your video stays on your device. Nothing is uploaded.</p>
+        </div>
+      </div>
+
+      <section class="card guide" aria-labelledby="guideTitle">
+        <h2 class="label" id="guideTitle">Signs it knows: tap one to see how to make it</h2>
+        <div class="letters" id="letters"></div>
+        <p class="tip" id="tip">Tip: face your palm to the camera and keep your hand fully in view.</p>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="card" aria-live="polite">
+        <p class="label">Seeing now</p>
+        <div class="now"><div class="big idle" id="seen">–</div><div class="status" id="status">Press “Start camera” to begin</div></div>
+        <div class="bar" title="Hold steady until this fills"><i id="hold"></i></div>
+      </section>
+
+      <section class="card">
+        <p class="label">Your word</p>
+        <div class="word" id="word">_</div>
+        <div class="row">
+          <button class="speak" id="speakBtn">Speak</button>
+          <button class="del" id="delBtn">Delete</button>
+          <button class="clr" id="clrBtn">Clear</button>
+        </div>
+        <p class="hint">Keys: Space speaks · Backspace deletes</p>
+      </section>
+
+      <section class="card">
+        <label class="label" for="voice">Voice</label>
+        <select id="voice"><option>Default voice</option></select>
+      </section>
+
+      <section class="card">
+        <p class="label">Spoken words</p>
+        <p class="empty" id="noHistory">Words you finish will appear here.</p>
+        <ol class="history" id="history"></ol>
+      </section>
+    </aside>
+  </div>
+
+  <p class="foot">Recognises 12 static letters of the American Sign Language alphabet, trained on one person’s hand, so it works best in good light with a plain background. Built with MediaPipe and a small neural network. <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>.</p>
+</div>
+
+<script type="module">
+import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const SURE = 0.7, HOLD_MS = 500, LOWER_MS = 270, FINISH_MS = 1500;
+// Test-only: when opened from this computer, report progress to the local test server's log
+const report = msg => { if (location.hostname === "localhost") fetch("/__log?" + encodeURIComponent(msg)).catch(() => {}); };
+window.addEventListener("error", e => report("error: " + e.message));
+window.addEventListener("unhandledrejection", e => report("rejection: " + (e.reason && (e.reason.name + " " + e.reason.message))));
+report("script started, browser: " + navigator.userAgent);
+const TIPS = {
+  A: "Make a fist. Rest your thumb against the side of your index finger.",
+  B: "Flat hand, fingers together pointing up. Fold your thumb across your palm.",
+  C: "Curve your fingers and thumb into a C, as if holding a cup.",
+  D: "Index finger up. The other fingers touch your thumb in a small circle.",
+  F: "The OK sign: thumb and index finger touch, the other three fingers up.",
+  I: "Make a fist with only your little finger up.",
+  L: "Index finger up and thumb out to the side, like the letter L.",
+  O: "Touch all your fingertips to your thumb to make an O.",
+  U: "Index and middle fingers up and pressed together.",
+  V: "The peace sign: index and middle fingers up and apart.",
+  W: "Index, middle and ring fingers up and spread apart.",
+  Y: "Thumb and little finger out, the other fingers curled.",
+};
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const $ = id => document.getElementById(id);
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+
+let model = null, landmarker = null, voices = [], voice = null;
+let word = "", history = [], noHandSince = null;
+const newSlot = () => ({ last: null, since: 0, added: null, missingSince: 0 });
+let slots = [newSlot(), newSlot()];
+
+/* ---------- the AI: same maths as export_web_model.py (x and y only) ---------- */
+function normalize(points) {
+  const w = points[0], out = [];
+  for (const p of points) out.push(p.x - w.x, p.y - w.y);
+  const biggest = Math.max(...out.map(Math.abs));
+  return biggest > 0 ? out.map(v => v / biggest) : out;
+}
+function predict(input) {
+  let a = input;
+  model.layers.forEach((layer, n) => {
+    const z = layer.biases.slice();
+    for (let i = 0; i < a.length; i++) {
+      const row = layer.weights[i], v = a[i];
+      if (v !== 0) for (let j = 0; j < z.length; j++) z[j] += v * row[j];
+    }
+    a = n < model.layers.length - 1 ? z.map(v => Math.max(0, v)) : z;
+  });
+  const top = Math.max(...a), e = a.map(v => Math.exp(v - top)), sum = e.reduce((s, v) => s + v, 0);
+  return e.map(v => v / sum);
+}
+function guess(points) {  // try the hand as-is and mirrored, so either hand works
+  const mirrored = points.map(p => ({ x: 1 - p.x, y: p.y, z: p.z }));
+  let best = { letter: null, sure: 0 };
+  for (const pts of [points, mirrored]) {
+    const chances = predict(normalize(pts));
+    const i = chances.indexOf(Math.max(...chances));
+    if (chances[i] > best.sure) best = { letter: model.letters[i], sure: chances[i] };
+  }
+  return best;
+}
+
+/* ---------- speech ---------- */
+function say(text) {
+  if (!("speechSynthesis" in window) || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.rate = 0.95;
+  speechSynthesis.speak(u);
+}
+function loadVoices() {
+  if (!("speechSynthesis" in window)) { $("voice").disabled = true; return; }
+  const all = speechSynthesis.getVoices();
+  voices = all.filter(v => v.lang.toLowerCase().startsWith("en"));
+  if (!voices.length) voices = all;
+  if (!voices.length) return;
+  let saved = null;
+  try { saved = localStorage.getItem("voice"); } catch {}
+  const select = $("voice");
+  select.innerHTML = "";
+  voices.forEach((v, i) => {
+    const o = document.createElement("option");
+    o.value = i; o.textContent = `${v.name} (${v.lang})`;
+    select.append(o);
+  });
+  const pick = Math.max(0, voices.findIndex(v => v.name === saved));
+  select.value = pick; voice = voices[pick];
+}
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+$("voice").addEventListener("change", e => {
+  voice = voices[+e.target.value];
+  try { localStorage.setItem("voice", voice.name); } catch {}
+  say("Hello! This is my voice.");
+});
+
+/* ---------- word controls ---------- */
+function speakWord() {
+  if (!word) return;
+  const spoken = word.toLowerCase();
+  history.unshift(spoken);
+  say(spoken);
+  word = "";
+  renderHistory();
+}
+function deleteLetter() { word = word.slice(0, -1); slots.forEach(s => s.added = null); }
+function clearWord() { word = ""; slots.forEach(s => s.added = null); }
+function renderHistory() {
+  const list = $("history");
+  list.innerHTML = "";
+  history.slice(0, 30).forEach(w => { const li = document.createElement("li"); li.textContent = w; list.append(li); });
+  $("noHistory").hidden = history.length > 0;
+}
+$("speakBtn").onclick = speakWord;
+$("delBtn").onclick = deleteLetter;
+$("clrBtn").onclick = clearWord;
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.code === "Space") { e.preventDefault(); speakWord(); }
+  if (e.code === "Backspace") { e.preventDefault(); deleteLetter(); }
+});
+
+/* ---------- sign guide ---------- */
+function buildGuide() {
+  const box = $("letters");
+  model.letters.forEach(letter => {
+    const b = document.createElement("button");
+    b.textContent = letter;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => {
+      box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+      $("tip").textContent = `${letter}: ${TIPS[letter] || "No tip yet."}`;
+    };
+    box.append(b);
+  });
+}
+
+/* ---------- drawing ---------- */
+function drawHand(pts, letter, hold) {
+  const W = canvas.width, H = canvas.height;
+  const xy = pts.map(p => [p.x * W, p.y * H]);
+  ctx.lineWidth = Math.max(2, W / 300); ctx.strokeStyle = "rgba(255,255,255,.9)";
+  for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(...xy[a]); ctx.lineTo(...xy[b]); ctx.stroke(); }
+  ctx.fillStyle = "#4cd47a";
+  for (const [x, y] of xy) { ctx.beginPath(); ctx.arc(x, y, Math.max(3, W / 180), 0, 7); ctx.fill(); }
+  const left = Math.min(...xy.map(p => p[0])), top = Math.max(Math.min(...xy.map(p => p[1])) - 22, 40);
+  const color = hold >= 1 ? "#4cd47a" : "#ffd23f", size = Math.round(W / 16);
+  ctx.font = `700 ${size}px Outfit, Inter, sans-serif`;
+  ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(letter || "?", left, top);
+  ctx.fillStyle = color; ctx.fillText(letter || "?", left, top);
+  ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(left, top + 8, 70, 7);
+  ctx.fillStyle = color; ctx.fillRect(left, top + 8, 70 * Math.min(hold, 1), 7);
+}
+
+/* ---------- the main loop ---------- */
+function assign(hands) {
+  const present = s => s.missingSince === null;
+  if (hands.length >= 2) {
+    const [l, r] = hands.slice(0, 2).sort((a, b) => a[0].x - b[0].x);
+    return [l, r];
+  }
+  if (hands.length === 1) {
+    if (present(slots[1]) && !present(slots[0])) return [null, hands[0]];
+    if (present(slots[0])) return [hands[0], null];
+    return hands[0][0].x < 0.5 ? [hands[0], null] : [null, hands[0]];
+  }
+  return [null, null];
+}
+
+let lastVideoTime = -1;
+function frame() {
+  requestAnimationFrame(frame);
+  if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
+  lastVideoTime = video.currentTime;
+  const now = performance.now();
+  if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const result = landmarker.detectForVideo(video, now);
+  const hands = (result.landmarks || []).map(h => h.map(p => ({ x: 1 - p.x, y: p.y, z: p.z })));  // mirror, like the Python app
+  const assigned = assign(hands);
+  const shown = [], added = [];
+  let bestHold = 0, any = false;
+
+  slots.forEach((slot, n) => {
+    const pts = assigned[n];
+    if (!pts) {
+      if (slot.missingSince === null) slot.missingSince = now;
+      if (now - slot.missingSince >= LOWER_MS) slot.added = null;
+      slot.last = null;
+      return;
+    }
+    any = true;
+    slot.missingSince = null;
+    const g = guess(pts);
+    const letter = g.sure > SURE ? g.letter : null;
+    if (letter !== slot.last) { slot.last = letter; slot.since = now; }
+    const held = now - slot.since;
+    if (letter && held >= HOLD_MS && letter !== slot.added) { slot.added = letter; added.push(letter); }
+    const hold = letter && letter === slot.added ? 1 : letter ? Math.min(held / HOLD_MS, 1) : 0;
+    bestHold = Math.max(bestHold, hold);
+    if (letter) shown.push(letter);
+    drawHand(pts, letter, hold);
+  });
+
+  for (const letter of added) { word += letter; say(letter); report("added " + letter); }
+  if (any) noHandSince = null;
+  else if (noHandSince === null) noHandSince = now;
+  else if (word && now - noHandSince >= FINISH_MS) speakWord();
+
+  const seen = $("seen");
+  seen.textContent = shown.join(" ") || "–";
+  seen.classList.toggle("idle", !shown.length);
+  $("status").textContent = !any ? (word ? "Keep your hands away to finish the word…" : "Show your hand to the camera")
+    : !shown.length ? "Not sure – try adjusting your hand"
+    : bestHold < 1 ? "Hold steady…" : "Added! Lower your hand for the next letter";
+  $("hold").style.width = `${bestHold * 100}%`;
+  $("word").textContent = word + "_";
+}
+
+/* ---------- start-up ---------- */
+async function load() {
+  const slow = setTimeout(() => {
+    $("startNote").textContent = "Still loading… the first time downloads about 15 MB. If nothing changes in a minute, refresh the page.";
+    report("still loading after 25 s");
+  }, 25000);
+  try {
+    const [m, files] = await Promise.all([
+      fetch("model.json").then(r => { if (!r.ok) throw new Error("model.json missing"); return r.json(); }),
+      FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"),
+    ]);
+    model = m;
+    landmarker = await HandLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" },
+      runningMode: "VIDEO", numHands: 2,
+      minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3,
+    });
+    clearTimeout(slow);
+    $("startNote").textContent = "Your video stays on your device. Nothing is uploaded.";
+    buildGuide();
+    $("startBtn").disabled = false;
+    $("startBtn").textContent = "Start camera";
+    report("AI loaded, Start button enabled");
+  } catch (err) {
+    clearTimeout(slow);
+    report("load failed: " + err.name + " " + err.message);
+    $("startBtn").textContent = "Could not load";
+    $("startNote").textContent = "The AI failed to load. Check your internet connection and refresh the page.";
+    console.error(err);
+  }
+}
+$("startBtn").onclick = async () => {
+  report("Start clicked");
+  $("startBtn").disabled = true;
+  $("startBtn").textContent = "Starting camera…";
+  try {
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 }, audio: false });
+    await video.play();
+    report("camera running " + video.videoWidth + "x" + video.videoHeight);
+    $("start").hidden = true;
+    $("status").textContent = "Show your hand to the camera";
+    requestAnimationFrame(frame);
+  } catch (err) {
+    report("camera failed: " + err.name + " " + err.message);
+    $("startBtn").disabled = false;
+    $("startBtn").textContent = "Try again";
+    $("startNote").textContent = err.name === "NotAllowedError"
+      ? "Camera permission was blocked. Allow the camera in your browser's address bar, then try again."
+      : "No camera found, or another app is using it. Close other camera apps and try again.";
+  }
+};
+renderHistory();
+load();
+</script>
+</body>
+</html>

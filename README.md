@@ -4,10 +4,18 @@ A real-time program that reads sign-language letters from a webcam, builds them 
 
 ## Features
 
-- Tracks one hand live with MediaPipe (21 points)
+- Desktop app with live camera view, status hints, word history and a built-in sign guide
+- Tracks both hands at once with MediaPipe (21 points per hand); either hand can sign
 - Recognizes 12 static letters of the American Sign Language alphabet: **A B C D F I L O U V W Y**
 - Spelling mode: signed letters join into a word, which is then spoken
+- Two voices (Zira and David)
 - Speech runs in a separate process, so the video does not freeze
+
+## Try it in your browser
+
+**Live demo:** https://shaxabdul2004-spec.github.io/sign-to-speech-translator/
+
+The web version in `docs/` runs entirely in the browser (Chrome or Edge recommended): MediaPipe finds the hand, a small neural network exported from this project guesses the letter, and the browser's built-in speech reads it aloud. The camera video never leaves the device.
 
 ## How it works
 
@@ -35,15 +43,19 @@ Run these commands from the project folder.
 
 ```
 .venv\Scripts\python.exe train_model.py
-.venv\Scripts\python.exe translator.py
+.venv\Scripts\python.exe app.py
 ```
+
+`translator.py` is a simpler version in a plain OpenCV window (Tab switches voice there).
 
 | Action | How |
 |---|---|
-| Add a letter | Hold the sign for about half a second |
+| Add a letter | Hold the sign until the yellow bar fills (about half a second) |
+| Two letters at once | Show one with each hand; the left one on screen is added first |
 | Double letter | Lower your hand briefly, then show the sign again |
-| Finish a word | Keep your hand out of view for about 2 seconds |
-| Delete a letter | Backspace |
+| Finish a word | Keep your hands out of view for about 2 seconds, or press Space |
+| Delete a letter | Backspace or the Delete button |
+| Change voice | Voice menu |
 | Quit | Esc |
 
 ## Record your own signs
@@ -61,8 +73,13 @@ Hold a sign and hold down its letter key (English keyboard layout) to save sampl
 | `record_data.py` | Saves hand samples to `data.csv` |
 | `features.py` | Normalizes the hand points |
 | `train_model.py` | Trains the model and saves `model.pkl` |
-| `translator.py` | Live translator with spelling mode |
+| `app.py` | The desktop app (Tkinter) |
+| `engine.py` | Hand detection, letter guessing and spelling logic |
+| `ui.py` | Drawing on the camera picture |
+| `translator.py` | Simple OpenCV-window version |
 | `speech.py`, `speaker.py` | Speech output |
+| `export_web_model.py` | Trains a small neural network and saves `docs/model.json` for the website |
+| `docs/` | The web version (`index.html` + `model.json`), published with GitHub Pages |
 | `webcam.py`, `hand_tracker.py` | Early learning steps |
 
 ## Results and limitations

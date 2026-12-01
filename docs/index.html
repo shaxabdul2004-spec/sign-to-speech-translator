@@ -107,6 +107,8 @@ ol.history li{padding:2px 0}
       <section class="card">
         <label class="label" for="voice">Voice</label>
         <select id="voice"><option>Default voice</option></select>
+        <button class="del" id="testVoice" style="margin-top:8px;width:100%">Hear this voice</button>
+        <p class="hint" id="voiceNote" hidden>For the most natural voices, open this page in Microsoft Edge or Google Chrome.</p>
       </section>
 
       <section class="card">
@@ -187,9 +189,25 @@ function guess(points) {  // try the hand as-is and mirrored, so either hand wor
 function say(text) {
   if (!("speechSynthesis" in window) || !text) return;
   const u = new SpeechSynthesisUtterance(text);
-  if (voice) u.voice = voice;
-  u.rate = 0.95;
+  if (voice) { u.voice = voice; u.lang = voice.lang; }
+  u.rate = 1;
+  u.pitch = 1;
   speechSynthesis.speak(u);
+}
+const isNatural = v => /natural|neural/i.test(v.name);
+function voiceScore(v) {  // higher = sounds more human
+  let score = 0;
+  if (isNatural(v)) score += 100;              // Edge's neural voices (Aria, Jenny, Guy...)
+  if (/google/i.test(v.name)) score += 50;     // Chrome's online Google voices
+  if (/online/i.test(v.name)) score += 20;
+  if (!v.localService) score += 10;            // cloud voices are usually better
+  if (/^en-(US|GB)/i.test(v.lang)) score += 5;
+  return score;
+}
+function niceName(v) {
+  const region = { "en-US": "US", "en-GB": "UK", "en-AU": "Australia", "en-CA": "Canada", "en-IN": "India", "en-IE": "Ireland", "en-NZ": "New Zealand", "en-ZA": "South Africa" }[v.lang] || v.lang;
+  const name = v.name.replace(/^Microsoft\s+/i, "").replace(/\s*Online.*$/i, "").replace(/\s*-\s*English.*$/i, "").trim();
+  return `${name} (${region})`;
 }
 function loadVoices() {
   if (!("speechSynthesis" in window)) { $("voice").disabled = true; return; }
@@ -197,24 +215,37 @@ function loadVoices() {
   voices = all.filter(v => v.lang.toLowerCase().startsWith("en"));
   if (!voices.length) voices = all;
   if (!voices.length) return;
+  voices.sort((a, b) => voiceScore(b) - voiceScore(a));
   let saved = null;
-  try { saved = localStorage.getItem("voice"); } catch {}
+  try { saved = localStorage.getItem("voice2"); } catch {}
   const select = $("voice");
   select.innerHTML = "";
-  voices.forEach((v, i) => {
-    const o = document.createElement("option");
-    o.value = i; o.textContent = `${v.name} (${v.lang})`;
-    select.append(o);
-  });
-  const pick = Math.max(0, voices.findIndex(v => v.name === saved));
+  const groups = [["Natural, human-like voices", voices.filter(v => voiceScore(v) >= 50)],
+                  ["Basic voices", voices.filter(v => voiceScore(v) < 50)]];
+  for (const [title, list] of groups) {
+    if (!list.length) continue;
+    const g = document.createElement("optgroup");
+    g.label = title;
+    for (const v of list) {
+      const o = document.createElement("option");
+      o.value = voices.indexOf(v); o.textContent = niceName(v);
+      g.append(o);
+    }
+    select.append(g);
+  }
+  const savedIndex = voices.findIndex(v => v.name === saved);
+  const pick = savedIndex >= 0 ? savedIndex : 0;  // best-sounding voice by default
   select.value = pick; voice = voices[pick];
+  $("voiceNote").hidden = voices.some(v => voiceScore(v) >= 50);
 }
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 $("voice").addEventListener("change", e => {
   voice = voices[+e.target.value];
-  try { localStorage.setItem("voice", voice.name); } catch {}
-  say("Hello! This is my voice.");
+  try { localStorage.setItem("voice2", voice.name); } catch {}
+  speechSynthesis.cancel();
+  say("Hi! This is how I sound.");
 });
+$("testVoice").onclick = () => { speechSynthesis.cancel(); say("Hi! This is how I sound."); };
 
 /* ---------- word controls ---------- */
 function speakWord() {

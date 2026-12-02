@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>SignSpeak AI – Project</title>
 <meta name="description" content="How SignSpeak AI works: a browser app that recognises the ASL fingerspelling alphabet from a webcam and speaks the words. Architecture, dataset, evaluation and limitations.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -12,8 +13,8 @@
 <script>try{const t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 <style>
 :root{--bg:#090e1c;--card:#121b31;--sunk:#0b1224;--line:#1f2b47;--ink:#eef2ff;--muted:#a3aec9;--accent:#2563eb;--accent2:#60a5fa;--good:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
-:root[data-theme=light]{--bg:#eef2f9;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#4b5672;--accent:#2563eb;--accent2:#1d4ed8;--good:#047857;--warn:#92400e;--bad:#b91c1c;color-scheme:light}
-@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef2f9;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#4b5672;--accent:#2563eb;--accent2:#1d4ed8;--good:#047857;--warn:#92400e;--bad:#b91c1c;color-scheme:light}}
+:root[data-theme=light]{--bg:#eef2f9;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#4b5672;--accent:#2563eb;--accent2:#1d4ed8;--good:#047857;--warn:#92400e;--bad:#b91c1c;color-scheme:only light}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef2f9;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#4b5672;--accent:#2563eb;--accent2:#1d4ed8;--good:#047857;--warn:#92400e;--bad:#b91c1c;color-scheme:only light}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

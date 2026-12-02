@@ -128,7 +128,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
       <p class="sub">SignSpeak AI turns fingerspelled letters into speech. The user signs letters in front of a camera; each recognised letter is added to a sentence, finished words are spoken, and the whole sentence is read out when the user lowers their hands.</p>
       <div class="grid g4" id="stats">
         <div class="card stat"><b>26</b><span>ASL letters (24 hand shapes + J and Z by movement)</span></div>
-        <div class="card stat"><b id="sSamples">6,640</b><span>recorded hand samples</span></div>
+        <div class="card stat"><b id="sSamples">6,791</b><span>recorded hand samples</span></div>
         <div class="card stat"><b id="sAcc">–</b><span>held-out accuracy (web model, same signer)</span></div>
         <div class="card stat"><b>0</b><span>video frames uploaded – all processing is local</span></div>
       </div>
@@ -231,10 +231,10 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
       <h2 id="h-data">Dataset</h2>
       <p class="sub">Recorded for this project with <code>record_data.py</code>: hold a sign, hold its letter key, and every frame with a detected hand is saved as one row of <code>data.csv</code> – the label followed by 63 numbers (x, y, z for 21 landmarks, normalised to the image size).</p>
       <div class="grid g4">
-        <div class="card stat"><b id="dSamples">6,640</b><span>samples</span></div>
+        <div class="card stat"><b id="dSamples">6,791</b><span>samples</span></div>
         <div class="card stat"><b>24</b><span>static letters (all except J, Z)</span></div>
         <div class="card stat"><b>1</b><span>signer, one webcam, indoor light</span></div>
-        <div class="card stat"><b id="dRange">201–407</b><span>samples per letter</span></div>
+        <div class="card stat"><b id="dRange">246–407</b><span>samples per letter</span></div>
       </div>
       <div class="card" style="margin-top:16px">
         <h3>Samples per letter</h3>
@@ -278,7 +278,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
       <div class="grid g2">
         <div class="card"><h3>Data and accuracy</h3><ul class="clean">
           <li><b>One signer.</b> Accuracy for other hands, skin tones, ages and cameras is unmeasured and clearly lower (see the check above).</li>
-          <li><b>Similar shapes:</b> the few test mistakes were W/B and P/O (web) and U/V, N/M (desktop). On another person's hand, A was read as S and D, G as X.</li>
+          <li><b>Similar shapes:</b> the few test mistakes involve U/R/W/X (web) and U/V, M/N (desktop). On another person's hand, A was read as S and D, G as X.</li>
           <li><b>J and Z</b> use hand-tuned motion rules that have not been validated on recordings; the desktop app does not recognise them.</li>
           <li>Lighting, busy backgrounds and hands at the frame edge reduce reliability.</li>
         </ul></div>

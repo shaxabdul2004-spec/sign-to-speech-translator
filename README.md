@@ -110,9 +110,9 @@ Recorded for this project with `record_data.py`: hold a sign, hold its letter ke
 
 | | |
 |---|---|
-| Samples | **6,640** |
+| Samples | **6,791** |
 | Letters | 24 static letters (A–Y without J) |
-| Samples per letter | 201–407 |
+| Samples per letter | 246–407 |
 | Signers | **1** (one webcam, indoor light) |
 
 ## Evaluation
@@ -121,10 +121,10 @@ Reproduce with `.venv\Scripts\python.exe evaluate.py` (writes `docs/evaluation.j
 
 | Model | Test accuracy | Mirrored (left hand) | 5-fold cross-validation |
 |---|---|---|---|
-| Web (MLP, x/y) | **99.9%** | 99.8% | 99.6% ± 0.2% |
-| Desktop (Random Forest, x/y/z) | **99.6%** | 99.5% | 99.4% ± 0.1% |
+| Web (MLP, x/y) | **99.6%** | 99.7% | 99.7% ± 0.1% |
+| Desktop (Random Forest, x/y/z) | **99.3%** | 99.2% | 99.3% ± 0.2% |
 
-The test set is a stratified 20% held out from training (1,328 samples). "Mirrored" is the same test set flipped left-to-right. Most common mix-ups (web model): W read as B (2×), P read as O (2×), V read as W (1×).
+The test set is a stratified 20% held out from training (1,359 samples). "Mirrored" is the same test set flipped left-to-right. Most common mix-ups (web model): X read as U (2×), U read as R (2×), N read as S (1×), U read as W (1×).
 
 > **These numbers are an upper bound.** All samples come from one person in one setting, and the test samples come from the same recording sessions as the training samples.
 
@@ -133,7 +133,7 @@ The test set is a stratified 20% held out from training (1,328 samples). "Mirror
 ## Known limitations
 
 - **One signer:** accuracy for other people's hands is unmeasured and clearly lower.
-- **Similar shapes:** in testing, the few mistakes were W/B and P/O (web model), and U/V and N/M (desktop). On another person's hand, A was read as S, and D and G as X.
+- **Similar shapes:** the few test mistakes involve U/R/W/X (web model) and U/V, M/N (desktop). On another person's hand, A was read as S, and D and G as X.
 - **J and Z** use hand-tuned rules that have not been validated on recordings; the desktop app does not recognise them.
 - **Fingerspelling only:** Deaf signers mostly use whole-word signs, facial expressions and grammar. This app does not understand ASL sentences.
 - **Not tested with Deaf or hard-of-hearing users** yet, nor with a real screen-reader session.

@@ -1,10 +1,10 @@
 {
  "dataset": {
-  "samples": 6640,
+  "samples": 6791,
   "letters": 24,
   "per_letter": {
-   "A": 252,
-   "B": 201,
+   "A": 300,
+   "B": 304,
    "C": 307,
    "D": 246,
    "E": 250,
@@ -32,29 +32,29 @@
   "signers": 1
  },
  "web_model": {
-  "test_samples": 1328,
-  "accuracy": 0.9985,
-  "accuracy_mirrored": 0.9977,
-  "cv5_mean": 0.9964,
-  "cv5_std": 0.0024,
+  "test_samples": 1359,
+  "accuracy": 0.9963,
+  "accuracy_mirrored": 0.9971,
+  "cv5_mean": 0.9965,
+  "cv5_std": 0.0013,
   "per_letter": {
    "A": {
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
-    "test_samples": 51
+    "test_samples": 60
    },
    "B": {
-    "precision": 0.976,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.988,
-    "test_samples": 40
+    "f1": 1.0,
+    "test_samples": 61
    },
    "C": {
     "precision": 1.0,
     "recall": 1.0,
     "f1": 1.0,
-    "test_samples": 61
+    "test_samples": 62
    },
    "D": {
     "precision": 1.0,
@@ -112,19 +112,19 @@
    },
    "N": {
     "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
+    "recall": 0.98,
+    "f1": 0.99,
     "test_samples": 50
    },
    "O": {
-    "precision": 0.984,
-    "recall": 1.0,
+    "precision": 1.0,
+    "recall": 0.983,
     "f1": 0.992,
     "test_samples": 60
    },
    "P": {
-    "precision": 1.0,
-    "recall": 0.98,
+    "precision": 0.98,
+    "recall": 1.0,
     "f1": 0.99,
     "test_samples": 50
    },
@@ -135,185 +135,15 @@
     "test_samples": 50
    },
    "R": {
-    "precision": 1.0,
+    "precision": 0.98,
     "recall": 1.0,
-    "f1": 1.0,
+    "f1": 0.99,
     "test_samples": 50
    },
    "S": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "T": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "U": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 82
-   },
-   "V": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 79
-   },
-   "W": {
-    "precision": 1.0,
-    "recall": 0.986,
-    "f1": 0.993,
-    "test_samples": 74
-   },
-   "X": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "Y": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 61
-   }
-  },
-  "top_confusions": [
-   {
-    "true": "W",
-    "predicted": "B",
-    "count": 2
-   },
-   {
-    "true": "P",
-    "predicted": "O",
-    "count": 2
-   },
-   {
-    "true": "V",
-    "predicted": "W",
-    "count": 1
-   }
-  ]
- },
- "desktop_model": {
-  "test_samples": 1328,
-  "accuracy": 0.9962,
-  "accuracy_mirrored": 0.9947,
-  "cv5_mean": 0.9935,
-  "cv5_std": 0.0012,
-  "per_letter": {
-   "A": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 51
-   },
-   "B": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 40
-   },
-   "C": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 61
-   },
-   "D": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 49
-   },
-   "E": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "F": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 61
-   },
-   "G": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "H": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "I": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 60
-   },
-   "K": {
     "precision": 0.98,
     "recall": 1.0,
     "f1": 0.99,
-    "test_samples": 50
-   },
-   "L": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "M": {
-    "precision": 0.98,
-    "recall": 1.0,
-    "f1": 0.99,
-    "test_samples": 50
-   },
-   "N": {
-    "precision": 1.0,
-    "recall": 0.98,
-    "f1": 0.99,
-    "test_samples": 50
-   },
-   "O": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 60
-   },
-   "P": {
-    "precision": 1.0,
-    "recall": 0.98,
-    "f1": 0.99,
-    "test_samples": 50
-   },
-   "Q": {
-    "precision": 0.98,
-    "recall": 1.0,
-    "f1": 0.99,
-    "test_samples": 50
-   },
-   "R": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
-    "test_samples": 50
-   },
-   "S": {
-    "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
     "test_samples": 50
    },
    "T": {
@@ -329,9 +159,194 @@
     "test_samples": 82
    },
    "V": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 79
+   },
+   "W": {
     "precision": 0.987,
-    "recall": 0.987,
-    "f1": 0.987,
+    "recall": 1.0,
+    "f1": 0.993,
+    "test_samples": 74
+   },
+   "X": {
+    "precision": 1.0,
+    "recall": 0.98,
+    "f1": 0.99,
+    "test_samples": 50
+   },
+   "Y": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 61
+   }
+  },
+  "top_confusions": [
+   {
+    "true": "X",
+    "predicted": "U",
+    "count": 2
+   },
+   {
+    "true": "U",
+    "predicted": "R",
+    "count": 2
+   },
+   {
+    "true": "N",
+    "predicted": "S",
+    "count": 1
+   },
+   {
+    "true": "U",
+    "predicted": "W",
+    "count": 1
+   },
+   {
+    "true": "O",
+    "predicted": "P",
+    "count": 1
+   },
+   {
+    "true": "N",
+    "predicted": "A",
+    "count": 1
+   }
+  ]
+ },
+ "desktop_model": {
+  "test_samples": 1359,
+  "accuracy": 0.9926,
+  "accuracy_mirrored": 0.9919,
+  "cv5_mean": 0.9929,
+  "cv5_std": 0.0016,
+  "per_letter": {
+   "A": {
+    "precision": 0.984,
+    "recall": 1.0,
+    "f1": 0.992,
+    "test_samples": 60
+   },
+   "B": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 61
+   },
+   "C": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 62
+   },
+   "D": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 49
+   },
+   "E": {
+    "precision": 1.0,
+    "recall": 0.98,
+    "f1": 0.99,
+    "test_samples": 50
+   },
+   "F": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 61
+   },
+   "G": {
+    "precision": 0.98,
+    "recall": 1.0,
+    "f1": 0.99,
+    "test_samples": 50
+   },
+   "H": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 50
+   },
+   "I": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 60
+   },
+   "K": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 50
+   },
+   "L": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 50
+   },
+   "M": {
+    "precision": 1.0,
+    "recall": 0.98,
+    "f1": 0.99,
+    "test_samples": 50
+   },
+   "N": {
+    "precision": 0.98,
+    "recall": 1.0,
+    "f1": 0.99,
+    "test_samples": 50
+   },
+   "O": {
+    "precision": 0.984,
+    "recall": 1.0,
+    "f1": 0.992,
+    "test_samples": 60
+   },
+   "P": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 50
+   },
+   "Q": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 50
+   },
+   "R": {
+    "precision": 0.98,
+    "recall": 1.0,
+    "f1": 0.99,
+    "test_samples": 50
+   },
+   "S": {
+    "precision": 1.0,
+    "recall": 0.98,
+    "f1": 0.99,
+    "test_samples": 50
+   },
+   "T": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "test_samples": 50
+   },
+   "U": {
+    "precision": 0.987,
+    "recall": 0.939,
+    "f1": 0.963,
+    "test_samples": 82
+   },
+   "V": {
+    "precision": 0.952,
+    "recall": 1.0,
+    "f1": 0.975,
     "test_samples": 79
    },
    "W": {
@@ -342,8 +357,8 @@
    },
    "X": {
     "precision": 1.0,
-    "recall": 1.0,
-    "f1": 1.0,
+    "recall": 0.96,
+    "f1": 0.98,
     "test_samples": 50
    },
    "Y": {
@@ -357,26 +372,31 @@
    {
     "true": "U",
     "predicted": "V",
-    "count": 3
+    "count": 8
    },
    {
-    "true": "V",
+    "true": "X",
     "predicted": "U",
-    "count": 3
+    "count": 2
+   },
+   {
+    "true": "X",
+    "predicted": "G",
+    "count": 2
+   },
+   {
+    "true": "E",
+    "predicted": "O",
+    "count": 2
+   },
+   {
+    "true": "M",
+    "predicted": "N",
+    "count": 2
    },
    {
     "true": "U",
-    "predicted": "K",
-    "count": 2
-   },
-   {
-    "true": "N",
-    "predicted": "M",
-    "count": 2
-   },
-   {
-    "true": "P",
-    "predicted": "Q",
+    "predicted": "R",
     "count": 2
    }
   ]

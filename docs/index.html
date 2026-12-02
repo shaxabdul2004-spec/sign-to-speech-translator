@@ -184,10 +184,10 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .builder input,.sentence-view{transition:border-color .6s,box-shadow .6s}
 /* sentence shown letter by letter: new letters drop in, the newest one is highlighted */
 .sentence-box{flex:1;min-width:0;display:grid}
-.sentence-view{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;font:700 22px/1.55 Outfit,Inter,sans-serif;cursor:text;overflow-wrap:anywhere}
+.sentence-view{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;min-width:0;overflow:hidden;font:700 22px/1.55 Outfit,Inter,sans-serif;cursor:text;overflow-wrap:anywhere}
 .sentence-view:hover{border-color:var(--accent)}
 .sentence-view .ph{font:400 18px/1.6 Inter,sans-serif;letter-spacing:0;color:var(--muted)}
-.sentence-view .w{white-space:nowrap}
+.sentence-view .w{display:inline-block;max-width:100%}  /* a word stays together if it fits; a longer one wraps */
 .sentence-view .ch{display:inline-block;border-radius:5px;letter-spacing:0;margin-right:.1em}
 .sentence-view .ch.new{animation:drop .4s cubic-bezier(.2,1.5,.4,1)}
 .sentence-view .ch.last{background:var(--accent);color:#fff;box-shadow:0 0 0 3px var(--accent),0 0 16px var(--glow)}

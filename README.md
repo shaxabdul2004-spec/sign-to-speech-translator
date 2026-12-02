@@ -110,9 +110,9 @@ Recorded for this project with `record_data.py`: hold a sign, hold its letter ke
 
 | | |
 |---|---|
-| Samples | **6,791** |
+| Samples | **6,994** |
 | Letters | 24 static letters (A–Y without J) |
-| Samples per letter | 246–407 |
+| Samples per letter | 250–407 |
 | Signers | **1** (one webcam, indoor light) |
 
 ## Evaluation
@@ -121,10 +121,10 @@ Reproduce with `.venv\Scripts\python.exe evaluate.py` (writes `docs/evaluation.j
 
 | Model | Test accuracy | Mirrored (left hand) | 5-fold cross-validation |
 |---|---|---|---|
-| Web (MLP, x/y) | **99.6%** | 99.7% | 99.7% ± 0.1% |
-| Desktop (Random Forest, x/y/z) | **99.3%** | 99.2% | 99.3% ± 0.2% |
+| Web (MLP, x/y) | **99.2%** | 99.1% | 99.6% ± 0.1% |
+| Desktop (Random Forest, x/y/z) | **99.4%** | 99.4% | 99.1% ± 0.1% |
 
-The test set is a stratified 20% held out from training (1,359 samples). "Mirrored" is the same test set flipped left-to-right. Most common mix-ups (web model): X read as U (2×), U read as R (2×), N read as S (1×), U read as W (1×).
+The test set is a stratified 20% held out from training (1,399 samples). "Mirrored" is the same test set flipped left-to-right. Most common mix-ups (web model): O read as D (4x), U read as B (4x), U read as R (2x), K read as R (2x).
 
 > **These numbers are an upper bound.** All samples come from one person in one setting, and the test samples come from the same recording sessions as the training samples.
 

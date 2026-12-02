@@ -1,158 +1,408 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign-to-Speech Translator</title>
-<meta name="description" content="Spell words with sign-language letters in front of your camera and hear them spoken. Runs entirely in your browser.">
+<title>SignSpeak AI</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<meta name="description" content="Sign the ASL alphabet in front of your camera, build sentences and hear them spoken. Runs entirely in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f5fa,#121419);--card:light-dark(#ffffff,#1c1f27);--sunk:light-dark(#e8ebf2,#272b35);--line:light-dark(#dde1ea,#2d313c);--ink:light-dark(#141821,#f1f2f5);--muted:light-dark(#5b6373,#9aa1ae);--green:light-dark(#11994f,#4cd47a);--yellow:light-dark(#c98f00,#ffd23f);--blue:light-dark(#2f6bff,#5b8cff);--red:light-dark(#d93d3d,#ff6767)}
+:root{--bg:#090e1c;--panel:#0f1629;--card:#121b31;--sunk:#0b1224;--line:#1f2b47;--ink:#eef2ff;--muted:#8d99b8;--accent:#3b82f6;--accent2:#60a5fa;--glow:rgba(59,130,246,.35);--good:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
+:root[data-theme=light]{--bg:#eef2f9;--panel:#ffffff;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#5b6782;--accent:#2563eb;--accent2:#2563eb;--glow:rgba(37,99,235,.18);--good:#059669;--warn:#b7791f;--bad:#dc2626;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
+html,body{margin:0;height:100%}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:24px max(4vw,16px) 40px}
-h1,h2{font-family:Outfit,Inter,sans-serif;margin:0;letter-spacing:-.02em;line-height:1.1}
-h1{font-size:clamp(28px,4vw,40px)}
-.wrap{max-width:1180px;margin:0 auto}
-.lead{color:var(--muted);margin:6px 0 20px;max-width:68ch}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-.label{font-size:13px;font-weight:600;color:var(--muted);margin:0 0 6px}
-.stage{position:relative;aspect-ratio:4/3;background:#0d0f14;border-radius:14px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;letter-spacing:-.01em}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
+/* sidebar */
+.side{background:var(--panel);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
+.brand{text-align:center}
+.brand .logo{width:64px;height:64px;border-radius:15px;box-shadow:0 8px 24px var(--glow)}
+.brand h2{font-size:21px;margin-top:8px}.brand h2 span{color:var(--accent2)}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:11.5px;letter-spacing:.12em}
+nav{display:grid;gap:6px}
+nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:500}
+nav a svg{width:20px;height:20px;flex:none}
+nav a:hover{background:var(--sunk)}
+nav a.on{background:var(--accent);color:#fff;box-shadow:0 6px 20px var(--glow)}
+.side-note{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;font-size:13px;color:var(--muted);background:var(--sunk)}
+.side-note b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+/* main */
+main{padding:24px clamp(16px,3vw,36px) 40px;display:grid;gap:20px;align-content:start;max-width:1300px;width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,4vw,44px);line-height:1.05}
+.top h1 span{color:var(--accent2)}
+.top p{margin:4px 0 0;color:var(--muted);font-size:16px}
+.theme{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.theme button{border:0;background:none;border-radius:999px;padding:8px 16px;display:flex;align-items:center;gap:8px;font-weight:500;color:var(--muted)}
+.theme button[aria-pressed=true]{background:var(--accent);color:#fff}
+.theme svg{width:16px;height:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.head h2{font-size:17px}
+.head svg{width:22px;height:22px;color:var(--accent2);flex:none}
+.head .right{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.live{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}
+/* camera */
+.stage{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#05080f}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:#f1f2f5;background:radial-gradient(circle at 50% 40%,#232836,#0d0f14)}
-.start p{margin:0;max-width:40ch;color:#b9bfcb;font-size:15px}
-.hand-art{width:110px;height:110px}
-button{font:600 15px Inter,system-ui,sans-serif;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;min-height:44px}
-button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.primary{background:var(--blue);color:#fff;font-size:17px;padding:12px 26px}
-.primary:disabled{opacity:.6;cursor:wait}
-.now{display:flex;align-items:center;gap:14px}
-.big{font:700 64px/1 Outfit,Inter,sans-serif;color:var(--green);min-width:1.2em}
-.big.idle{color:var(--muted)}
-.status{font-size:15px}
-.bar{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden;margin-top:12px}
-.bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .08s linear}
-.word{font:700 34px/1.2 ui-monospace,Consolas,monospace;color:var(--yellow);overflow-wrap:anywhere;min-height:42px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.speak{background:var(--green);color:#0b1a10}
-.del{background:var(--yellow);color:#1d1500}
-.clr{background:var(--red);color:#fff}
+.corner{position:absolute;width:34px;height:34px;border:3px solid var(--accent2);pointer-events:none;opacity:.9}
+.c1{top:12px;left:12px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.c2{top:12px;right:12px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.c3{bottom:12px;left:12px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.c4{bottom:12px;right:12px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;color:#e6ecff;background:radial-gradient(circle at 50% 38%,#16213d,#05080f 75%)}
+.start p{margin:0;max-width:38ch;color:#a9b5d3;font-size:14px}
+.start-logo{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 34px rgba(59,130,246,.45)}
+.primary{border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;padding:12px 26px;font-size:16px;min-height:46px;box-shadow:0 8px 24px var(--glow)}
+.primary:disabled{opacity:.6;cursor:wait;box-shadow:none}
+.meter{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:14px}
+.meter svg{width:20px;height:20px;color:var(--accent2);flex:none}
+.meter b{min-width:3.2em;font-variant-numeric:tabular-nums}
+.track{flex:1;height:9px;border-radius:9px;background:var(--sunk);overflow:hidden;border:1px solid var(--line)}
+.track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .1s linear}
+.track.hold i{background:var(--warn)}
+/* translation */
+.right-col{display:grid;gap:20px;align-content:start}
+.letter-box{border:2px solid var(--accent);border-radius:16px;min-height:170px;display:grid;place-content:center;text-align:center;box-shadow:0 0 0 4px var(--glow) inset,0 0 26px var(--glow);background:var(--sunk);padding:12px}
+.letter-box .big{font:800 clamp(64px,8vw,96px)/1 Outfit,Inter,sans-serif;color:var(--ink)}
+.letter-box .big.idle{color:var(--muted)}
+.letter-box small{color:var(--muted);font-size:14px}
+.sub{display:flex;align-items:center;gap:10px;margin:18px 0 10px}
+.sub h3{font-size:16px}
+.sub svg{width:20px;height:20px;color:var(--accent2)}
+.builder{display:flex;gap:10px}
+.builder input{flex:1;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:20px;min-height:52px}
+.icon-btn{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--sunk);display:grid;place-items:center}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:disabled{opacity:.4;cursor:default}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.actions button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:12px;font-weight:600;font-size:16px}
+.actions svg{width:20px;height:20px}
+.speak{border:0;background:var(--accent);color:#fff;box-shadow:0 8px 22px var(--glow)}
+.ghost{border:1px solid var(--accent);background:transparent;color:var(--ink)}
+.small-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--sunk);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--muted)}
 .hint{font-size:13px;color:var(--muted);margin:10px 0 0}
-select{width:100%;font:15px Inter,system-ui,sans-serif;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);min-height:44px}
-.side{display:grid;gap:14px}
-ol.history{margin:0;padding-left:20px;max-height:150px;overflow:auto}
-ol.history li{padding:2px 0}
-.empty{color:var(--muted);font-size:14px;margin:0}
-.guide{margin-top:18px}
-.letters{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.letters button{width:44px;padding:0;background:var(--sunk);color:var(--ink);font:700 17px Outfit,Inter,sans-serif}
-.letters button[aria-pressed=true]{background:var(--blue);color:#fff}
-.tip{margin:0;font-size:15px}
-.foot{margin-top:22px;font-size:13px;color:var(--muted)}
-.foot a{color:var(--blue)}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.big{font-size:52px}}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* guide */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.tile{border:1px solid var(--line);background:var(--sunk);border-radius:14px;padding:8px 6px 4px;display:grid;justify-items:center;gap:2px}
+.tile b{font:700 18px Outfit,Inter,sans-serif}
+.tile svg,.tile img{width:78px;height:78px;object-fit:contain}
+.tile[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.tile.live{border-color:var(--good);box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 30%,transparent)}
+.linkish{border:0;background:none;color:var(--accent2);font-weight:600;display:flex;align-items:center;gap:6px}
+.tip{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--sunk);border:1px solid var(--line);font-size:14px}
+/* settings */
+.set{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set>svg{width:20px;height:20px;color:var(--accent2)}
+.set select{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:200px;min-height:40px}
+.set.slider{grid-template-columns:22px minmax(0,1fr) auto}
+.set .full{grid-column:2/4}
+.set output{font-variant-numeric:tabular-nums;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.switch{width:50px;height:28px;border-radius:999px;border:0;background:var(--line);position:relative;padding:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true]{background:var(--accent)}
+.switch[aria-checked=true]::after{left:25px}
+/* about */
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:6px}
+.about div{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:14px}
+.about b{display:block;margin-bottom:4px}
+.about p{margin:0;color:var(--muted);font-size:14px}
+.foot{color:var(--muted);font-size:13px;margin:14px 0 0}
+/* problem messages */
+.alert{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;background:rgba(10,14,26,.88);border:1px solid var(--warn);color:#f8fafc;font-size:14px;line-height:1.4;backdrop-filter:blur(4px)}
+.alert svg{width:20px;height:20px;flex:none;color:var(--warn);margin-top:1px}
+.alert b{display:block}
+.alert span{color:#cbd5e1}
+.start-msg{max-width:42ch;text-align:left;background:rgba(248,113,113,.1);border:1px solid var(--bad);border-radius:12px;padding:10px 14px;font-size:14px;color:#f1f5f9}
+.start-msg b{display:block;color:#fca5a5;margin-bottom:2px}
+.start-msg ol{margin:6px 0 0;padding-left:20px;color:#cbd5e1}
+.added{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}
+.added b{color:var(--ink)}
+.added button{border:0;background:none;color:var(--accent2);font-weight:600;padding:4px 6px;border-radius:8px}
+.added button:hover{text-decoration:underline}
+.help{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.help div{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.help b{display:block;margin-bottom:4px}
+.help p{margin:0;color:var(--muted);font-size:14px}
+.about-sub{margin:20px 0 0;font-size:16px}
+.foot a{color:var(--accent2)}
+@media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:10px 14px;gap:12px;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:8px;text-align:left}.brand .logo{width:36px;height:36px;border-radius:9px}.brand h2{font-size:16px;margin:0}.brand p,.side-note{display:none}
+  nav{display:flex;overflow-x:auto;gap:4px}nav a{padding:8px 10px;font-size:14px}nav a span{display:none}
+  .about{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.track i,.switch::after{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Sign-to-Speech Translator</h1>
-  <p class="lead">Spell words with sign-language letters in front of your camera. Hold each sign until the yellow bar fills, then lower your hands to hear the whole word. Use one hand or both.</p>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <img class="logo" src="logo.svg" alt="SignSpeak AI logo">
+      <div><h2>SignSpeak <span>AI</span></h2><p>YOUR HANDS. OUR AI.</p></div>
+    </div>
+    <nav aria-label="Sections">
+      <a href="#translator" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Translator</span></a>
+      <a href="#guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><span>Sign Guide</span></a>
+      <a href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
+      <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>About</span></a>
+    </nav>
+    <div class="side-note"><b>Talk with your hands</b>Spell any word with the ASL alphabet and let the computer say it out loud.</div>
+  </aside>
 
-  <div class="grid">
-    <div>
-      <div class="stage" id="stage">
-        <video id="video" playsinline muted></video>
-        <canvas id="canvas"></canvas>
-        <div class="start" id="start">
-          <svg class="hand-art" viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="56" fill="#2f6bff" opacity=".18"/>
-            <g fill="#ffd23f"><rect x="40" y="52" width="40" height="44" rx="14"/><rect x="41" y="22" width="9" height="40" rx="4.5"/><rect x="52" y="16" width="9" height="44" rx="4.5"/><rect x="63" y="20" width="9" height="40" rx="4.5"/><rect x="72" y="30" width="8" height="32" rx="4"/><rect x="26" y="50" width="22" height="9" rx="4.5" transform="rotate(-35 37 54)"/></g>
-          </svg>
-          <button class="primary" id="startBtn" disabled>Loading the AI…</button>
-          <p id="startNote">Your video stays on your device. Nothing is uploaded.</p>
-        </div>
+  <main>
+    <header class="top" id="translator">
+      <div>
+        <h1>Sign it. <span>Hear it.</span></h1>
+        <p>Spell words with the ASL alphabet in front of your camera, and they are spoken out loud.</p>
       </div>
+      <div class="theme" role="group" aria-label="Theme">
+        <button id="darkBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Dark</button>
+        <button id="lightBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Light</button>
+      </div>
+    </header>
 
-      <section class="card guide" aria-labelledby="guideTitle">
-        <h2 class="label" id="guideTitle">Signs it knows: tap one to see how to make it</h2>
-        <div class="letters" id="letters"></div>
-        <p class="tip" id="tip">Tip: face your palm to the camera and keep your hand fully in view.</p>
+    <div class="grid">
+      <section class="card" aria-labelledby="camTitle">
+        <div class="head">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+          <h2 id="camTitle">Live Camera</h2>
+          <span class="right"><span class="dot" id="camDot"></span><span id="camState">Camera off</span></span>
+        </div>
+        <div class="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="canvas"></canvas>
+          <div class="alert" id="camAlert" role="status" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22zm0 6 1 .9-.4 6.1h-1.2L11 8.9zm0 9.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+            <div><b id="alertTitle"></b><span id="alertText"></span></div>
+          </div>
+          <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+          <div class="start" id="start">
+            <img class="start-logo" src="logo.svg" alt="">
+            <button class="primary" id="startBtn" disabled>Loading the AI…</button>
+            <p id="startNote">Your video stays on your device. Nothing is uploaded.</p>
+            <div class="start-msg" id="startMsg" role="alert" hidden></div>
+          </div>
+        </div>
+        <div class="meter">
+          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+          <span>Confidence:</span><b id="confText">–</b>
+          <div class="track"><i id="confBar"></i></div>
+        </div>
+      </section>
+
+      <section class="card right-col" aria-labelledby="trTitle">
+        <div>
+          <div class="head">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
+            <h2 id="trTitle">Translation</h2>
+          </div>
+          <div class="letter-box" aria-live="polite">
+            <div class="big idle" id="seen">–</div>
+            <small id="status">Press “Start camera” to begin</small>
+          </div>
+          <div class="meter"><span>Hold:</span><div class="track hold"><i id="holdBar"></i></div></div>
+
+          <div class="sub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.3V21h3.7L17.8 9.9l-3.7-3.7zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"/></svg>
+            <h3><label for="sentence">Sentence Builder</label></h3>
+          </div>
+          <div class="builder">
+            <input id="sentence" autocomplete="off" spellcheck="true" placeholder="Signed letters appear here…">
+            <button class="icon-btn" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+            <button class="icon-btn" id="redoBtn" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+          </div>
+          <div class="small-row">
+            <button class="chip" id="spaceBtn">Add space</button>
+            <button class="chip" id="delBtn">Delete letter</button>
+          </div>
+          <div class="added" id="addedNote" aria-live="polite" hidden><span>Added <b id="addedLetter"></b>. Wrong letter?</span><button id="addedUndo">Undo</button></div>
+          <div class="actions">
+            <button class="speak" id="speakBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Speak</button>
+            <button class="ghost" id="clearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg>Clear</button>
+          </div>
+          <p class="hint">Lower your hands for 1.5 seconds to finish a word: it is spoken and a space is added. Keys: Space speaks, Backspace deletes, Ctrl+Z undoes.</p>
+        </div>
       </section>
     </div>
 
-    <aside class="side">
-      <section class="card" aria-live="polite">
-        <p class="label">Seeing now</p>
-        <div class="now"><div class="big idle" id="seen">–</div><div class="status" id="status">Press “Start camera” to begin</div></div>
-        <div class="bar" title="Hold steady until this fills"><i id="hold"></i></div>
-      </section>
-
-      <section class="card">
-        <p class="label">Your word</p>
-        <div class="word" id="word">_</div>
-        <div class="row">
-          <button class="speak" id="speakBtn">Speak</button>
-          <button class="del" id="delBtn">Delete</button>
-          <button class="clr" id="clrBtn">Clear</button>
+    <div class="grid">
+      <section class="card" id="guide" aria-labelledby="guideTitle">
+        <div class="head">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg>
+          <h2 id="guideTitle">Sign Language Guide</h2>
+          <button class="linkish right" id="viewAll">View all 26 →</button>
         </div>
-        <p class="hint">Keys: Space speaks · Backspace deletes</p>
+        <div class="tiles" id="tiles"></div>
+        <p class="tip" id="tip">Tap a letter to see how to make it. Face your palm to the camera.</p>
       </section>
 
-      <section class="card">
-        <label class="label" for="voice">Voice</label>
-        <select id="voice"><option>Default voice</option></select>
-        <button class="del" id="testVoice" style="margin-top:8px;width:100%">Hear this voice</button>
-        <p class="hint" id="voiceNote" hidden>For the most natural voices, open this page in Microsoft Edge or Google Chrome.</p>
+      <section class="card" id="settings" aria-labelledby="setTitle">
+        <div class="head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+          <h2 id="setTitle">Settings</h2>
+        </div>
+        <div class="set">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>
+          <label for="voice">Voice</label>
+          <select id="voice"><option>Default voice</option></select>
+        </div>
+        <div class="set slider">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 13l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg>
+          <label for="rate">Speaking speed</label><output id="rateOut">1.0×</output>
+          <input class="full" type="range" id="rate" min="0.7" max="1.3" step="0.05" value="1">
+        </div>
+        <div class="set">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
+          <label for="camera">Camera source</label>
+          <select id="camera"><option value="">Default camera</option></select>
+        </div>
+        <div class="set slider">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+          <label for="threshold">Confidence threshold</label><output id="thrOut">70%</output>
+          <input class="full" type="range" id="threshold" min="50" max="95" step="5" value="70">
+        </div>
+        <div class="set slider">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>
+          <label for="hold">Hold time per letter</label><output id="holdOut">0.5 s</output>
+          <input class="full" type="range" id="hold" min="0.3" max="1.2" step="0.1" value="0.5">
+        </div>
+        <div class="set">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9z"/></svg>
+          <span id="spellLbl">Say each letter</span>
+          <button class="switch" id="spellSw" role="switch" aria-checked="true" aria-labelledby="spellLbl"></button>
+        </div>
+        <div class="set">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span id="darkLbl">Dark mode</span>
+          <button class="switch" id="darkSw" role="switch" aria-checked="true" aria-labelledby="darkLbl"></button>
+        </div>
       </section>
+    </div>
 
-      <section class="card">
-        <p class="label">Spoken words</p>
-        <p class="empty" id="noHistory">Words you finish will appear here.</p>
-        <ol class="history" id="history"></ol>
-      </section>
-    </aside>
-  </div>
-
-  <p class="foot">Recognises 12 static letters of the American Sign Language alphabet, trained on one person’s hand, so it works best in good light with a plain background. Built with MediaPipe and a small neural network. <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>.</p>
+    <section class="card" id="about" aria-labelledby="aboutTitle">
+      <div class="head">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <h2 id="aboutTitle">About</h2>
+      </div>
+      <div class="about">
+        <div><b>1. See the hand</b><p>MediaPipe finds 21 points on each hand in every camera frame. One or two hands can sign at once.</p></div>
+        <div><b>2. Read the letter</b><p>A small neural network, trained on recorded examples, picks the letter. J and Z are recognised from their movement.</p></div>
+        <div><b>3. Speak it</b><p>Letters build words. When you lower your hands, the word is spoken with your browser’s most natural voice.</p></div>
+      </div>
+      <h3 class="about-sub">Having trouble?</h3>
+      <div class="help">
+        <div><b>The camera is unavailable</b><p>Check that a webcam is connected and switched on. Close other apps that use it (Zoom, Teams, the Camera app), then press “Try again”. If you have several cameras, pick one in Settings.</p></div>
+        <div><b>Camera permission was denied</b><p>Click the camera icon (or the lock) at the left of the address bar, choose “Allow” for the camera, then reload the page. On Windows, also check Settings → Privacy &amp; security → Camera.</p></div>
+        <div><b>Part of your hand is outside the picture</b><p>Letters are only read when the whole hand is visible. Move your hand towards the middle of the camera, or sit a little further back.</p></div>
+        <div><b>The AI is not sure about a letter</b><p>The confidence bar stays low and nothing is added. Make the hand shape clearly, hold it still for half a second, and compare it with the Sign Guide.</p></div>
+        <div><b>The lighting is poor</b><p>Face a window or a lamp, so the light falls on your hand, not behind it. A plain background behind your hand also helps.</p></div>
+        <div><b>A wrong letter was added</b><p>Press “Undo” under the sentence, “Delete letter”, Ctrl+Z or Backspace. You can also click in the sentence box and type a correction.</p></div>
+      </div>
+      <p class="foot">Private by design: the video never leaves your device. Trained on one person’s hands, so it works best in good light with a plain background, and other people may see more mistakes. Works best in Chrome or Edge. Sign pictures: A–I are AI-generated; the others are public-domain drawings from wpclipart.com via Wikimedia Commons. <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>.</p>
+    </section>
+  </main>
 </div>
 
 <script type="module">
 import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 
-const SURE = 0.7, HOLD_MS = 500, LOWER_MS = 270, FINISH_MS = 1500;
 // Test-only: when opened from this computer, report progress to the local test server's log
 const report = msg => { if (location.hostname === "localhost") fetch("/__log?" + encodeURIComponent(msg)).catch(() => {}); };
 window.addEventListener("error", e => report("error: " + e.message));
 window.addEventListener("unhandledrejection", e => report("rejection: " + (e.reason && (e.reason.name + " " + e.reason.message))));
-report("script started, browser: " + navigator.userAgent);
+report("script started");
+
+let SURE = 0.7, HOLD_MS = 500;
+const LOWER_MS = 270, FINISH_MS = 1500, MOTION_MS = 1800;
 const TIPS = {
   A: "Make a fist. Rest your thumb against the side of your index finger.",
   B: "Flat hand, fingers together pointing up. Fold your thumb across your palm.",
   C: "Curve your fingers and thumb into a C, as if holding a cup.",
   D: "Index finger up. The other fingers touch your thumb in a small circle.",
+  E: "Bend all four fingertips down onto your thumb, which lies across your palm.",
   F: "The OK sign: thumb and index finger touch, the other three fingers up.",
+  G: "Index finger and thumb point sideways, parallel, like a small beak.",
+  H: "Index and middle fingers together, pointing sideways.",
   I: "Make a fist with only your little finger up.",
+  J: "Make an I, then draw a J in the air with your little finger: down, then curve.",
+  K: "Peace sign with your thumb tip touching the middle finger between them.",
   L: "Index finger up and thumb out to the side, like the letter L.",
+  M: "Fist with your thumb tucked under your first three fingers.",
+  N: "Fist with your thumb tucked under your first two fingers.",
   O: "Touch all your fingertips to your thumb to make an O.",
+  P: "Make a K, then turn it so your fingers point down.",
+  Q: "Make a G, then turn it so your finger and thumb point down.",
+  R: "Cross your middle finger over your index finger, both up.",
+  S: "Fist with your thumb across the front of your fingers.",
+  T: "Fist with your thumb tucked between your index and middle fingers.",
   U: "Index and middle fingers up and pressed together.",
   V: "The peace sign: index and middle fingers up and apart.",
   W: "Index, middle and ring fingers up and spread apart.",
+  X: "Fist with your index finger raised and bent like a hook.",
   Y: "Thumb and little finger out, the other fingers curled.",
+  Z: "Point with your index finger and draw a Z in the air: across, diagonally back, across.",
 };
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const $ = id => document.getElementById(id);
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
 
-let model = null, landmarker = null, voices = [], voice = null;
-let word = "", history = [], noHandSince = null;
-const newSlot = () => ({ last: null, since: 0, added: null, missingSince: 0 });
+let model = null, landmarker = null, guideShapes = {}, voices = [], voice = null, rate = 1, spellLetters = true;
+let noHandSince = null, stream = null, running = false;
+const newSlot = () => ({ last: null, since: 0, added: null, missingSince: 0, trail: [], cooldownUntil: 0, lastAddTime: 0, lastAddLetter: null, seenSince: 0 });
+const SETTLE_MS = 300;   // a new hand must stay this long before it counts (fake "hands" flicker)
+const MIN_HAND = 0.05;   // ignore "hands" smaller than this (wrist to middle knuckle, share of the picture)
 let slots = [newSlot(), newSlot()];
+
+/* ---------- theme ---------- */
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("darkBtn").setAttribute("aria-pressed", theme === "dark");
+  $("lightBtn").setAttribute("aria-pressed", theme === "light");
+  $("darkSw").setAttribute("aria-checked", theme === "dark");
+  store.set("theme", theme);
+  if (model) drawGuide();
+}
+$("darkBtn").onclick = () => setTheme("dark");
+$("lightBtn").onclick = () => setTheme("light");
+$("darkSw").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+
+/* ---------- navigation highlight ---------- */
+const links = [...document.querySelectorAll("nav a")];
+const SECTIONS = ["translator", "guide", "settings", "about"];
+let navCurrent = "translator";
+const markNav = id => { navCurrent = id; links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id)); };
+links.forEach(a => a.addEventListener("click", () => markNav(a.getAttribute("href").slice(1))));
+function updateNav() {  // highlight the section at the top of the screen
+  const cut = innerHeight * 0.35, top = id => Math.round($(id).getBoundingClientRect().top);
+  const passed = SECTIONS.filter(id => top(id) < cut);
+  let pick = passed.length ? passed.at(-1) : "translator";
+  const scrollable = document.documentElement.scrollHeight > innerHeight + 10;
+  if (scrollable && scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 4) pick = "about";
+  if (passed.includes(navCurrent) && top(navCurrent) === top(pick)) pick = navCurrent;  // guide and settings share a row
+  if (pick !== navCurrent) markNav(pick);
+}
+addEventListener("scroll", updateNav, { passive: true });
 
 /* ---------- the AI: same maths as export_web_model.py (x and y only) ---------- */
 function normalize(points) {
@@ -174,33 +424,72 @@ function predict(input) {
   const top = Math.max(...a), e = a.map(v => Math.exp(v - top)), sum = e.reduce((s, v) => s + v, 0);
   return e.map(v => v / sum);
 }
-function guess(points) {  // try the hand as-is and mirrored, so either hand works
-  const mirrored = points.map(p => ({ x: 1 - p.x, y: p.y, z: p.z }));
-  let best = { letter: null, sure: 0 };
-  for (const pts of [points, mirrored]) {
-    const chances = predict(normalize(pts));
-    const i = chances.indexOf(Math.max(...chances));
-    if (chances[i] > best.sure) best = { letter: model.letters[i], sure: chances[i] };
+function guess(points) {  // the model learned both hands (mirrored copies), so one look is enough
+  const chances = predict(normalize(points));
+  const i = chances.indexOf(Math.max(...chances));
+  return { letter: model.letters[i], sure: chances[i] };
+}
+
+/* ---------- J and Z: letters made by moving the hand ---------- */
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const isStraight = (p, tip, joint) => dist(p[0], p[tip]) > dist(p[0], p[joint]) * 1.15;
+function fingerShape(p) {
+  const index = isStraight(p, 8, 6), middle = isStraight(p, 12, 10), ring = isStraight(p, 16, 14), pinky = isStraight(p, 20, 18);
+  if (pinky && !index && !middle && !ring) return "pinky";
+  if (index && !middle && !ring && !pinky) return "index";
+  return null;
+}
+function pathLength(points) {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) total += dist(points[i - 1], points[i]);
+  return total;
+}
+function sidewaysStrokes(points, minimum) {  // across-back-across = 3
+  let strokes = 0, direction = 0, extreme = points[0].x;
+  const anchor = points[0].x;
+  for (const { x } of points) {
+    if (direction === 0) {
+      if (Math.abs(x - anchor) > minimum) { direction = Math.sign(x - anchor); extreme = x; }
+    } else if ((x - extreme) * direction > 0) {
+      extreme = x;
+    } else if (Math.abs(extreme - x) > minimum) {
+      strokes++; direction = -direction; extreme = x;
+    }
   }
-  return best;
+  return strokes + (direction !== 0 ? 1 : 0);
+}
+function detectMotion(slot, now) {
+  const trail = slot.trail = slot.trail.filter(f => now - f.t <= MOTION_MS);
+  if (trail.length < 10) return null;
+  const size = trail.reduce((sum, f) => sum + f.size, 0) / trail.length;
+  const pinky = trail.filter(f => f.shape === "pinky").map(f => f.pinky);
+  if (pinky.length >= trail.length * 0.7) {
+    const drop = Math.max(...pinky.map(p => p.y)) - pinky[0].y;
+    const sideways = Math.abs(pinky.at(-1).x - pinky[0].x);
+    if (pathLength(pinky) > 1.4 * size && drop > 0.5 * size && sideways > 0.3 * size) return "J";
+  }
+  const index = trail.filter(f => f.shape === "index").map(f => f.index);
+  if (index.length >= trail.length * 0.7) {
+    const height = Math.max(...index.map(p => p.y)) - Math.min(...index.map(p => p.y));
+    if (sidewaysStrokes(index, 0.45 * size) >= 3 && height > 0.35 * size) return "Z";
+  }
+  return null;
 }
 
 /* ---------- speech ---------- */
 function say(text) {
-  if (!("speechSynthesis" in window) || !text) return;
+  if (!("speechSynthesis" in window) || !text.trim()) return;
   const u = new SpeechSynthesisUtterance(text);
   if (voice) { u.voice = voice; u.lang = voice.lang; }
-  u.rate = 1;
-  u.pitch = 1;
+  u.rate = rate;
   speechSynthesis.speak(u);
 }
-const isNatural = v => /natural|neural/i.test(v.name);
 function voiceScore(v) {  // higher = sounds more human
   let score = 0;
-  if (isNatural(v)) score += 100;              // Edge's neural voices (Aria, Jenny, Guy...)
-  if (/google/i.test(v.name)) score += 50;     // Chrome's online Google voices
+  if (/natural|neural/i.test(v.name)) score += 100;
+  if (/google/i.test(v.name)) score += 50;
   if (/online/i.test(v.name)) score += 20;
-  if (!v.localService) score += 10;            // cloud voices are usually better
+  if (!v.localService) score += 10;
   if (/^en-(US|GB)/i.test(v.lang)) score += 5;
   return score;
 }
@@ -210,108 +499,153 @@ function niceName(v) {
   return `${name} (${region})`;
 }
 function loadVoices() {
-  if (!("speechSynthesis" in window)) { $("voice").disabled = true; return; }
   const all = speechSynthesis.getVoices();
   voices = all.filter(v => v.lang.toLowerCase().startsWith("en"));
   if (!voices.length) voices = all;
   if (!voices.length) return;
   voices.sort((a, b) => voiceScore(b) - voiceScore(a));
-  let saved = null;
-  try { saved = localStorage.getItem("voice2"); } catch {}
   const select = $("voice");
   select.innerHTML = "";
-  const groups = [["Natural, human-like voices", voices.filter(v => voiceScore(v) >= 50)],
-                  ["Basic voices", voices.filter(v => voiceScore(v) < 50)]];
-  for (const [title, list] of groups) {
+  for (const [title, list] of [["Natural voices", voices.filter(v => voiceScore(v) >= 50)], ["Basic voices", voices.filter(v => voiceScore(v) < 50)]]) {
     if (!list.length) continue;
     const g = document.createElement("optgroup");
     g.label = title;
-    for (const v of list) {
-      const o = document.createElement("option");
-      o.value = voices.indexOf(v); o.textContent = niceName(v);
-      g.append(o);
-    }
+    for (const v of list) { const o = document.createElement("option"); o.value = voices.indexOf(v); o.textContent = niceName(v); g.append(o); }
     select.append(g);
   }
-  const savedIndex = voices.findIndex(v => v.name === saved);
-  const pick = savedIndex >= 0 ? savedIndex : 0;  // best-sounding voice by default
+  const saved = voices.findIndex(v => v.name === store.get("voice2"));
+  const pick = saved >= 0 ? saved : 0;
   select.value = pick; voice = voices[pick];
-  $("voiceNote").hidden = voices.some(v => voiceScore(v) >= 50);
 }
 if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-$("voice").addEventListener("change", e => {
-  voice = voices[+e.target.value];
-  try { localStorage.setItem("voice2", voice.name); } catch {}
-  speechSynthesis.cancel();
-  say("Hi! This is how I sound.");
-});
-$("testVoice").onclick = () => { speechSynthesis.cancel(); say("Hi! This is how I sound."); };
+else $("voice").disabled = true;
+$("voice").onchange = e => { voice = voices[+e.target.value]; store.set("voice2", voice.name); speechSynthesis.cancel(); say("Hi! This is how I sound."); };
+$("rate").oninput = e => { rate = +e.target.value; $("rateOut").textContent = rate.toFixed(2).replace(/0$/, "") + "×"; };
+$("rate").onchange = () => { speechSynthesis.cancel(); say("This is my speed."); };
+$("threshold").oninput = e => { SURE = +e.target.value / 100; $("thrOut").textContent = e.target.value + "%"; };
+$("hold").oninput = e => { HOLD_MS = +e.target.value * 1000; $("holdOut").textContent = (+e.target.value).toFixed(1) + " s"; };
+$("spellSw").onclick = () => { spellLetters = !spellLetters; $("spellSw").setAttribute("aria-checked", spellLetters); };
 
-/* ---------- word controls ---------- */
-function speakWord() {
-  if (!word) return;
-  const spoken = word.toLowerCase();
-  history.unshift(spoken);
-  say(spoken);
-  word = "";
-  renderHistory();
+/* ---------- sentence builder with undo / redo ---------- */
+const input = $("sentence");
+let past = [], future = [];
+function remember() { past.push(input.value); if (past.length > 200) past.shift(); future = []; syncUndo(); }
+function syncUndo() { $("undoBtn").disabled = !past.length; $("redoBtn").disabled = !future.length; }
+function setSentence(text, save = true) { if (save) remember(); input.value = text; }
+function undo() { if (!past.length) return; future.push(input.value); input.value = past.pop(); syncUndo(); }
+function redo() { if (!future.length) return; past.push(input.value); input.value = future.pop(); syncUndo(); }
+let typingSnapshot = null;
+input.addEventListener("focus", () => { typingSnapshot = input.value; });
+input.addEventListener("blur", () => { if (typingSnapshot !== null && typingSnapshot !== input.value) { past.push(typingSnapshot); future = []; syncUndo(); } typingSnapshot = null; });
+const currentWord = () => (input.value.match(/(\S+)$/) || ["", ""])[1];
+function addLetter(letter) { setSentence(input.value + letter); }
+function finishWord() {
+  const w = currentWord();
+  if (!w) return;
+  say(w.toLowerCase());
+  setSentence(input.value + " ");
 }
-function deleteLetter() { word = word.slice(0, -1); slots.forEach(s => s.added = null); }
-function clearWord() { word = ""; slots.forEach(s => s.added = null); }
-function renderHistory() {
-  const list = $("history");
-  list.innerHTML = "";
-  history.slice(0, 30).forEach(w => { const li = document.createElement("li"); li.textContent = w; list.append(li); });
-  $("noHistory").hidden = history.length > 0;
-}
-$("speakBtn").onclick = speakWord;
+function deleteLetter() { if (input.value) setSentence(input.value.slice(0, -1)); slots.forEach(s => s.added = null); }
+function speakAll() { speechSynthesis.cancel(); say(input.value.toLowerCase()); }
+$("undoBtn").onclick = undo;
+$("redoBtn").onclick = redo;
+$("spaceBtn").onclick = () => { if (input.value && !input.value.endsWith(" ")) setSentence(input.value + " "); };
 $("delBtn").onclick = deleteLetter;
-$("clrBtn").onclick = clearWord;
+$("speakBtn").onclick = speakAll;
+$("clearBtn").onclick = () => { if (input.value) setSentence(""); slots.forEach(s => s.added = null); };
 document.addEventListener("keydown", e => {
-  if (e.target.tagName === "SELECT") return;
-  if (e.code === "Space") { e.preventDefault(); speakWord(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && e.target !== input) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && e.target !== input) { e.preventDefault(); redo(); return; }
+  if (["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); speakAll(); }
   if (e.code === "Backspace") { e.preventDefault(); deleteLetter(); }
 });
 
-/* ---------- sign guide ---------- */
-function buildGuide() {
-  const box = $("letters");
-  model.letters.forEach(letter => {
+/* ---------- sign guide drawn from real recordings ---------- */
+let showAll = false, selected = null;
+const ORDER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const FINGERS = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+const PALM = [0, 1, 2, 5, 9, 13, 17];
+const SKIN = "#f5c7a1", SKIN_EDGE = "#9c6346";
+function handSvg(letter) {  // a cartoon hand drawn from one real recorded example
+  const base = guideShapes[letter] || guideShapes[letter === "J" ? "I" : "D"];
+  if (!base) return "";
+  const xs = base.map(p => p[0]), ys = base.map(p => p[1]);
+  const minX = Math.min(...xs), minY = Math.min(...ys), w = Math.max(...xs) - minX, h = Math.max(...ys) - minY;
+  const s = 44 / Math.max(w, h), ox = 32 - (minX + w / 2) * s, oy = 33 - (minY + h / 2) * s;
+  const P = base.map(([x, y, z = 0]) => ({ x: x * s + ox, y: y * s + oy, z }));
+  const width = Math.min(8.5, Math.max(4.8, Math.hypot(P[5].x - P[17].x, P[5].y - P[17].y) * 0.36));
+  const f = n => n.toFixed(1);
+  const line = ids => "M" + ids.map(i => `${f(P[i].x)} ${f(P[i].y)}`).join("L");
+  const depth = ids => ids.reduce((sum, i) => sum + P[i].z, 0) / ids.length;
+  // far parts first, near parts last, so curled fingers sit in front of the palm
+  const parts = [{ ids: PALM, palm: true, z: depth(PALM) + 0.12 }]
+    .concat(FINGERS.map((ids, n) => ({ ids, z: depth(ids), wide: n === 0 ? 1.12 : 1 })))
+    .sort((a, b) => b.z - a.z);
+  let svg = `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke-linecap="round" stroke-linejoin="round">`;
+  for (const part of parts) {
+    const d = line(part.ids) + (part.palm ? "Z" : ""), fw = width * (part.wide || 1);
+    const fill = part.palm ? SKIN : "none", edgeFill = part.palm ? SKIN_EDGE : "none";
+    svg += `<path d="${d}" fill="${edgeFill}" stroke="${SKIN_EDGE}" stroke-width="${f(fw + 2.4)}"/>`;
+    svg += `<path d="${d}" fill="${fill}" stroke="${SKIN}" stroke-width="${f(fw)}"/>`;
+  }
+  svg += "</g>";
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent2").trim();
+  const arrow = (d, head) => `<path d="${d}" fill="none" stroke="${accent}" stroke-width="2.2" stroke-dasharray="3.5 2.5" stroke-linecap="round"/><path d="${head}" fill="${accent}"/>`;
+  if (letter === "J") svg += arrow("M15 5v11q0 7-6 7q-3 0-4-2", "M2.5 23.5 l1.2-5.2 3.8 3.6 z");
+  if (letter === "Z") svg += arrow("M5 7h15l-15 13h15", "M20 16.5 l4 3.5 -4 3.5 z");
+  return svg + "</svg>";
+}
+function drawGuide() {
+  const box = $("tiles");
+  box.innerHTML = "";
+  for (const letter of showAll ? ORDER : ORDER.slice(0, 15)) {
     const b = document.createElement("button");
-    b.textContent = letter;
-    b.setAttribute("aria-pressed", "false");
-    b.onclick = () => {
-      box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
-      $("tip").textContent = `${letter}: ${TIPS[letter] || "No tip yet."}`;
-    };
+    b.className = "tile"; b.dataset.letter = letter;
+    b.setAttribute("aria-pressed", letter === selected);
+    b.setAttribute("aria-label", "Letter " + letter);
+    b.innerHTML = `<b>${letter}</b>`;
+    const img = new Image();
+    img.src = `signs/${letter}.png`; img.alt = ""; img.loading = "lazy";
+    img.onerror = () => img.replaceWith(document.createRange().createContextualFragment(handSvg(letter)));  // fallback drawing
+    b.append(img);
+    b.onclick = () => { selected = letter; $("tip").textContent = `${letter}: ${TIPS[letter]}`; drawGuide(); };
     box.append(b);
-  });
+  }
+  $("viewAll").textContent = showAll ? "Show fewer ←" : "View all 26 →";
+}
+$("viewAll").onclick = () => { showAll = !showAll; drawGuide(); };
+let liveLetter = null;
+function highlightLive(letters) {
+  const key = letters.join("");
+  if (key === liveLetter) return;
+  liveLetter = key;
+  document.querySelectorAll(".tile").forEach(t => t.classList.toggle("live", letters.includes(t.dataset.letter)));
 }
 
-/* ---------- drawing ---------- */
+/* ---------- drawing on the camera picture ---------- */
 function drawHand(pts, letter, hold) {
   const W = canvas.width, H = canvas.height;
   const xy = pts.map(p => [p.x * W, p.y * H]);
-  ctx.lineWidth = Math.max(2, W / 300); ctx.strokeStyle = "rgba(255,255,255,.9)";
+  ctx.lineWidth = Math.max(2.5, W / 220); ctx.strokeStyle = "#3b82f6"; ctx.lineCap = "round";
   for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(...xy[a]); ctx.lineTo(...xy[b]); ctx.stroke(); }
-  ctx.fillStyle = "#4cd47a";
-  for (const [x, y] of xy) { ctx.beginPath(); ctx.arc(x, y, Math.max(3, W / 180), 0, 7); ctx.fill(); }
-  const left = Math.min(...xy.map(p => p[0])), top = Math.max(Math.min(...xy.map(p => p[1])) - 22, 40);
-  const color = hold >= 1 ? "#4cd47a" : "#ffd23f", size = Math.round(W / 16);
-  ctx.font = `700 ${size}px Outfit, Inter, sans-serif`;
-  ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(letter || "?", left, top);
+  for (const [x, y] of xy) {
+    ctx.beginPath(); ctx.arc(x, y, Math.max(4, W / 140), 0, 7);
+    ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#3b82f6"; ctx.stroke();
+  }
+  const left = Math.min(...xy.map(p => p[0])), top = Math.max(Math.min(...xy.map(p => p[1])) - 24, 44);
+  const color = hold >= 1 ? "#34d399" : "#fbbf24", size = Math.round(W / 15);
+  ctx.font = `800 ${size}px Outfit, Inter, sans-serif`;
+  ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText(letter || "?", left, top);
   ctx.fillStyle = color; ctx.fillText(letter || "?", left, top);
-  ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(left, top + 8, 70, 7);
-  ctx.fillStyle = color; ctx.fillRect(left, top + 8, 70 * Math.min(hold, 1), 7);
+  ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(left, top + 9, 74, 7);
+  ctx.fillStyle = color; ctx.fillRect(left, top + 9, 74 * Math.min(hold, 1), 7);
 }
 
 /* ---------- the main loop ---------- */
 function assign(hands) {
   const present = s => s.missingSince === null;
-  if (hands.length >= 2) {
-    const [l, r] = hands.slice(0, 2).sort((a, b) => a[0].x - b[0].x);
-    return [l, r];
-  }
+  if (hands.length >= 2) return hands.slice(0, 2).sort((a, b) => a[0].x - b[0].x);
   if (hands.length === 1) {
     if (present(slots[1]) && !present(slots[0])) return [null, hands[0]];
     if (present(slots[0])) return [hands[0], null];
@@ -322,6 +656,7 @@ function assign(hands) {
 
 let lastVideoTime = -1;
 function frame() {
+  if (!running) return;
   requestAnimationFrame(frame);
   if (video.readyState < 2 || video.currentTime === lastVideoTime) return;
   lastVideoTime = video.currentTime;
@@ -330,67 +665,208 @@ function frame() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   const result = landmarker.detectForVideo(video, now);
-  const hands = (result.landmarks || []).map(h => h.map(p => ({ x: 1 - p.x, y: p.y, z: p.z })));  // mirror, like the Python app
+  const hands = (result.landmarks || []).map(h => h.map(p => ({ x: 1 - p.x, y: p.y, z: p.z })))  // mirror, like the Python app
+    .filter(h => dist(h[0], h[9]) > MIN_HAND);                       // skip tiny fake "hands"
   const assigned = assign(hands);
   const shown = [], added = [];
-  let bestHold = 0, any = false;
+  let bestHold = 0, bestSure = 0, any = false, cutOff = false, bestGuess = null;
+  checkLighting(now);
 
   slots.forEach((slot, n) => {
     const pts = assigned[n];
     if (!pts) {
       if (slot.missingSince === null) slot.missingSince = now;
       if (now - slot.missingSince >= LOWER_MS) slot.added = null;
-      slot.last = null;
+      slot.last = null; slot.trail = [];
       return;
     }
     any = true;
+    if (slot.missingSince !== null) slot.seenSince = now;  // hand just appeared
     slot.missingSince = null;
+    if (now - slot.seenSince < SETTLE_MS) { drawHand(pts, null, 0); return; }
+    if (offEdge(pts)) { cutOff = true; slot.last = null; slot.trail = []; drawHand(pts, null, 0); return; }  // part of the hand is outside the picture
     const g = guess(pts);
-    const letter = g.sure > SURE ? g.letter : null;
+    if (g.sure > bestSure) bestGuess = g.letter;
+    bestSure = Math.max(bestSure, g.sure);
+    let letter = g.sure > SURE ? g.letter : null;
+
+    slot.trail.push({ t: now, shape: fingerShape(pts), index: pts[8], pinky: pts[20], size: dist(pts[0], pts[9]) });
+    const moved = now > slot.cooldownUntil ? detectMotion(slot, now) : null;
+    if (moved) {
+      // the still letter added at the start of the movement (e.g. I before J) is replaced
+      if (now - slot.lastAddTime < MOTION_MS + 300 && input.value.endsWith(slot.lastAddLetter)) input.value = input.value.slice(0, -1);
+      added.push(moved);
+      slot.added = moved; slot.last = moved; slot.since = now;
+      slot.trail = []; slot.cooldownUntil = now + 1000;
+      report("motion " + moved);
+    }
+    if (now < slot.cooldownUntil) letter = slot.added;
     if (letter !== slot.last) { slot.last = letter; slot.since = now; }
     const held = now - slot.since;
-    if (letter && held >= HOLD_MS && letter !== slot.added) { slot.added = letter; added.push(letter); }
+    if (!moved && letter && held >= HOLD_MS && letter !== slot.added) {
+      slot.added = letter; added.push(letter);
+      slot.lastAddTime = now; slot.lastAddLetter = letter;
+    }
     const hold = letter && letter === slot.added ? 1 : letter ? Math.min(held / HOLD_MS, 1) : 0;
     bestHold = Math.max(bestHold, hold);
     if (letter) shown.push(letter);
     drawHand(pts, letter, hold);
   });
 
-  for (const letter of added) { word += letter; say(letter); report("added " + letter); }
+  for (const letter of added) { addLetter(letter); if (spellLetters) say(letter); report("added " + letter); }
+  if (added.length) showAdded(added);
   if (any) noHandSince = null;
   else if (noHandSince === null) noHandSince = now;
-  else if (word && now - noHandSince >= FINISH_MS) speakWord();
+  else if (now - noHandSince >= FINISH_MS && currentWord()) finishWord();
 
   const seen = $("seen");
   seen.textContent = shown.join(" ") || "–";
   seen.classList.toggle("idle", !shown.length);
-  $("status").textContent = !any ? (word ? "Keep your hands away to finish the word…" : "Show your hand to the camera")
-    : !shown.length ? "Not sure – try adjusting your hand"
-    : bestHold < 1 ? "Hold steady…" : "Added! Lower your hand for the next letter";
-  $("hold").style.width = `${bestHold * 100}%`;
-  $("word").textContent = word + "_";
+  $("status").textContent = !any ? (currentWord() ? "Keep your hands down to finish the word…" : "Show your hand to the camera")
+    : cutOff && !shown.length ? "Part of your hand is outside the camera"
+    : !shown.length ? (bestGuess && bestSure > 0.35 ? `Not sure – maybe “${bestGuess}”? Make the shape clearly and hold still` : "Not sure – make the hand shape clearly and hold still")
+    : bestHold < 1 ? "Hold steady…" : "Letter recognised – lower your hand for the next one";
+  if (cutOff) showAlert("edge", "Part of your hand is outside the camera", "Move your hand towards the middle, or sit a little further back.");
+  else if (lighting === "dark") showAlert("dark", "The lighting is poor", "It is too dark to see your hand well. Turn on a light or face a window.");
+  else if (lighting === "bright") showAlert("bright", "Too much light behind you", "Bright light behind your hand hides it. Turn so the light falls on your hand.");
+  else showAlert(null);
+  $("holdBar").style.width = `${bestHold * 100}%`;
+  $("confBar").style.width = `${(any ? bestSure : 0) * 100}%`;
+  $("confText").textContent = any ? Math.round(bestSure * 100) + "%" : "–";
+  highlightLive(shown);
 }
+
+/* ---------- camera ---------- */
+/* ---------- problem messages ---------- */
+const PROBLEMS = {
+  unsupported: ["The camera is unavailable in this browser", "Open the page in Chrome or Edge, using the https:// link."],
+  denied: ["Camera permission was denied", "The app needs your camera to see your hands. To allow it:<ol><li>Click the camera icon or the lock at the left of the address bar.</li><li>Choose “Allow” for the camera.</li><li>Reload the page and press “Start camera”.</li></ol>"],
+  missing: ["No camera found", "Connect a webcam, or check that your laptop camera is switched on, then press “Try again”."],
+  busy: ["The camera is busy", "Another app (Zoom, Teams, the Camera app…) is using it. Close that app, then press “Try again”."],
+  lost: ["The camera was disconnected", "Check the cable or connection, then press “Try again”."],
+  other: ["The camera is unavailable", "Something stopped the camera from starting. Reload the page and try again."],
+};
+function problemFor(err) {
+  if (!navigator.mediaDevices?.getUserMedia) return "unsupported";
+  if (err.name === "NotAllowedError" || err.name === "SecurityError") return "denied";
+  if (err.name === "NotFoundError" || err.name === "OverconstrainedError") return "missing";
+  if (err.name === "NotReadableError" || err.name === "AbortError") return "busy";
+  return "other";
+}
+function showStartProblem(errOrKey) {
+  const [title, text] = PROBLEMS[typeof errOrKey === "string" ? errOrKey : problemFor(errOrKey)];
+  $("startMsg").innerHTML = `<b>${title}</b>${text}`;
+  $("startMsg").hidden = false;
+  $("startNote").hidden = true;
+}
+let alertKey = null;
+function showAlert(key, title, text) {
+  if (alertKey === key) return;
+  alertKey = key;
+  $("camAlert").hidden = !key;
+  if (key) { $("alertTitle").textContent = title; $("alertText").textContent = text; }
+}
+// lighting: check how bright the picture is about once a second
+const lightCanvas = document.createElement("canvas"); lightCanvas.width = 32; lightCanvas.height = 24;
+const lightCtx = lightCanvas.getContext("2d", { willReadFrequently: true });
+let lastLightCheck = 0, darkChecks = 0, brightChecks = 0, lighting = "ok";
+function checkLighting(now) {
+  if (now - lastLightCheck < 1000) return;
+  lastLightCheck = now;
+  lightCtx.drawImage(video, 0, 0, 32, 24);
+  const px = lightCtx.getImageData(0, 0, 32, 24).data;
+  let total = 0;
+  for (let i = 0; i < px.length; i += 4) total += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+  const brightness = total / (px.length / 4);
+  darkChecks = brightness < 60 ? darkChecks + 1 : 0;
+  brightChecks = brightness > 225 ? brightChecks + 1 : 0;
+  lighting = darkChecks >= 2 ? "dark" : brightChecks >= 2 ? "bright" : "ok";
+}
+const offEdge = pts => pts.some(p => p.x < 0.02 || p.x > 0.98 || p.y < 0.02 || p.y > 0.98);
+let addedTimer = 0;
+function showAdded(letters) {
+  $("addedLetter").textContent = "“" + letters.join("") + "”";
+  $("addedNote").hidden = false;
+  clearTimeout(addedTimer);
+  addedTimer = setTimeout(() => { $("addedNote").hidden = true; }, 5000);
+}
+$("addedUndo").onclick = () => { undo(); $("addedNote").hidden = true; };
+
+async function startCamera(deviceId) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("unsupported");
+  if (stream) stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
+  const video_ = deviceId ? { deviceId: { exact: deviceId }, width: 640, height: 480 } : { facingMode: "user", width: 640, height: 480 };
+  stream = await navigator.mediaDevices.getUserMedia({ video: video_, audio: false });
+  video.srcObject = stream;
+  stream.getVideoTracks()[0].onended = () => {  // unplugged or taken by another app
+    running = false;
+    $("camDot").classList.remove("live");
+    $("camState").textContent = "Camera off";
+    showAlert(null);
+    $("start").hidden = false;
+    $("startBtn").disabled = false;
+    $("startBtn").textContent = "Try again";
+    showStartProblem("lost");
+    report("camera track ended");
+  };
+  await video.play();
+  $("startMsg").hidden = true;
+  $("startNote").hidden = false;
+  $("camDot").classList.add("live");
+  $("camState").textContent = "Camera active";
+  report("camera running " + video.videoWidth + "x" + video.videoHeight);
+}
+async function listCameras() {
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+  const select = $("camera"), current = stream && stream.getVideoTracks()[0]?.getSettings().deviceId;
+  select.innerHTML = "";
+  cams.forEach((c, i) => { const o = document.createElement("option"); o.value = c.deviceId; o.textContent = c.label || `Camera ${i + 1}`; select.append(o); });
+  if (current) select.value = current;
+}
+$("camera").onchange = async e => {
+  try { await startCamera(e.target.value); } catch (err) {
+    report("switch failed: " + err.name);
+    running = false; showAlert(null);
+    $("camDot").classList.remove("live"); $("camState").textContent = "Camera off";
+    $("start").hidden = false; $("startBtn").disabled = false; $("startBtn").textContent = "Try again";
+    showStartProblem(err);
+  }
+};
+$("startBtn").onclick = async () => {
+  report("Start clicked");
+  $("startBtn").disabled = true;
+  $("startBtn").textContent = "Starting camera…";
+  try {
+    await startCamera();
+    $("start").hidden = true;
+    running = true;
+    requestAnimationFrame(frame);
+    listCameras().catch(() => {});
+  } catch (err) {
+    report("camera failed: " + err.name + " " + err.message);
+    $("startBtn").disabled = false;
+    $("startBtn").textContent = "Try again";
+    showStartProblem(err);
+  }
+};
 
 /* ---------- start-up ---------- */
 async function load() {
-  const slow = setTimeout(() => {
-    $("startNote").textContent = "Still loading… the first time downloads about 15 MB. If nothing changes in a minute, refresh the page.";
-    report("still loading after 25 s");
-  }, 25000);
+  const slow = setTimeout(() => { $("startNote").textContent = "Still loading… the first time downloads about 15 MB. If nothing changes in a minute, refresh the page."; }, 25000);
   try {
-    const [m, files] = await Promise.all([
+    const [m, shapes, files] = await Promise.all([
       fetch("model.json").then(r => { if (!r.ok) throw new Error("model.json missing"); return r.json(); }),
+      fetch("guide.json").then(r => r.ok ? r.json() : {}).catch(() => ({})),
       FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"),
     ]);
-    model = m;
+    model = m; guideShapes = shapes;
+    drawGuide();
     landmarker = await HandLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" },
-      runningMode: "VIDEO", numHands: 2,
-      minHandDetectionConfidence: 0.3, minHandPresenceConfidence: 0.3,
+      runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5,
     });
     clearTimeout(slow);
     $("startNote").textContent = "Your video stays on your device. Nothing is uploaded.";
-    buildGuide();
     $("startBtn").disabled = false;
     $("startBtn").textContent = "Start camera";
     report("AI loaded, Start button enabled");
@@ -399,30 +875,9 @@ async function load() {
     report("load failed: " + err.name + " " + err.message);
     $("startBtn").textContent = "Could not load";
     $("startNote").textContent = "The AI failed to load. Check your internet connection and refresh the page.";
-    console.error(err);
   }
 }
-$("startBtn").onclick = async () => {
-  report("Start clicked");
-  $("startBtn").disabled = true;
-  $("startBtn").textContent = "Starting camera…";
-  try {
-    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 }, audio: false });
-    await video.play();
-    report("camera running " + video.videoWidth + "x" + video.videoHeight);
-    $("start").hidden = true;
-    $("status").textContent = "Show your hand to the camera";
-    requestAnimationFrame(frame);
-  } catch (err) {
-    report("camera failed: " + err.name + " " + err.message);
-    $("startBtn").disabled = false;
-    $("startBtn").textContent = "Try again";
-    $("startNote").textContent = err.name === "NotAllowedError"
-      ? "Camera permission was blocked. Allow the camera in your browser's address bar, then try again."
-      : "No camera found, or another app is using it. Close other camera apps and try again.";
-  }
-};
-renderHistory();
+syncUndo();
 load();
 </script>
 </body>

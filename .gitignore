@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+model.pkl
+data_backup*.csv
+hello.py
+hands/
+demo.mp4

@@ -30,8 +30,8 @@ class SignTranslator:
             base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
             running_mode=vision.RunningMode.VIDEO,
             num_hands=2,
-            min_hand_detection_confidence=0.3,
-            min_hand_presence_confidence=0.3,
+            min_hand_detection_confidence=0.6,
+            min_hand_presence_confidence=0.6,
         )
         self.detector = vision.HandLandmarker.create_from_options(options)
         self.letters = [str(letter) for letter in self.model.classes_]
@@ -47,16 +47,13 @@ class SignTranslator:
         self.no_hand_count = 0
 
     def guess(self, hand):
-        """Guess the letter for one hand, as-is and mirrored, so either hand works."""
+        """Guess the letter for one hand. The model learned both hands (mirrored copies)."""
         numbers = []
         for point in hand:
             numbers += [point.x, point.y, point.z]
-        mirrored = numbers.copy()
-        mirrored[0::3] = [1 - x for x in numbers[0::3]]
-        chances = self.model.predict_proba([normalize(numbers), normalize(mirrored)])
-        row = chances.max(axis=1).argmax()
-        best = chances[row].argmax()
-        return str(self.model.classes_[best]), chances[row][best]
+        chances = self.model.predict_proba([normalize(numbers)])[0]
+        best = chances.argmax()
+        return str(self.model.classes_[best]), chances[best]
 
     def assign_hands(self, hands):
         """Decide which hand goes into which slot."""

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ssF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+    <linearGradient id="ssP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#0b1d42"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#1e3a8a" stroke-width="1.5"/>
+  <g fill="url(#ssF)">
+    <rect x="20" y="15" width="5.6" height="22" rx="2.8"/>
+    <rect x="26.6" y="9" width="5.6" height="28" rx="2.8"/>
+    <rect x="33.2" y="10" width="5.6" height="27" rx="2.8"/>
+    <rect x="39.8" y="15" width="5.6" height="22" rx="2.8"/>
+  </g>
+  <rect x="44" y="30" width="5.6" height="15" rx="2.8" fill="url(#ssF)" transform="rotate(28 46.8 37.5)"/>
+  <path d="M19 33h27.6v9.4c0 7.7-6.2 13.6-13.8 13.6S19 50.1 19 42.4z" fill="url(#ssP)"/>
+  <g fill="none" stroke="#0b1d42" stroke-width="1.8" stroke-linecap="round">
+    <path d="M19.5 41.5c7-4.6 16.5-5.6 27-2.2"/>
+    <path d="M20.5 47c7.5-4.4 15.5-5.3 24.5-2.4"/>
+    <path d="M24 52.3c5.5-3.2 11-3.8 17-2.2"/>
+  </g>
+</svg>

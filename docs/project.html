@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SignSpeak AI – Project</title>
+<meta name="description" content="How SignSpeak AI works: a browser app that recognises the ASL fingerspelling alphabet from a webcam and speaks the words. Architecture, dataset, evaluation and limitations.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
+<style>
+:root{--bg:#090e1c;--card:#121b31;--sunk:#0b1224;--line:#1f2b47;--ink:#eef2ff;--muted:#a3aec9;--accent:#2563eb;--accent2:#60a5fa;--good:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
+:root[data-theme=light]{--bg:#eef2f9;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#4b5672;--accent:#2563eb;--accent2:#1d4ed8;--good:#047857;--warn:#92400e;--bad:#b91c1c;color-scheme:light}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#eef2f9;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#4b5672;--accent:#2563eb;--accent2:#1d4ed8;--good:#047857;--warn:#92400e;--bad:#b91c1c;color-scheme:light}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.2;margin:0}
+a{color:var(--accent2)}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.skip{position:fixed;left:16px;top:-60px;z-index:10;background:var(--accent);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600}
+.skip:focus{top:16px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px Outfit,Inter,sans-serif;color:var(--ink);text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:9px}
+.brand span{color:var(--accent2)}
+header nav{margin-left:auto;display:flex;gap:4px;overflow-x:auto}
+header nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 10px;border-radius:8px;white-space:nowrap}
+header nav a:hover{color:var(--ink);background:var(--sunk)}
+@media (max-width:760px){header nav{display:none}}
+.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+@media (max-width:860px){.hero{grid-template-columns:1fr;padding-top:40px}}
+.kicker{color:var(--accent2);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+.hero h1{font-size:clamp(38px,6vw,58px)}
+.hero h1 span{color:var(--accent2)}
+.lead{font-size:18px;color:var(--muted);margin:16px 0 24px;max-width:46ch}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;font-weight:600;text-decoration:none;min-height:46px}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.shot{border-radius:16px;border:1px solid var(--line);width:100%;height:auto;display:block;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section>.wrap>h2{font-size:30px;margin-bottom:8px}
+.sub{color:var(--muted);margin:0 0 26px;max-width:70ch}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.shots{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:18px;margin-bottom:6px}
+.card p{margin:0;color:var(--muted)}
+.stat b{display:block;font:800 34px/1.1 Outfit,Inter,sans-serif}
+.stat span{color:var(--muted);font-size:14px}
+figure{margin:0}
+figcaption{color:var(--muted);font-size:14px;margin-top:8px}
+.flow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;counter-reset:s}
+@media (max-width:980px){.flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.flow{grid-template-columns:1fr}}
+.step{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.step small{color:var(--accent2);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:11.5px}
+.step b{display:block;margin:2px 0 4px}
+.step p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.arrow{align-self:center;color:var(--muted);font-size:20px}
+@media (max-width:700px){.arrow{display:none}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+td code,p code,li code{font:14px ui-monospace,Consolas,monospace;background:var(--sunk);border:1px solid var(--line);padding:1px 5px;border-radius:6px}
+.tablebox{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 8px}
+.bars{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:5px;align-items:end;height:190px;padding:10px 4px 0}
+.bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.bar i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--accent2);min-height:2px}
+.bar span{font:600 12px Outfit,Inter,sans-serif;color:var(--muted)}
+.bar.low i{background:var(--warn)}
+.legend{color:var(--muted);font-size:13px;margin:8px 4px 0}
+.mixups{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mix{background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px}
+.mix b{color:var(--warn)}
+ul.clean{margin:0;padding-left:20px;color:var(--muted)}
+ul.clean li{margin:6px 0}
+ul.clean b{color:var(--ink)}
+.note{border-left:4px solid var(--warn);background:var(--card);border-radius:0 12px 12px 0;padding:14px 18px;color:var(--muted);margin-top:18px}
+.note b{color:var(--ink)}
+.ood{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin-top:14px}
+@media (max-width:640px){.ood{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ood div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:13px}
+.ood img{width:100%;max-width:64px;aspect-ratio:1;object-fit:contain;display:block;margin:0 auto 4px}
+.ood .ok{color:var(--good);font-weight:700}
+.ood .no{color:var(--bad);font-weight:700}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="logo.svg" alt="">SignSpeak <span>AI</span></a>
+    <nav aria-label="Page sections">
+      <a href="#overview">Overview</a><a href="#screens">Screens</a><a href="#how">How it works</a><a href="#model">Model</a><a href="#data">Dataset</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="#next">Roadmap</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
+  <div class="wrap hero">
+    <div>
+      <p class="kicker">Portfolio project · computer vision</p>
+      <h1>SignSpeak <span>AI</span></h1>
+      <p class="lead">A browser app that reads the American Sign Language (ASL) fingerspelling alphabet from a webcam, builds the letters into words and sentences, and speaks them aloud. Everything runs on the user's device.</p>
+      <div class="btns">
+        <a class="btn primary" href="./">Open the app</a>
+        <a class="btn ghost" href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>
+      </div>
+    </div>
+    <figure><img class="shot" src="screenshots/app-dark.png" alt="SignSpeak AI recognising the letter F from a hand on camera, with the sentence HELLO WORLD. SIGN SPEAF being built" width="1280" height="760"></figure>
+  </div>
+
+  <section id="overview" aria-labelledby="h-overview">
+    <div class="wrap">
+      <h2 id="h-overview">Overview</h2>
+      <p class="sub">SignSpeak AI turns fingerspelled letters into speech. The user signs letters in front of a camera; each recognised letter is added to a sentence, finished words are spoken, and the whole sentence is read out when the user lowers their hands.</p>
+      <div class="grid g4" id="stats">
+        <div class="card stat"><b>26</b><span>ASL letters (24 hand shapes + J and Z by movement)</span></div>
+        <div class="card stat"><b id="sSamples">6,640</b><span>recorded hand samples</span></div>
+        <div class="card stat"><b id="sAcc">–</b><span>held-out accuracy (web model, same signer)</span></div>
+        <div class="card stat"><b>0</b><span>video frames uploaded – all processing is local</span></div>
+      </div>
+      <div class="grid g3" style="margin-top:16px">
+        <div class="card"><h3>What it does</h3><p>Live hand tracking for one or two hands, letter recognition with a confidence meter, a sentence builder with undo and replay, natural text-to-speech, and a picture guide for every letter.</p></div>
+        <div class="card"><h3>Who it is for</h3><p>People learning the ASL alphabet who want instant feedback, and a demonstration of how sign recognition can work in the browser. It is a learning project, not a finished assistive product.</p></div>
+        <div class="card"><h3>Two versions</h3><p>A <b>web app</b> (GitHub Pages, no install) and a <b>desktop app</b> (Python, Tkinter) that share the same recognition approach and the same recorded data.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screens" aria-labelledby="h-screens">
+    <div class="wrap">
+      <h2 id="h-screens">Screenshots</h2>
+      <p class="sub">Captured from the real app. The camera input in these shots is a photo of a hand fed in as a test camera, so the landmarks, letters and confidence values are genuine model output.</p>
+      <div class="grid shots">
+        <figure><img class="shot" src="screenshots/app-light.png" alt="Light theme: the letter C recognised at 100% confidence" loading="lazy" width="1280" height="760"><figcaption>Light theme – C recognised, the newest letter highlighted in the sentence.</figcaption></figure>
+        <figure><img class="shot" src="screenshots/low-confidence.png" alt="A yellow low-confidence warning: maybe X, 67%" loading="lazy" width="1280" height="760"><figcaption>Low confidence – nothing is added; the app shows its best guess and asks for a clearer shape.</figcaption></figure>
+        <figure><img class="shot" src="screenshots/permission-denied.png" alt="Camera permission denied message with three steps to fix it" loading="lazy" width="1280" height="760"><figcaption>Clear recovery steps when the camera is blocked, busy, missing or disconnected.</figcaption></figure>
+        <figure><img class="shot" src="screenshots/guide-settings.png" alt="Sign guide with pictures of letters A to O, and the settings panel" loading="lazy" width="1004" height="575"><figcaption>Sign guide and settings: voice, speed, camera, confidence threshold, hold time.</figcaption></figure>
+      </div>
+      <figure style="margin-top:16px"><img class="shot" src="screenshots/phone.png" alt="The app on two phone screens: camera view and sign guide" loading="lazy" width="900" height="912" style="max-width:560px;margin:0 auto"><figcaption style="text-align:center">Works on phones: the sidebar becomes a top bar.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="h-how">
+    <div class="wrap">
+      <h2 id="h-how">How it works</h2>
+      <p class="sub">Each camera frame goes through the same pipeline. Only 21 points per hand are used – never the image itself – which keeps the model tiny and fast.</p>
+      <div class="flow" role="list">
+        <div class="step" role="listitem"><small>1 · Camera</small><b>Webcam frame</b><p><code>getUserMedia</code>, 640×480, mirrored for display.</p></div>
+        <div class="step" role="listitem"><small>2 · Landmarks</small><b>MediaPipe Hand Landmarker</b><p>21 points (x, y, z) per hand, up to two hands, detection confidence ≥ 0.6.</p></div>
+        <div class="step" role="listitem"><small>3 · Features</small><b>Normalise</b><p>Subtract the wrist, divide by the largest coordinate: position and distance no longer matter.</p></div>
+        <div class="step" role="listitem"><small>4 · Classify</small><b>Neural network</b><p>42 inputs → 96 ReLU → 24 letters (softmax). J and Z: motion rules.</p></div>
+        <div class="step" role="listitem"><small>5 · Decide</small><b>Timing logic</b><p>Confidence ≥ 70% held for 0.5 s adds a letter; hands down 1.5 s ends a word, 4 s ends a sentence.</p></div>
+        <div class="step" role="listitem"><small>6 · Speak</small><b>Web Speech API</b><p>Natural voices ranked first (Edge Natural, Google).</p></div>
+      </div>
+
+      <h3 style="margin:30px 0 12px;font-size:20px">Technology stack</h3>
+      <div class="tablebox" tabindex="0" role="region" aria-label="Technology stack table">
+        <table>
+          <thead><tr><th scope="col">Layer</th><th scope="col">Web app</th><th scope="col">Desktop app</th></tr></thead>
+          <tbody>
+            <tr><td>Language</td><td>HTML, CSS, JavaScript (single file, no build step)</td><td>Python 3.14</td></tr>
+            <tr><td>Camera</td><td>MediaDevices <code>getUserMedia</code></td><td>OpenCV</td></tr>
+            <tr><td>Hand tracking</td><td>MediaPipe Tasks Vision 0.10.14 (WebAssembly)</td><td>MediaPipe 1.2.3 Tasks API</td></tr>
+            <tr><td>Classifier</td><td>MLP exported from scikit-learn to JSON, run in plain JS</td><td>scikit-learn Random Forest</td></tr>
+            <tr><td>Speech</td><td>Web Speech API (<code>speechSynthesis</code>)</td><td>pyttsx3 in a separate process + winsound</td></tr>
+            <tr><td>Interface</td><td>Responsive layout, dark/light theme, WCAG-checked (axe-core)</td><td>Tkinter + Pillow</td></tr>
+            <tr><td>Hosting</td><td>GitHub Pages (static)</td><td>Runs locally (Windows)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="model" aria-labelledby="h-model">
+    <div class="wrap">
+      <h2 id="h-model">Model architecture</h2>
+      <p class="sub">Two small models trained on the same recordings. Both learn every sample <b>and its mirror image</b>, so left and right hands work without a separate model.</p>
+      <div class="grid g2">
+        <div class="card">
+          <h3>Web model – multilayer perceptron</h3>
+          <ul class="clean">
+            <li><b>Input:</b> 42 numbers – x and y of 21 landmarks. Depth (z) is left out because the browser's MediaPipe measures it differently from the Python version.</li>
+            <li><b>Layers:</b> 42 → 96 (ReLU) → 24 (softmax) · <span id="params">6,456</span> parameters · <code>model.json</code> ≈ 66 KB.</li>
+            <li><b>Training:</b> scikit-learn <code>MLPClassifier</code>, Adam, up to 1,500 iterations.</li>
+            <li><b>Augmentation:</b> every sample plus 3 copies rotated ±20°, stretched 0.85–1.15× and jittered (σ = 0.004), then all of it mirrored.</li>
+            <li><b>Inference:</b> a few dozen lines of JavaScript (matrix multiply, ReLU, softmax) – no ML library needed.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Desktop model – Random Forest</h3>
+          <ul class="clean">
+            <li><b>Input:</b> 63 numbers – x, y and z of 21 landmarks, wrist-relative and scaled.</li>
+            <li><b>Model:</b> 100 trees, <code>class_weight="balanced"</code> so letters with fewer samples are not forgotten.</li>
+            <li><b>Training data:</b> recordings plus mirrored copies.</li>
+          </ul>
+          <h3 style="margin-top:18px">J and Z – movement rules</h3>
+          <ul class="clean">
+            <li>These letters are drawn in the air, so one frame is not enough. The app keeps a 1.8-second trail of each hand.</li>
+            <li><b>J:</b> only the little finger is straight, and its tip travels a curved path.</li>
+            <li><b>Z:</b> only the index finger is straight, and its tip makes three sideways strokes (across, back, across).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Decision logic (what stops false letters)</h3>
+        <ul class="clean">
+          <li><b>Hand checks:</b> detector and presence confidence ≥ 0.6; hands smaller than 5% of the frame are ignored; a new hand must stay visible for 0.3 s; hands touching the frame edge are not read.</li>
+          <li><b>Adding a letter:</b> the top probability must exceed the confidence threshold (default 70%) and stay on the same letter for the hold time (default 0.5 s). Lowering the hand for 0.27 s allows a double letter.</li>
+          <li><b>Words and sentences:</b> no hands for 1.5 s finishes and speaks the word; 4 s reads the whole sentence and adds a full stop.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="data" aria-labelledby="h-data">
+    <div class="wrap">
+      <h2 id="h-data">Dataset</h2>
+      <p class="sub">Recorded for this project with <code>record_data.py</code>: hold a sign, hold its letter key, and every frame with a detected hand is saved as one row of <code>data.csv</code> – the label followed by 63 numbers (x, y, z for 21 landmarks, normalised to the image size).</p>
+      <div class="grid g4">
+        <div class="card stat"><b id="dSamples">6,640</b><span>samples</span></div>
+        <div class="card stat"><b>24</b><span>static letters (all except J, Z)</span></div>
+        <div class="card stat"><b>1</b><span>signer, one webcam, indoor light</span></div>
+        <div class="card stat"><b id="dRange">201–407</b><span>samples per letter</span></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Samples per letter</h3>
+        <div class="bars" id="countBars" role="img" aria-label="Bar chart of samples per letter"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="h-results">
+    <div class="wrap">
+      <h2 id="h-results">Evaluation</h2>
+      <p class="sub">Reproduce with <code>python evaluate.py</code>. The test split is a stratified 20% held out from training; “mirrored” is the same test set flipped left-to-right (a left hand); 5-fold is cross-validation over all data.</p>
+      <div class="tablebox" tabindex="0" role="region" aria-label="Evaluation results table">
+        <table>
+          <thead><tr><th scope="col">Model</th><th scope="col">Test accuracy</th><th scope="col">Mirrored (left hand)</th><th scope="col">5-fold cross-validation</th><th scope="col">Test samples</th></tr></thead>
+          <tbody id="resultRows"><tr><td colspan="5">Loading results…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>F1 score per letter (web model)</h3>
+        <div class="bars" id="f1Bars" role="img" aria-label="Bar chart of F1 score per letter"></div>
+        <p class="legend">Bars start at 90% so small differences are visible. Yellow = below 99%.</p>
+        <div class="mixups" id="mixups"></div>
+      </div>
+
+      <div class="note">
+        <b>These numbers are an upper bound.</b> All samples come from one person in one setting, and the test samples come from the same recording sessions as the training samples. They show the model has learned this signer's hand shapes – not that it works for everyone.
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>A first check on a different hand</h3>
+        <p>As a quick out-of-sample test, photos of a different person's hand (letters A–I) were fed into the web app as a camera. Only 4 of 9 were read correctly. This is a small, informal check, but it clearly shows the main weakness: the model needs data from more signers.</p>
+        <div class="ood" id="ood"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="limits" aria-labelledby="h-limits">
+    <div class="wrap">
+      <h2 id="h-limits">Known limitations</h2>
+      <div class="grid g2">
+        <div class="card"><h3>Data and accuracy</h3><ul class="clean">
+          <li><b>One signer.</b> Accuracy for other hands, skin tones, ages and cameras is unmeasured and clearly lower (see the check above).</li>
+          <li><b>Similar shapes:</b> the few test mistakes were W/B and P/O (web) and U/V, N/M (desktop). On another person's hand, A was read as S and D, G as X.</li>
+          <li><b>J and Z</b> use hand-tuned motion rules that have not been validated on recordings; the desktop app does not recognise them.</li>
+          <li>Lighting, busy backgrounds and hands at the frame edge reduce reliability.</li>
+        </ul></div>
+        <div class="card"><h3>Scope</h3><ul class="clean">
+          <li><b>Fingerspelling only.</b> Deaf signers mostly use whole-word signs, facial expressions and grammar; this app does not understand ASL sentences.</li>
+          <li>Speech quality depends on the browser's voices; Edge offers the most natural ones.</li>
+          <li>Not tested with Deaf or hard-of-hearing users yet, nor with a real screen reader session.</li>
+          <li>The desktop app is Windows-only (speech playback uses <code>winsound</code>).</li>
+        </ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="next" aria-labelledby="h-next">
+    <div class="wrap">
+      <h2 id="h-next">Future development</h2>
+      <div class="grid g3">
+        <div class="card"><h3>1 · More signers</h3><p>Collect recordings from many people (with consent), evaluate on people the model has never seen, and report that number as the headline result.</p></div>
+        <div class="card"><h3>2 · Test with the Deaf community</h3><p>Usability sessions with sign-language users and accessibility testing with real screen readers; their feedback sets the priorities.</p></div>
+        <div class="card"><h3>3 · Learned motion</h3><p>Replace the J/Z rules with a small sequence model (e.g. a GRU over landmark trails) and record labelled motion data.</p></div>
+        <div class="card"><h3>4 · Word suggestions</h3><p>Autocomplete and spelling correction, so one wrong letter does not break a word.</p></div>
+        <div class="card"><h3>5 · Common signs</h3><p>Recognise frequent whole-word signs (hello, thank you, yes, no) – a step from fingerspelling towards real ASL.</p></div>
+        <div class="card"><h3>6 · Practice mode</h3><p>A learning game: the app shows a letter, the user signs it, and gets instant feedback and progress tracking.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Built as a learning project with the help of an AI coding assistant (Claude). Hand tracking by Google MediaPipe. Sign pictures: A–I are AI-generated; the others are public-domain drawings from wpclipart.com via Wikimedia Commons.
+    · <a href="./">Open the app</a> · <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">GitHub</a>
+  </div>
+</footer>
+
+<script>
+const pct = v => (v * 100).toFixed(1) + "%";
+function bars(el, entries, max, min, lowIf, label) {
+  el.replaceChildren();
+  for (const [k, v] of entries) {
+    const d = document.createElement("div"); d.className = "bar" + (lowIf(v) ? " low" : "");
+    d.title = `${k}: ${label(v)}`;
+    const i = document.createElement("i"); i.style.height = Math.max(2, (v - min) / (max - min) * 100) + "%";
+    const s = document.createElement("span"); s.textContent = k;
+    d.append(i, s); el.append(d);
+  }
+}
+// out-of-sample check (letters A–I, photos of another person's hand)
+const OOD = [["A","S"],["B","X?"],["C","C"],["D","X"],["E","–"],["F","F"],["G","X"],["H","H"],["I","I"]];
+document.getElementById("ood").replaceChildren(...OOD.map(([want, got]) => {
+  const d = document.createElement("div");
+  const ok = want === got;
+  d.innerHTML = `<img src="signs/${want}.png" alt="Sign ${want}" loading="lazy"><b>${want}</b> → <span class="${ok ? "ok" : "no"}">${got === "–" ? "no hand" : got}</span>`;
+  return d;
+}));
+fetch("evaluation.json").then(r => r.json()).then(e => {
+  const n = e.dataset.samples.toLocaleString("en");
+  document.getElementById("sSamples").textContent = n;
+  document.getElementById("dSamples").textContent = n;
+  const counts = Object.entries(e.dataset.per_letter), values = counts.map(c => c[1]);
+  document.getElementById("dRange").textContent = Math.min(...values) + "–" + Math.max(...values);
+  bars(document.getElementById("countBars"), counts, Math.max(...values), 0, () => false, v => v + " samples");
+  document.getElementById("sAcc").textContent = pct(e.web_model.accuracy);
+  const rows = [["Web (MLP, x/y)", e.web_model], ["Desktop (Random Forest, x/y/z)", e.desktop_model]];
+  document.getElementById("resultRows").innerHTML = rows.map(([name, m]) =>
+    `<tr><td>${name}</td><td><b>${pct(m.accuracy)}</b></td><td>${pct(m.accuracy_mirrored)}</td><td>${pct(m.cv5_mean)} ± ${pct(m.cv5_std)}</td><td>${m.test_samples.toLocaleString("en")}</td></tr>`).join("");
+  bars(document.getElementById("f1Bars"), Object.entries(e.web_model.per_letter).map(([k, v]) => [k, v.f1]), 1, 0.9, v => v < 0.99, v => "F1 " + pct(v));
+  const mx = e.web_model.top_confusions;
+  document.getElementById("mixups").innerHTML = mx.length
+    ? "<span class='legend' style='margin:0'>Mix-ups in the test set (normal + mirrored):</span>" + mx.map(c => `<span class="mix">${c.true} read as <b>${c.predicted}</b> × ${c.count}</span>`).join("")
+    : "<span class='legend'>No mix-ups in the test set.</span>";
+}).catch(() => { document.getElementById("resultRows").innerHTML = "<tr><td colspan='5'>Results could not be loaded. Run evaluate.py.</td></tr>"; });
+</script>
+</body>
+</html>

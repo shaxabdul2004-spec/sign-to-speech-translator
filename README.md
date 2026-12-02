@@ -1,100 +1,202 @@
-# SignSpeak AI — Sign-to-Speech Translator
+<p align="center"><img src="docs/logo.svg" width="96" alt="SignSpeak AI logo"></p>
 
-*Your hands. Our AI.* A real-time app that reads American Sign Language (ASL) alphabet letters from a webcam, builds them into words, and speaks them out loud.
+<h1 align="center">SignSpeak AI</h1>
+<p align="center"><b>Your hands. Our AI.</b><br>Real-time ASL fingerspelling to speech, in the browser.</p>
 
-## Features
+<p align="center">
+  <a href="https://shaxabdul2004-spec.github.io/sign-to-speech-translator/"><b>Open the app</b></a> ·
+  <a href="https://shaxabdul2004-spec.github.io/sign-to-speech-translator/project.html"><b>Project page</b></a> ·
+  <a href="#evaluation">Results</a> ·
+  <a href="#known-limitations">Limitations</a>
+</p>
 
-- **All 26 letters** of the ASL alphabet: 24 hand shapes, plus **J** and **Z**, which are recognised from their movement (web version)
-- Tracks both hands at once with MediaPipe (21 points per hand); **either hand** can sign
-- Sentence builder with undo/redo, delete, space and editing by keyboard
-- Words are spoken with the most natural voice available (Edge "Natural" and Google voices first), with adjustable speed
-- Live confidence meter, adjustable confidence and hold-time settings, camera picker
-- Dark and light theme, works on phones and laptops
-- Sign language guide with a picture of every letter
-- Clear help messages when something goes wrong: no camera, camera permission denied, camera busy, hand partly outside the picture, poor lighting, uncertain letter, and a one-click **Undo** for wrong letters
-- Desktop app (Python/Tkinter) with the same recognition, for offline use
+![SignSpeak AI recognising the letter F](docs/screenshots/app-dark.png)
 
-## Try it in your browser
+## Overview
 
-**Live demo:** https://shaxabdul2004-spec.github.io/sign-to-speech-translator/
+SignSpeak AI reads the American Sign Language (ASL) fingerspelling alphabet from a webcam, builds the letters into words and sentences, and speaks them aloud. It runs entirely on the user's device: no video is uploaded, and there is no server.
 
-The web version in `docs/` runs entirely in the browser (Chrome or Edge recommended): MediaPipe finds the hand, a small neural network exported from this project guesses the letter, and the browser's built-in speech reads it aloud. The camera video never leaves the device.
+There are two versions that share the same data and approach:
+
+- **Web app** (`docs/`): a single HTML page hosted on GitHub Pages. Nothing to install.
+- **Desktop app** (`app.py`): Python and Tkinter, for offline use on Windows.
+
+**Status:** a learning and portfolio project. It works well for the person whose hands it was trained on. It has not been validated with other signers or with Deaf users (see [Known limitations](#known-limitations)).
+
+### Features
+
+- All **26 letters**: 24 static hand shapes, plus **J** and **Z** recognised from movement (web app)
+- One or two hands at once, left or right hand
+- Live confidence meter with a low-confidence warning, adjustable threshold and hold time
+- Sentence builder: animated letters, highlighted newest letter, undo/redo, editing, replay of the last sentence; Delete works even after a word was spoken, and the voice can be stopped
+- **Practice mode:** sign the letter shown and get instant feedback ("That looks like N, not M" plus a tip). Rounds have no repeats, letters marked "I find this hard" come up 3× as often, and mastered letters are skipped
+- **History:** finished and spoken sentences are saved in the browser, with replay, copy and delete
+- **Statistics:** letters recognised, average confidence, average recognition time, letters you corrected, practice accuracy and "letters to work on"; stored only on the device
+- Finished words are spoken; the whole sentence is read when the hands are lowered for 4 seconds
+- Natural voices first (Edge "Natural", Google), adjustable speed
+- Clear recovery messages for: camera missing, busy or disconnected; permission denied; hand outside the picture; poor lighting
+- Picture guide for every letter, dark and light theme
+- Phones and tablets: the current letter and sentence are shown on the camera picture, with large touch buttons underneath
+- Accessibility: keyboard navigation, screen-reader announcements, high-contrast support, passes automated axe-core checks
+
+## Screenshots
+
+| Light theme | Low-confidence warning |
+|---|---|
+| ![Light theme](docs/screenshots/app-light.png) | ![Low confidence](docs/screenshots/low-confidence.png) |
+| **Camera problem help** | **Guide and settings** |
+| ![Permission denied](docs/screenshots/permission-denied.png) | ![Guide and settings](docs/screenshots/guide-settings.png) |
+
+<p align="center"><img src="docs/screenshots/phone.png" width="520" alt="The app on phone screens"></p>
+
+The camera input in these screenshots is a photo of a hand fed in as a test camera, so the landmarks, letters and confidence values are real model output.
 
 ## How it works
 
-1. **OpenCV** reads frames from the webcam.
-2. **MediaPipe** finds 21 points on the hand (63 numbers: x, y, z for each).
-3. The points are made relative to the wrist and scaled, so hand position and distance matter less.
-4. A **scikit-learn** model predicts the letter (a Random Forest on the desktop, a small neural network on the website). It was trained on each recorded hand and its mirror image, so left and right hands both work.
-5. **pyttsx3** turns the letter or word into speech.
+```mermaid
+flowchart LR
+    A[Webcam frame] --> B[MediaPipe Hand Landmarker<br/>21 points per hand]
+    B --> C[Normalise<br/>wrist = origin, scale to 1]
+    C --> D[Classifier<br/>24 static letters]
+    B --> E[Motion trail<br/>J and Z rules]
+    D --> F[Decision logic<br/>confidence + hold time]
+    E --> F
+    F --> G[Sentence builder]
+    G --> H[Text-to-speech]
+```
 
-## Setup (Windows)
+1. **Camera:** frames come from `getUserMedia` (web) or OpenCV (desktop).
+2. **Landmarks:** MediaPipe finds 21 points (x, y, z) on each hand. The image itself is never used after this step.
+3. **Features:** the points are made relative to the wrist and divided by the largest coordinate, so the hand's position in the frame and its distance from the camera don't matter.
+4. **Classifier:** a small model picks one of 24 static letters. J and Z are drawn in the air, so they are detected from the movement of a fingertip over the last 1.8 seconds.
+5. **Decision logic:** a letter is added only if its probability is above the threshold (default 70%) and it stays the same for the hold time (default 0.5 s). Hands down for 1.5 s finishes a word; 4 s finishes the sentence.
+6. **Speech:** the Web Speech API (web) or pyttsx3 (desktop).
 
-Built with Python 3.14.
+### Technology stack
+
+| Layer | Web app | Desktop app |
+|---|---|---|
+| Language | HTML, CSS, JavaScript (one file, no build step) | Python 3.14 |
+| Camera | `getUserMedia` | OpenCV |
+| Hand tracking | MediaPipe Tasks Vision 0.10.14 (WebAssembly) | MediaPipe 1.2.3 (Tasks API) |
+| Classifier | MLP trained in scikit-learn, exported to JSON, run in plain JS | scikit-learn Random Forest |
+| Speech | Web Speech API | pyttsx3 in a separate process, played with winsound |
+| UI | Responsive, dark/light theme | Tkinter + Pillow |
+| Hosting | GitHub Pages | Local |
+
+## Model architecture
+
+Both models learn every recorded sample **and its mirror image**, so the left hand works without a separate model.
+
+**Web model: multilayer perceptron** (`export_web_model.py` → `docs/model.json`)
+
+| | |
+|---|---|
+| Input | 42 values: x and y of 21 landmarks. Depth (z) is left out because the browser's MediaPipe measures it differently. |
+| Layers | 42 → 96 (ReLU) → 24 (softmax), 6,456 parameters, about 66 KB of JSON |
+| Training | scikit-learn `MLPClassifier`, Adam optimiser, up to 1,500 iterations |
+| Augmentation | each sample + 3 copies rotated ±20°, stretched 0.85–1.15× and jittered (σ = 0.004); then all mirrored |
+| Inference | matrix multiply + ReLU + softmax in about 15 lines of JavaScript |
+
+**Desktop model: Random Forest** (`train_model.py` → `model.pkl`): 63 inputs (x, y, z), 100 trees, `class_weight="balanced"`.
+
+**J and Z: motion rules.** J: only the little finger is straight and its tip follows a curve. Z: only the index finger is straight and its tip makes three sideways strokes.
+
+**False-letter protection:** detector confidence ≥ 0.6; hands smaller than 5% of the frame are ignored; a new hand must be visible for 0.3 s; hands touching the frame edge are not read.
+
+## Dataset
+
+Recorded for this project with `record_data.py`: hold a sign, hold its letter key, and every frame with a detected hand is saved as one row in `data.csv`. Each row is the label followed by 63 numbers (x, y, z of 21 landmarks, normalised to the image size).
+
+| | |
+|---|---|
+| Samples | **6,640** |
+| Letters | 24 static letters (A–Y without J) |
+| Samples per letter | 201–407 |
+| Signers | **1** (one webcam, indoor light) |
+
+## Evaluation
+
+Reproduce with `.venv\Scripts\python.exe evaluate.py` (writes `docs/evaluation.json`).
+
+| Model | Test accuracy | Mirrored (left hand) | 5-fold cross-validation |
+|---|---|---|---|
+| Web (MLP, x/y) | **99.9%** | 99.8% | 99.6% ± 0.2% |
+| Desktop (Random Forest, x/y/z) | **99.6%** | 99.5% | 99.4% ± 0.1% |
+
+The test set is a stratified 20% held out from training (1,328 samples). "Mirrored" is the same test set flipped left-to-right. Most common mix-ups (web model): W read as B (2×), P read as O (2×), V read as W (1×).
+
+> **These numbers are an upper bound.** All samples come from one person in one setting, and the test samples come from the same recording sessions as the training samples.
+
+**A first check on a different hand:** photos of another person's hand (letters A–I) were fed into the web app as a camera. Only **4 of 9** were read correctly (C, F, H, I). A was read as S, D and G as X, B was low-confidence, and no hand was found in E. It's a small, informal test, but it shows clearly that the model needs data from more signers.
+
+## Known limitations
+
+- **One signer:** accuracy for other people's hands is unmeasured and clearly lower.
+- **Similar shapes:** in testing, the few mistakes were W/B and P/O (web model), and U/V and N/M (desktop). On another person's hand, A was read as S, and D and G as X.
+- **J and Z** use hand-tuned rules that have not been validated on recordings; the desktop app does not recognise them.
+- **Fingerspelling only:** Deaf signers mostly use whole-word signs, facial expressions and grammar. This app does not understand ASL sentences.
+- **Not tested with Deaf or hard-of-hearing users** yet, nor with a real screen-reader session.
+- Lighting, busy backgrounds and hands at the frame edge reduce reliability.
+- Speech quality depends on the browser's voices. The desktop app is Windows-only (speech uses `winsound`).
+
+## Future development
+
+1. **More signers:** collect recordings from many people (with consent) and report accuracy on people the model has never seen.
+2. **Test with the Deaf community:** usability sessions, and screen-reader testing with real users.
+3. **Learned motion:** replace the J/Z rules with a small sequence model trained on recorded movements.
+4. **Word suggestions:** autocomplete and spelling correction.
+5. **Common whole-word signs:** hello, thank you, yes, no.
+6. **Practice mode:** the app shows a letter, the user signs it, and gets feedback.
+
+## Run it yourself
+
+**Web app:** open the [live demo](https://shaxabdul2004-spec.github.io/sign-to-speech-translator/), or serve the `docs/` folder with any static server (the camera needs `https://` or `localhost`):
+
+```
+cd docs
+python -m http.server 8000
+```
+
+**Desktop app (Windows):**
 
 ```
 py -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-The hand model file `hand_landmarker.task` must be in the project folder. If it is missing, download it from
-https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
-
-## Run
-
-Run these commands from the project folder.
-
-```
 .venv\Scripts\python.exe train_model.py
 .venv\Scripts\python.exe app.py
 ```
 
-`translator.py` is a simpler version in a plain OpenCV window (Tab switches voice there).
+`hand_landmarker.task` must be in the project folder. If it is missing, download it from
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
 
-| Action | How |
-|---|---|
-| Add a letter | Hold the sign until the yellow bar fills (about half a second) |
-| Two letters at once | Show one with each hand; the left one on screen is added first |
-| Double letter | Lower your hand briefly, then show the sign again |
-| Finish a word | Keep your hands out of view for about 2 seconds, or press Space |
-| Delete a letter | Backspace or the Delete button |
-| Change voice | Voice menu |
-| Quit | Esc |
+**Record your own signs:** run `record_data.py`, hold a sign and hold its letter key (English keyboard layout). Then retrain with `train_model.py` (desktop) and `export_web_model.py` (web).
 
-## Record your own signs
-
-```
-.venv\Scripts\python.exe record_data.py
-```
-
-Hold a sign and hold down its letter key (English keyboard layout) to save samples to `data.csv`. Press Esc to quit, then run `train_model.py` again. Record a similar number of samples for each letter.
-
-## Files
+## Project structure
 
 | File | Purpose |
 |---|---|
-| `record_data.py` | Saves hand samples to `data.csv` |
-| `features.py` | Normalizes the hand points |
-| `train_model.py` | Trains the model and saves `model.pkl` |
-| `app.py` | The desktop app (Tkinter) |
-| `engine.py` | Hand detection, letter guessing and spelling logic |
-| `ui.py` | Drawing on the camera picture |
-| `translator.py` | Simple OpenCV-window version |
-| `speech.py`, `speaker.py` | Speech output |
-| `export_web_model.py` | Trains a small neural network and saves `docs/model.json` for the website |
-| `export_guide.py` | Saves a typical example of each letter to `docs/guide.json` |
-| `docs/` | The web version (`index.html`, `model.json`, `guide.json`, `logo.svg`, `signs/` pictures), published with GitHub Pages |
+| `docs/index.html` | The web app (UI, hand tracking, classifier, J/Z rules, speech) |
+| `docs/project.html` | Project page: architecture, data, results |
+| `docs/model.json` | Web model weights (made by `export_web_model.py`) |
+| `docs/evaluation.json` | Evaluation results (made by `evaluate.py`) |
+| `docs/signs/`, `docs/screenshots/` | Guide pictures and screenshots |
+| `record_data.py` | Records labelled hand samples into `data.csv` |
+| `data.csv` | The dataset |
+| `features.py` | Landmark normalisation |
+| `train_model.py` | Trains the desktop Random Forest → `model.pkl` |
+| `export_web_model.py` | Trains the web MLP → `docs/model.json` |
+| `export_guide.py` | Saves a typical example of each letter → `docs/guide.json` |
+| `evaluate.py` | Measures both models → `docs/evaluation.json` |
+| `app.py`, `engine.py`, `ui.py` | Desktop app: window, recognition logic, drawing |
+| `speech.py`, `speaker.py` | Desktop speech in a separate process |
+| `translator.py` | Simpler desktop version in an OpenCV window |
 | `webcam.py`, `hand_tracker.py` | Early learning steps |
 
-## Results and limitations
+## Feedback
 
-- About 99.8% (website) and 99.5% (desktop) accuracy on held-out samples, including their mirror images. All samples come from one person, and the test samples are very similar to the training ones, so accuracy for other people or other lighting is likely lower and has not been measured.
-- J and Z are recognised from movement on the website only; the desktop app does not recognise them.
-- It spells letters; it does not understand sign-language words or grammar.
-- Windows only, because speech playback uses `winsound`.
+Do you use sign language? Your experience matters more than guesses. Please [open an issue](https://github.com/shaxabdul2004-spec/sign-to-speech-translator/issues/new) with what works, what doesn't, and what you would need.
 
-## Built with
+## Credits
 
-Built with the help of an AI coding assistant (Claude).
-
-Sign pictures: A–I are AI-generated images; the others are public-domain drawings from wpclipart.com via Wikimedia Commons.
+Built as a learning project with the help of an AI coding assistant (Claude). Hand tracking: Google MediaPipe. Sign pictures: A–I are AI-generated; the others are public-domain drawings from wpclipart.com via Wikimedia Commons.

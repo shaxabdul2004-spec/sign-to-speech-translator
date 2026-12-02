@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{const t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch{}</script>
 <style>
-:root{--bg:#090e1c;--panel:#0f1629;--card:#121b31;--sunk:#0b1224;--line:#1f2b47;--ink:#eef2ff;--muted:#8d99b8;--accent:#3b82f6;--accent2:#60a5fa;--glow:rgba(59,130,246,.35);--good:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
-:root[data-theme=light]{--bg:#eef2f9;--panel:#ffffff;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#5b6782;--accent:#2563eb;--accent2:#2563eb;--glow:rgba(37,99,235,.18);--good:#059669;--warn:#b7791f;--bad:#dc2626;color-scheme:light}
+:root{--bg:#090e1c;--panel:#0f1629;--card:#121b31;--sunk:#0b1224;--line:#1f2b47;--ink:#eef2ff;--muted:#8d99b8;--accent:#2563eb;--accent2:#60a5fa;--glow:rgba(59,130,246,.35);--good:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
+:root[data-theme=light]{--bg:#eef2f9;--panel:#ffffff;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#5b6782;--accent:#2563eb;--accent2:#2563eb;--glow:rgba(37,99,235,.18);--good:#059669;--warn:#92400e;--bad:#dc2626;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 [hidden]{display:none!important}
@@ -21,6 +21,29 @@ h1,h2,h3{font-family:Outfit,Inter,sans-serif;margin:0;letter-spacing:-.01em}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:fixed;left:16px;top:-60px;z-index:100;background:var(--accent);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;text-decoration:none}
+.skip:focus{top:16px}
+/* more contrast when the system asks for it */
+@media (prefers-contrast:more){
+  :root{--muted:#c7d0e6;--line:#4a5b80}
+  :root[data-theme=light]{--muted:#323b52;--line:#7a879f}
+}
+/* Windows High Contrast / forced colours: keep states visible without our colours */
+@media (forced-colors:active){
+  .switch{border:2px solid ButtonText}
+  .switch::after{background:ButtonText}
+  .switch[aria-checked=true]{background:Highlight;forced-color-adjust:none}
+  .switch[aria-checked=true]::after{background:HighlightText;forced-color-adjust:none}
+  .track{border:1px solid CanvasText}
+  .track i{background:Highlight!important;forced-color-adjust:none}
+  nav a.on,.tile[aria-pressed=true],.theme button[aria-pressed=true]{outline:3px solid Highlight}
+  .sentence-view .ch.last{outline:2px solid Highlight;outline-offset:1px}
+  .alert,.low-conf,.word-done,.start-msg{border:2px solid CanvasText}
+  .dot{border:1px solid CanvasText}
+  .dot.live{background:Highlight;forced-color-adjust:none}
+  .corner{border-color:CanvasText}
+}
 .app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100%}
 /* sidebar */
 .side{background:var(--panel);border-right:1px solid var(--line);padding:26px 16px;display:flex;flex-direction:column;gap:22px;position:sticky;top:0;height:100vh}
@@ -51,12 +74,17 @@ main{padding:24px clamp(16px,3vw,36px) 40px;display:grid;gap:20px;align-content:
 .head h2{font-size:17px}
 .head svg{width:22px;height:22px;color:var(--accent2);flex:none}
 .head .right{margin-left:auto;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.cam-off{display:flex;align-items:center;gap:6px;margin-left:6px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:999px;padding:5px 12px 5px 9px;font-size:13px;font-weight:600}
+.cam-off:hover{border-color:var(--bad);color:var(--bad)}
+.head .cam-off svg{width:16px;height:16px;color:currentColor}
+@media (max-width:520px){#camState{display:none}.card .builder{flex-wrap:wrap}.builder .sentence-box{flex:1 1 100%}}
+@media (max-width:820px){main [id]{scroll-margin-top:76px}}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
 .dot.live{background:var(--good);box-shadow:0 0 0 4px color-mix(in srgb,var(--good) 25%,transparent)}
 /* camera */
 .stage{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#05080f}
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .corner{position:absolute;width:34px;height:34px;border:3px solid var(--accent2);pointer-events:none;opacity:.9}
 .c1{top:12px;left:12px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
 .c2{top:12px;right:12px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
@@ -75,7 +103,7 @@ main{padding:24px clamp(16px,3vw,36px) 40px;display:grid;gap:20px;align-content:
 .track.hold i{background:var(--warn)}
 /* translation */
 .right-col{display:grid;gap:20px;align-content:start}
-.letter-box{border:2px solid var(--accent);border-radius:16px;min-height:170px;display:grid;place-content:center;text-align:center;box-shadow:0 0 0 4px var(--glow) inset,0 0 26px var(--glow);background:var(--sunk);padding:12px}
+.letter-box{position:relative;overflow:hidden;border:2px solid var(--accent);border-radius:16px;min-height:170px;display:grid;place-content:center;text-align:center;box-shadow:0 0 0 4px var(--glow) inset,0 0 26px var(--glow);background:var(--sunk);padding:12px}
 .letter-box .big{font:800 clamp(64px,8vw,96px)/1 Outfit,Inter,sans-serif;color:var(--ink)}
 .letter-box .big.idle{color:var(--muted)}
 .letter-box small{color:var(--muted);font-size:14px}
@@ -112,6 +140,8 @@ main{padding:24px clamp(16px,3vw,36px) 40px;display:grid;gap:20px;align-content:
 .set.slider{grid-template-columns:22px minmax(0,1fr) auto}
 .set .full{grid-column:2/4}
 .set output{font-variant-numeric:tabular-nums;color:var(--muted)}
+.voice-hint{grid-column:2/4;margin:0;font-size:13px;color:var(--warn);line-height:1.4}
+.voice-hint button{border:0;background:none;color:var(--accent2);font-weight:600;padding:0;text-decoration:underline}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .switch{width:50px;height:28px;border-radius:999px;border:0;background:var(--line);position:relative;padding:0}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
@@ -141,18 +171,146 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .help p{margin:0;color:var(--muted);font-size:14px}
 .about-sub{margin:20px 0 0;font-size:16px}
 .foot a{color:var(--accent2)}
+/* "word completed" notification */
+.word-done{position:absolute;left:10px;right:10px;top:10px;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:var(--good);color:#04130d;font-weight:600;font-size:15px;text-align:left;box-shadow:0 8px 24px color-mix(in srgb,var(--good) 40%,transparent);animation:pop .35s ease-out}
+.word-done svg{width:22px;height:22px;flex:none}
+.word-done span{font-weight:500;opacity:.85}
+.word-done b{font-size:17px;letter-spacing:.04em}
+@keyframes pop{from{opacity:0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
+.builder .flash{border-color:var(--good)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--good) 35%,transparent)!important;transition:none!important}
+.builder input,.sentence-view{transition:border-color .6s,box-shadow .6s}
+/* sentence shown letter by letter: new letters drop in, the newest one is highlighted */
+.sentence-box{flex:1;min-width:0;display:grid}
+.sentence-view{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:52px;font:700 22px/1.55 Outfit,Inter,sans-serif;cursor:text;overflow-wrap:anywhere}
+.sentence-view:hover{border-color:var(--accent)}
+.sentence-view .ph{font:400 18px/1.6 Inter,sans-serif;letter-spacing:0;color:var(--muted)}
+.sentence-view .w{white-space:nowrap}
+.sentence-view .ch{display:inline-block;border-radius:5px;letter-spacing:0;margin-right:.1em}
+.sentence-view .ch.new{animation:drop .4s cubic-bezier(.2,1.5,.4,1)}
+.sentence-view .ch.last{background:var(--accent);color:#fff;box-shadow:0 0 0 3px var(--accent),0 0 16px var(--glow)}
+.sentence-view .sp{display:inline-block;width:.5em}
+@keyframes drop{from{opacity:0;transform:translateY(-16px) scale(1.7)}to{opacity:1;transform:none}}
+/* low confidence */
+.low-conf{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:rgba(10,14,26,.9);border:1px solid var(--warn);color:#fde68a;font-size:13.5px;font-weight:600;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis}
+.low-conf svg{width:16px;height:16px;flex:none;color:var(--warn)}
+.meter.low .track i{background:var(--warn)}
+.meter.low b{color:var(--warn)}
+.letter-box .big.unsure{color:var(--warn);opacity:.75}
+#status.warn{color:var(--warn);font-weight:600}
+@media (prefers-reduced-motion:reduce){.sentence-view .ch.new{animation:none}}
+/* translate / practice switch */
+.modes{margin-left:auto;display:flex;background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:3px}
+.modes button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:600;font-size:13.5px;color:var(--muted);min-height:34px}
+.modes button[aria-pressed=true]{background:var(--accent);color:#fff}
+/* practice mode */
+.pr-target{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:center;background:var(--sunk);border:2px solid var(--accent);border-radius:16px;padding:14px}
+.pr-pic{width:128px;height:128px;border-radius:12px;background:var(--card);display:grid;place-items:center;overflow:hidden}
+.pr-pic img{width:116px;height:116px;object-fit:contain}
+.pr-info small{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.pr-letter{font:800 60px/1 Outfit,Inter,sans-serif;margin:2px 0 6px}
+.pr-info p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.pr-feedback{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--sunk);transition:background .2s,border-color .2s}
+.pr-see{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.pr-see span{color:var(--muted);font-size:14px}
+.pr-see b{font:800 30px/1 Outfit,Inter,sans-serif}
+.pr-see b.match{color:var(--good)}
+.pr-feedback p{margin:8px 0 0;font-size:15px;font-weight:600;line-height:1.45}
+.pr-feedback.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--sunk))}
+.pr-feedback.ok p{color:var(--good)}
+.pr-feedback.bad{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--sunk))}
+.pr-feedback.bad p{color:var(--warn)}
+.pr-score{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;color:var(--muted);font-size:14px}
+.pr-score b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pr-controls{display:grid;grid-template-columns:1fr 1.5fr;gap:12px;margin-top:14px}
+.pr-controls button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;font-weight:600;font-size:15px}
+.pr-pick-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px}
+.pr-pick-head h3{font-size:15px}
+.pr-pick-head label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.pr-pick-head select{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:6px 8px;min-height:38px}
+.pr-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.pr-picker button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);font:700 15px Outfit,Inter,sans-serif;position:relative}
+.pr-picker button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.pr-picker button.done::after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--good)}
+.pr-picker button.hard{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.pr-picker button.hard::before{content:"★";position:absolute;left:3px;top:0;font-size:11px;color:var(--warn)}
+.pr-picker button.hard[aria-pressed=true]::before{color:#fff}
+.hard-btn{margin-top:10px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600;min-height:36px}
+.hard-btn span{color:var(--muted);font-size:15px}
+.hard-btn[aria-pressed=true]{border-color:var(--warn);color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))}
+.hard-btn[aria-pressed=true] span{color:var(--warn)}
+.pick-legend{margin:8px 0 0;color:var(--muted);font-size:13px}
+.pick-legend b{color:var(--good)}
+.pick-legend i{font-style:normal;color:var(--warn)}
+@media (pointer:coarse){.hard-btn{min-height:44px}}
+@media (max-width:420px){.pr-target{grid-template-columns:92px minmax(0,1fr);gap:12px}.pr-pic{width:92px;height:92px}.pr-pic img{width:84px;height:84px}.pr-letter{font-size:46px}}
+/* statistics */
+.stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat-tile{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat-tile b{display:block;font:800 25px/1.2 Outfit,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.stat-tile span{color:var(--muted);font-size:13px}
+.sec-title{font-size:15px;margin:18px 0 8px}
+.work{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.work li{display:flex;align-items:center;gap:12px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 12px}
+.work li>b{font:800 24px Outfit,Inter,sans-serif;min-width:1.3em;text-align:center}
+.work li span{color:var(--muted);font-size:14px;flex:1;line-height:1.4}
+.work li.none{color:var(--muted);font-size:14px;border-style:dashed;padding:14px}
+details.all-letters{margin-top:14px}
+details.all-letters summary{cursor:pointer;font-weight:600;padding:6px 0}
+.stat-table{overflow-x:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.stat-table table{width:100%;border-collapse:collapse;font-size:14px}
+.stat-table th,.stat-table td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat-table th{color:var(--muted);font-weight:600;font-size:12.5px}
+.stat-table tr:last-child td{border-bottom:0}
+/* history */
+.hist{list-style:none;margin:0;padding:0 2px 0 0;display:grid;gap:8px;max-height:430px;overflow-y:auto}
+.hist li{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
+.hist .txt{font:700 16px/1.4 Outfit,Inter,sans-serif;letter-spacing:.03em;overflow-wrap:anywhere}
+.hist time{grid-column:1;color:var(--muted);font-size:12.5px}
+.hist .acts{grid-column:2;grid-row:1/3;display:flex;gap:4px}
+.hist li.empty{display:block;color:var(--muted);font-size:14px;border-style:dashed;text-align:center;padding:18px}
+.mini{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.mini svg{width:18px;height:18px}
+.mini:hover{border-color:var(--accent)}
+.mini.copied{border-color:var(--good);color:var(--good)}
+/* phones and tablets: see the letter and sentence on the camera picture, big touch buttons */
+.live-bar,.touch-bar{display:none}
+.live-bar{position:absolute;left:10px;right:10px;bottom:10px;align-items:center;gap:12px;padding:8px 14px;border-radius:14px;background:rgba(6,10,20,.84);color:#f8fafc}
+.live-bar b{font:800 34px/1 Outfit,Inter,sans-serif;min-width:1.1em;text-align:center}
+.live-bar b.unsure{color:#fde68a}
+.live-bar span{font:700 17px/1.3 Outfit,Inter,sans-serif;letter-spacing:.05em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1;min-width:0}
+.touch-bar{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.touch-bar button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.touch-bar button svg{width:20px;height:20px}
+.touch-bar button.speak{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+@media (max-width:1100px){
+  .stage.on .live-bar{display:flex}
+  .touch-bar.on{display:grid}
+  .stage.on .alert{bottom:78px}
+  .stage{max-height:72vh}
+}
+@media (pointer:coarse){
+  .chip{min-height:44px;padding:10px 16px;font-size:14px}
+  .linkish,.cam-off,.modes button{min-height:44px}
+  .switch{width:56px;height:32px}.switch::after{width:26px;height:26px}.switch[aria-checked=true]::after{left:27px}
+  .pr-picker{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}.pr-picker button{min-height:46px}
+  .set select{min-height:44px}
+}
+@media (max-width:520px){.brand>div{display:none}}
+@media (prefers-reduced-motion:reduce){.word-done{animation:none}}
 @media(max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:10px 14px;gap:12px;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
   .brand{display:flex;align-items:center;gap:8px;text-align:left}.brand .logo{width:36px;height:36px;border-radius:9px}.brand h2{font-size:16px;margin:0}.brand p,.side-note{display:none}
-  nav{display:flex;overflow-x:auto;gap:4px}nav a{padding:8px 10px;font-size:14px}nav a span{display:none}
+  nav{display:flex;overflow-x:auto;gap:4px}nav a{padding:8px 10px;font-size:14px}nav a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .about{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){.track i,.switch::after{transition:none}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the translator</a>
+<div class="sr-only" id="sr" aria-live="polite" aria-atomic="true"></div>
 <div class="app">
   <aside class="side">
     <div class="brand">
@@ -161,14 +319,17 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     </div>
     <nav aria-label="Sections">
       <a href="#translator" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Translator</span></a>
+      <a href="#practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg><span>Practice</span></a>
       <a href="#guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><span>Sign Guide</span></a>
+      <a href="#history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg><span>History</span></a>
+      <a href="#stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M6 17v-6M12 17V5M18 17v-9"/></svg><span>Statistics</span></a>
       <a href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
       <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>About</span></a>
     </nav>
     <div class="side-note"><b>Talk with your hands</b>Spell any word with the ASL alphabet and let the computer say it out loud.</div>
   </aside>
 
-  <main>
+  <main id="main" tabindex="-1">
     <header class="top" id="translator">
       <div>
         <h1>Sign it. <span>Hear it.</span></h1>
@@ -180,20 +341,26 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       </div>
     </header>
 
-    <div class="grid">
+    <div class="grid" id="practice">
       <section class="card" aria-labelledby="camTitle">
         <div class="head">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h11a2 2 0 0 1 2 2v1.5l4-2.5v10l-4-2.5V16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/></svg>
           <h2 id="camTitle">Live Camera</h2>
-          <span class="right"><span class="dot" id="camDot"></span><span id="camState">Camera off</span></span>
+          <span class="right"><span class="dot" id="camDot"></span><span id="camState">Camera off</span>
+            <button class="cam-off" id="stopBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 16v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5 0h3a2 2 0 0 1 2 2v3.3l5-3.3v10"/><path d="M2 2l20 20"/></svg>Turn off camera</button></span>
         </div>
-        <div class="stage">
-          <video id="video" playsinline muted></video>
-          <canvas id="canvas"></canvas>
+        <div class="stage" id="stage">
+          <video id="video" playsinline muted aria-label="Your camera picture"></video>
+          <canvas id="canvas" aria-hidden="true"></canvas>
+          <div class="low-conf" id="lowConf" hidden>
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22zm0 6 1 .9-.4 6.1h-1.2L11 8.9zm0 9.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
+            <span id="lowConfText">Low confidence – make the shape clearer</span>
+          </div>
           <div class="alert" id="camAlert" role="status" hidden>
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 1 21h22zm0 6 1 .9-.4 6.1h-1.2L11 8.9zm0 9.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/></svg>
             <div><b id="alertTitle"></b><span id="alertText"></span></div>
           </div>
+          <div class="live-bar" aria-hidden="true"><b id="liveLetter">–</b><span id="liveText"></span></div>
           <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
           <div class="start" id="start">
             <img class="start-logo" src="logo.svg" alt="">
@@ -202,10 +369,16 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <div class="start-msg" id="startMsg" role="alert" hidden></div>
           </div>
         </div>
-        <div class="meter">
+        <div class="meter" id="confMeter">
           <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
           <span>Confidence:</span><b id="confText">–</b>
           <div class="track"><i id="confBar"></i></div>
+        </div>
+        <div class="touch-bar" id="touchBar">
+          <button id="tbUndo" aria-label="Undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+          <button id="tbDel" aria-label="Delete letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M17 9l-5 6M12 9l5 6"/></svg>Delete</button>
+          <button id="tbSpace" aria-label="Add space"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v5h16v-5"/></svg>Space</button>
+          <button id="tbSpeak" class="speak" aria-label="Speak sentence"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Speak</button>
         </div>
       </section>
 
@@ -214,10 +387,19 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <div class="head">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.5 10l-6.3 2.2L12 18.5l-2.2-6.3L3.5 10l6.3-1.7zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg>
             <h2 id="trTitle">Translation</h2>
+            <div class="modes" role="group" aria-label="Mode">
+              <button id="modeTr" aria-pressed="true">Translate</button>
+              <button id="modePr" aria-pressed="false">Practice</button>
+            </div>
           </div>
-          <div class="letter-box" aria-live="polite">
+          <div id="trPanel">
+          <div class="letter-box">
             <div class="big idle" id="seen">–</div>
             <small id="status">Press “Start camera” to begin</small>
+            <div class="word-done" id="wordDone" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              <div><span id="doneTitle">Word complete:</span> <b id="doneWord"></b><br><span id="doneNote">Spoken aloud · next word starts now</span></div>
+            </div>
           </div>
           <div class="meter"><span>Hold:</span><div class="track hold"><i id="holdBar"></i></div></div>
 
@@ -226,20 +408,58 @@ input[type=range]{width:100%;accent-color:var(--accent)}
             <h3><label for="sentence">Sentence Builder</label></h3>
           </div>
           <div class="builder">
-            <input id="sentence" autocomplete="off" spellcheck="true" placeholder="Signed letters appear here…">
+            <div class="sentence-box">
+              <div class="sentence-view" id="sentenceView" role="button" tabindex="0" aria-label="Sentence is empty. Press Enter to type."></div>
+              <input id="sentence" autocomplete="off" spellcheck="true" placeholder="Signed letters appear here…" hidden>
+            </div>
             <button class="icon-btn" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
             <button class="icon-btn" id="redoBtn" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
           </div>
           <div class="small-row">
             <button class="chip" id="spaceBtn">Add space</button>
             <button class="chip" id="delBtn">Delete letter</button>
+            <button class="chip" id="replayBtn" disabled><span aria-hidden="true">↻ </span>Replay last sentence</button>
           </div>
-          <div class="added" id="addedNote" aria-live="polite" hidden><span>Added <b id="addedLetter"></b>. Wrong letter?</span><button id="addedUndo">Undo</button></div>
+          <div class="added" id="addedNote" hidden><span>Added <b id="addedLetter"></b>. Wrong letter?</span><button id="addedUndo">Undo</button></div>
           <div class="actions">
-            <button class="speak" id="speakBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Speak</button>
+            <button class="speak" id="speakBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="speakLbl">Speak</span></button>
             <button class="ghost" id="clearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg>Clear</button>
           </div>
-          <p class="hint">Lower your hands for 1.5 seconds to finish a word: it is spoken and a space is added. Keys: Space speaks, Backspace deletes, Ctrl+Z undoes.</p>
+          <p class="hint">Lower your hands for 1.5 seconds to finish a word. Keep them down for 4 seconds to finish the sentence: it is read aloud as a whole. Click the sentence to type in it. Keys: Space speaks, Backspace deletes, Ctrl+Z undoes.</p>
+          </div>
+
+          <div id="prPanel" hidden>
+            <div class="pr-target">
+              <div class="pr-pic"><img id="prImg" alt="" width="116" height="116"></div>
+              <div class="pr-info">
+                <small>Sign this letter</small>
+                <div class="pr-letter" id="prLetter">A</div>
+                <p id="prTip"></p>
+                <button class="hard-btn" id="prHard" aria-pressed="false"><span aria-hidden="true">☆</span><em id="prHardText" style="font-style:normal">I find this hard</em></button>
+              </div>
+            </div>
+            <div class="pr-feedback" id="prFeedback">
+              <div class="pr-see"><span>I see</span><b id="prSee">–</b><span id="prSeeConf"></span></div>
+              <div class="track hold"><i id="prHold"></i></div>
+              <p id="prMsg">Start the camera, then sign this letter.</p>
+            </div>
+            <div class="pr-score">
+              <span>Correct <b id="prOk">0</b> of <b id="prTries">0</b></span>
+              <span>Streak <b id="prStreak">0</b></span>
+              <span>Average time <b id="prAvg">–</b></span>
+              <span id="prRound"></span>
+            </div>
+            <div class="pr-controls">
+              <button class="ghost" id="prAgain">Try again</button>
+              <button class="speak" id="prNext">Next letter →</button>
+            </div>
+            <div class="pr-pick-head">
+              <h3>Choose a letter</h3>
+              <label>Order <select id="prOrder"><option value="smart">Smart mix</option><option value="hard">Only hard letters</option><option value="random">Random</option><option value="order">A to Z</option></select></label>
+            </div>
+            <div class="pr-picker" id="prPicker" role="group" aria-label="Letters to practise"></div>
+            <p class="pick-legend"><b>●</b> got right before &nbsp;·&nbsp; <i>★</i> marked hard. <b style="color:inherit">Smart mix</b> shows hard letters 3× as often and skips letters you have mastered; no letter repeats until the round is over.</p>
+          </div>
         </div>
       </section>
     </div>
@@ -255,6 +475,45 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <p class="tip" id="tip">Tap a letter to see how to make it. Face your palm to the camera.</p>
       </section>
 
+      <section class="card" id="history" aria-labelledby="histTitle">
+        <div class="head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+          <h2 id="histTitle">History</h2>
+          <button class="linkish right" id="histClear">Clear all</button>
+        </div>
+        <ul class="hist" id="histList" aria-label="Saved sentences"></ul>
+        <p class="foot">Sentences you finish or speak are saved here, only on this device (the last 50).</p>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card" id="stats" aria-labelledby="statsTitle">
+        <div class="head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 21h18M6 17v-6M12 17V5M18 17v-9"/></svg>
+          <h2 id="statsTitle">Statistics</h2>
+          <button class="linkish right" id="statsReset">Reset</button>
+        </div>
+        <div class="stat-tiles">
+          <div class="stat-tile"><b id="stN">0</b><span>letters recognised</span></div>
+          <div class="stat-tile"><b id="stConf">–</b><span>average confidence</span></div>
+          <div class="stat-tile"><b id="stTime">–</b><span>average time per letter</span></div>
+          <div class="stat-tile"><b id="stFix">–</b><span>corrected by you</span></div>
+          <div class="stat-tile"><b id="stPr">–</b><span>practice accuracy</span></div>
+        </div>
+        <h3 class="sec-title">Letters to work on</h3>
+        <ul class="work" id="workList"></ul>
+        <details class="all-letters">
+          <summary>All letters</summary>
+          <div class="stat-table" tabindex="0" role="region" aria-label="Statistics for every letter">
+            <table>
+              <thead><tr><th scope="col">Letter</th><th scope="col">Recognised</th><th scope="col">Avg confidence</th><th scope="col">Avg time</th><th scope="col">Corrected</th><th scope="col">Unsure</th><th scope="col">Practice</th></tr></thead>
+              <tbody id="statRows"></tbody>
+            </table>
+          </div>
+        </details>
+        <p class="foot">Kept only on this device. <b>Time</b> runs from when you start a hand shape until the letter is added, including the hold time. <b>Corrected</b> counts signed letters you removed within 15 seconds – a sign the AI misread them. <b>Unsure</b> counts low-confidence moments by the AI’s best guess. Practice shows real mix-ups, because there the right answer is known. <a href="project.html#results">Model test results →</a></p>
+      </section>
+
       <section class="card" id="settings" aria-labelledby="setTitle">
         <div class="head">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
@@ -264,6 +523,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V5a3 3 0 1 0-6 0v7a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>
           <label for="voice">Voice</label>
           <select id="voice"><option>Default voice</option></select>
+          <p class="voice-hint" id="voiceHint" hidden>Only basic voices are available right now. The natural voices come from the internet: check your connection, then <button id="voiceRetry">try again</button>. If they still don’t appear, close and reopen the browser (Edge has the most natural voices).</p>
         </div>
         <div class="set slider">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 13l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg>
@@ -288,7 +548,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div class="set">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9z"/></svg>
           <span id="spellLbl">Say each letter</span>
-          <button class="switch" id="spellSw" role="switch" aria-checked="true" aria-labelledby="spellLbl"></button>
+          <button class="switch" id="spellSw" role="switch" aria-checked="false" aria-labelledby="spellLbl"></button>
         </div>
         <div class="set">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -315,9 +575,12 @@ input[type=range]{width:100%;accent-color:var(--accent)}
         <div><b>Part of your hand is outside the picture</b><p>Letters are only read when the whole hand is visible. Move your hand towards the middle of the camera, or sit a little further back.</p></div>
         <div><b>The AI is not sure about a letter</b><p>The confidence bar stays low and nothing is added. Make the hand shape clearly, hold it still for half a second, and compare it with the Sign Guide.</p></div>
         <div><b>The lighting is poor</b><p>Face a window or a lamp, so the light falls on your hand, not behind it. A plain background behind your hand also helps.</p></div>
-        <div><b>A wrong letter was added</b><p>Press “Undo” under the sentence, “Delete letter”, Ctrl+Z or Backspace. You can also click in the sentence box and type a correction.</p></div>
+        <div><b>Text is too small</b><p>Press Ctrl and + (Cmd and + on a Mac) to make everything bigger, up to 200%. The layout adjusts. Ctrl and 0 resets it.</p></div>
+        <div><b>Using only a keyboard or a screen reader</b><p>Press Tab to move between controls; a blue outline shows where you are. Space speaks the sentence, Backspace deletes a letter, Ctrl+Z undoes. New letters, finished words and warnings are announced.</p></div>
+        <div><b>A wrong letter was added</b><p>Press “Undo” under the sentence, “Delete letter”, Ctrl+Z or Backspace – it works even after the word was spoken. Then sign the right letter. Nothing is spoken again until you sign. Press “Stop” (or Esc) to stop the voice.</p></div>
       </div>
-      <p class="foot">Private by design: the video never leaves your device. Trained on one person’s hands, so it works best in good light with a plain background, and other people may see more mistakes. Works best in Chrome or Edge. Sign pictures: A–I are AI-generated; the others are public-domain drawings from wpclipart.com via Wikimedia Commons. <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>.</p>
+      <p class="foot"><b>Do you use sign language?</b> This app was made by a learner, and your experience matters more than our guesses. Please tell us what works, what doesn’t, and what you would need: <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator/issues/new">send feedback on GitHub</a>.</p>
+      <p class="foot">Private by design: the video never leaves your device. Trained on one person’s hands, so it works best in good light with a plain background, and other people may see more mistakes. Works best in Chrome or Edge. Sign pictures: A–I are AI-generated; the others are public-domain drawings from wpclipart.com via Wikimedia Commons. <a href="project.html">How it works: architecture, data and results</a> · <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>.</p>
     </section>
   </main>
 </div>
@@ -332,7 +595,7 @@ window.addEventListener("unhandledrejection", e => report("rejection: " + (e.rea
 report("script started");
 
 let SURE = 0.7, HOLD_MS = 500;
-const LOWER_MS = 270, FINISH_MS = 1500, MOTION_MS = 1800;
+const LOWER_MS = 270, FINISH_MS = 1500, SENTENCE_MS = 4000, MOTION_MS = 1800;  // hands down 1.5 s = word done, 4 s = sentence done
 const TIPS = {
   A: "Make a fist. Rest your thumb against the side of your index finger.",
   B: "Flat hand, fingers together pointing up. Fold your thumb across your palm.",
@@ -366,9 +629,10 @@ const $ = id => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
 
-let model = null, landmarker = null, guideShapes = {}, voices = [], voice = null, rate = 1, spellLetters = true;
-let noHandSince = null, stream = null, running = false;
-const newSlot = () => ({ last: null, since: 0, added: null, missingSince: 0, trail: [], cooldownUntil: 0, lastAddTime: 0, lastAddLetter: null, seenSince: 0 });
+let model = null, landmarker = null, guideShapes = {}, voices = [], voice = null, rate = 1, spellLetters = store.get("spell") === "on";
+let autoArmed = false;  // words/sentences finish automatically only after new letters were signed
+let noHandSince = null, stream = null, running = false, lowSince = null, wasLow = false, lastLowAnnounce = 0;
+const newSlot = () => ({ last: null, since: 0, added: null, missingSince: 0, trail: [], cooldownUntil: 0, lastAddTime: 0, lastAddLetter: null, seenSince: 0, attemptStart: null, confSum: 0, confN: 0 });
 const SETTLE_MS = 300;   // a new hand must stay this long before it counts (fake "hands" flicker)
 const MIN_HAND = 0.05;   // ignore "hands" smaller than this (wrist to middle knuckle, share of the picture)
 let slots = [newSlot(), newSlot()];
@@ -389,10 +653,19 @@ setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
 
 /* ---------- navigation highlight ---------- */
 const links = [...document.querySelectorAll("nav a")];
-const SECTIONS = ["translator", "guide", "settings", "about"];
+const SECTIONS = ["translator", "guide", "history", "stats", "settings", "about"];
 let navCurrent = "translator";
-const markNav = id => { navCurrent = id; links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + id)); };
-links.forEach(a => a.addEventListener("click", () => markNav(a.getAttribute("href").slice(1))));
+const markNav = id => {
+  navCurrent = id;
+  const shown = id === "translator" && mode === "practice" ? "practice" : id;  // practice lives in the translator section
+  links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + shown));
+};
+links.forEach(a => a.addEventListener("click", () => {
+  const id = a.getAttribute("href").slice(1);
+  if (id === "practice") { setMode("practice"); markNav("translator"); return; }
+  if (id === "translator") setMode("translate");
+  markNav(id);
+}));
 function updateNav() {  // highlight the section at the top of the screen
   const cut = innerHeight * 0.35, top = id => Math.round($(id).getBoundingClientRect().top);
   const passed = SECTIONS.filter(id => top(id) < cut);
@@ -516,15 +789,29 @@ function loadVoices() {
   const saved = voices.findIndex(v => v.name === store.get("voice2"));
   const pick = saved >= 0 ? saved : 0;
   select.value = pick; voice = voices[pick];
+  $("voiceHint").hidden = voices.some(v => voiceScore(v) >= 50);
 }
-if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+// Browsers often report their voices late, a few at a time (Edge's natural voices are online),
+// so keep checking for a while instead of trusting the first list.
+function watchVoices(seconds = 10) {
+  let left = seconds * 2, lastCount = -1;
+  const check = () => {
+    const count = speechSynthesis.getVoices().length;
+    if (count !== lastCount) { lastCount = count; loadVoices(); }
+    if (--left > 0 && !voices.some(v => voiceScore(v) >= 50)) setTimeout(check, 500);
+  };
+  check();
+}
+$("voiceRetry").onclick = () => { $("voiceHint").hidden = true; speechSynthesis.cancel(); watchVoices(); };
+if ("speechSynthesis" in window) { watchVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 else $("voice").disabled = true;
 $("voice").onchange = e => { voice = voices[+e.target.value]; store.set("voice2", voice.name); speechSynthesis.cancel(); say("Hi! This is how I sound."); };
 $("rate").oninput = e => { rate = +e.target.value; $("rateOut").textContent = rate.toFixed(2).replace(/0$/, "") + "×"; };
 $("rate").onchange = () => { speechSynthesis.cancel(); say("This is my speed."); };
 $("threshold").oninput = e => { SURE = +e.target.value / 100; $("thrOut").textContent = e.target.value + "%"; };
 $("hold").oninput = e => { HOLD_MS = +e.target.value * 1000; $("holdOut").textContent = (+e.target.value).toFixed(1) + " s"; };
-$("spellSw").onclick = () => { spellLetters = !spellLetters; $("spellSw").setAttribute("aria-checked", spellLetters); };
+$("spellSw").setAttribute("aria-checked", spellLetters);
+$("spellSw").onclick = () => { spellLetters = !spellLetters; $("spellSw").setAttribute("aria-checked", spellLetters); store.set("spell", spellLetters ? "on" : "off"); };
 
 /* ---------- sentence builder with undo / redo ---------- */
 const input = $("sentence");
@@ -532,8 +819,45 @@ let past = [], future = [];
 function remember() { past.push(input.value); if (past.length > 200) past.shift(); future = []; syncUndo(); }
 function syncUndo() { $("undoBtn").disabled = !past.length; $("redoBtn").disabled = !future.length; }
 function setSentence(text, save = true) { if (save) remember(); input.value = text; }
-function undo() { if (!past.length) return; future.push(input.value); input.value = past.pop(); syncUndo(); }
-function redo() { if (!future.length) return; past.push(input.value); input.value = future.pop(); syncUndo(); }
+function manualEdit() { autoArmed = false; noHandSince = null; speechSynthesis.cancel(); }  // the user is fixing something: don't re-finish or keep talking
+function undo() { if (!past.length) return; manualEdit(); const before = input.value; future.push(before); input.value = past.pop(); syncUndo(); noteRemoval(before, input.value); }
+function redo() { if (!future.length) return; manualEdit(); past.push(input.value); input.value = future.pop(); syncUndo(); }
+/* the sentence is shown as separate letters so new ones can be animated and highlighted;
+   clicking it switches to the normal text box for typing */
+const view = $("sentenceView");
+let shownText = null;
+function renderSentence() {
+  const text = input.value;
+  if (text === shownText) return;
+  const grew = shownText !== null && text.length > shownText.length && text.startsWith(shownText);
+  const from = grew ? shownText.length : text.length;
+  let last = -1;
+  if (grew) for (let i = text.length - 1; i >= from; i--) if (text[i].trim()) { last = i; break; }
+  shownText = text;
+  view.setAttribute("aria-label", text.trim() ? `Sentence: ${text.trim().toLowerCase()}. Press Enter to edit.` : "Sentence is empty. Press Enter to type.");
+  view.replaceChildren();
+  if (!text) { const ph = document.createElement("span"); ph.className = "ph"; ph.textContent = "Signed letters appear here…"; view.append(ph); return; }
+  let word = null;
+  [...text].forEach((c, i) => {
+    if (c === " ") { const sp = document.createElement("span"); sp.className = "sp"; sp.textContent = " "; view.append(sp); word = null; return; }
+    if (!word) { word = document.createElement("span"); word.className = "w"; view.append(word); }
+    const ch = document.createElement("span");
+    ch.className = "ch" + (i >= from ? " new" : "") + (i === last ? " last" : "");
+    ch.textContent = c;
+    word.append(ch);
+  });
+}
+setInterval(renderSentence, 60);
+renderSentence();
+function editSentence() {
+  view.hidden = true; input.hidden = false;
+  input.focus(); input.setSelectionRange(input.value.length, input.value.length);
+}
+view.onclick = editSentence;
+view.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); editSentence(); } });
+input.addEventListener("blur", () => { input.hidden = true; view.hidden = false; shownText = null; renderSentence(); });
+input.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") input.blur(); });
+input.addEventListener("input", () => { autoArmed = false; noHandSince = null; });
 let typingSnapshot = null;
 input.addEventListener("focus", () => { typingSnapshot = input.value; });
 input.addEventListener("blur", () => { if (typingSnapshot !== null && typingSnapshot !== input.value) { past.push(typingSnapshot); future = []; syncUndo(); } typingSnapshot = null; });
@@ -542,22 +866,75 @@ function addLetter(letter) { setSentence(input.value + letter); }
 function finishWord() {
   const w = currentWord();
   if (!w) return;
+  speechSynthesis.cancel();
   say(w.toLowerCase());
   setSentence(input.value + " ");
+  showWordDone(w);
 }
-function deleteLetter() { if (input.value) setSentence(input.value.slice(0, -1)); slots.forEach(s => s.added = null); }
-function speakAll() { speechSynthesis.cancel(); say(input.value.toLowerCase()); }
+// the sentence = everything after the last full stop
+const currentSentence = () => input.value.split(/[.!?]/).pop().trim();
+function finishSentence() {
+  const sentence = currentSentence();
+  if (!sentence) return;
+  speechSynthesis.cancel();                       // stop any leftover letters, then read it all in one go
+  say(sentence.toLowerCase());
+  rememberSpoken(sentence);
+  addHistory(sentence);
+  setSentence(input.value.trimEnd() + ". ");
+  showWordDone(sentence, "Sentence complete:", "Read aloud · sign the next sentence");
+}
+let doneTimer = 0;
+function showWordDone(word, title = "Word complete:", note = "Spoken aloud · keep your hands down to hear the whole sentence") {
+  $("doneTitle").textContent = title; $("doneNote").textContent = note;
+  announce(title + " " + word.toLowerCase());
+  $("doneWord").textContent = "“" + word.toUpperCase() + "”";
+  $("wordDone").hidden = true; void $("wordDone").offsetWidth; $("wordDone").hidden = false;  // restart the animation
+  $("addedNote").hidden = true;
+  view.classList.add("flash");
+  setTimeout(() => view.classList.remove("flash"), 700);
+  clearTimeout(doneTimer);
+  doneTimer = setTimeout(() => { $("wordDone").hidden = true; }, 3000);
+}
+function deleteLetter() {
+  const before = input.value;
+  if (!before) return;
+  manualEdit();
+  const trimmed = before.replace(/[\s.]+$/, "");          // skip the space / full stop added when a word or sentence finished
+  setSentence(trimmed.slice(0, -1));
+  noteRemoval(trimmed, input.value);
+  announce(trimmed ? "Deleted " + trimmed.at(-1) : "Deleted");
+}
+function speakAll() { speechSynthesis.cancel(); say(input.value.toLowerCase().replace(/\s+/g, " ")); rememberSpoken(input.value.trim()); addHistory(input.value); }
+let lastSpoken = "";
+function rememberSpoken(text) {
+  if (!text) return;
+  lastSpoken = text;
+  $("replayBtn").disabled = false;
+  $("replayBtn").title = "Say again: " + text;
+}
+$("replayBtn").onclick = () => { if (lastSpoken) { speechSynthesis.cancel(); say(lastSpoken.toLowerCase()); } };
 $("undoBtn").onclick = undo;
 $("redoBtn").onclick = redo;
-$("spaceBtn").onclick = () => { if (input.value && !input.value.endsWith(" ")) setSentence(input.value + " "); };
+$("spaceBtn").onclick = () => { if (input.value && !input.value.endsWith(" ")) { manualEdit(); setSentence(input.value + " "); } };
 $("delBtn").onclick = deleteLetter;
-$("speakBtn").onclick = speakAll;
-$("clearBtn").onclick = () => { if (input.value) setSentence(""); slots.forEach(s => s.added = null); };
+const toggleSpeak = () => { if (speechSynthesis.speaking) { speechSynthesis.cancel(); announce("Stopped"); } else speakAll(); };
+$("speakBtn").onclick = toggleSpeak;
+let wasSpeaking = false;
+setInterval(() => {  // show "Stop" while the voice is talking
+  const talking = "speechSynthesis" in window && speechSynthesis.speaking;
+  if (talking === wasSpeaking) return;
+  wasSpeaking = talking;
+  $("speakLbl").textContent = talking ? "Stop" : "Speak";
+  $("speakBtn").setAttribute("aria-label", talking ? "Stop speaking" : "Speak sentence");
+  const tb = $("tbSpeak"); if (tb) { tb.lastChild.textContent = talking ? "Stop" : "Speak"; tb.setAttribute("aria-label", talking ? "Stop speaking" : "Speak sentence"); }
+}, 200);
+$("clearBtn").onclick = () => { if (input.value) { manualEdit(); setSentence(""); } };
 document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && e.target !== input) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y" && e.target !== input) { e.preventDefault(); redo(); return; }
   if (["INPUT", "SELECT", "BUTTON"].includes(e.target.tagName)) return;
-  if (e.code === "Space") { e.preventDefault(); speakAll(); }
+  if (e.code === "Space") { e.preventDefault(); if (!e.repeat) toggleSpeak(); }
+  if (e.key === "Escape" && speechSynthesis.speaking) speechSynthesis.cancel();
   if (e.code === "Backspace") { e.preventDefault(); deleteLetter(); }
 });
 
@@ -668,7 +1045,7 @@ function frame() {
   const hands = (result.landmarks || []).map(h => h.map(p => ({ x: 1 - p.x, y: p.y, z: p.z })))  // mirror, like the Python app
     .filter(h => dist(h[0], h[9]) > MIN_HAND);                       // skip tiny fake "hands"
   const assigned = assign(hands);
-  const shown = [], added = [];
+  const shown = [], added = [], addInfo = [];
   let bestHold = 0, bestSure = 0, any = false, cutOff = false, bestGuess = null;
   checkLighting(now);
 
@@ -681,7 +1058,7 @@ function frame() {
       return;
     }
     any = true;
-    if (slot.missingSince !== null) slot.seenSince = now;  // hand just appeared
+    if (slot.missingSince !== null) { slot.seenSince = now; slot.attemptStart = now; }  // hand just appeared
     slot.missingSince = null;
     if (now - slot.seenSince < SETTLE_MS) { drawHand(pts, null, 0); return; }
     if (offEdge(pts)) { cutOff = true; slot.last = null; slot.trail = []; drawHand(pts, null, 0); return; }  // part of the hand is outside the picture
@@ -689,22 +1066,26 @@ function frame() {
     if (g.sure > bestSure) bestGuess = g.letter;
     bestSure = Math.max(bestSure, g.sure);
     let letter = g.sure > SURE ? g.letter : null;
+    if (slot.attemptStart === null && g.letter !== slot.added) slot.attemptStart = now;  // the user started a new hand shape
 
     slot.trail.push({ t: now, shape: fingerShape(pts), index: pts[8], pinky: pts[20], size: dist(pts[0], pts[9]) });
     const moved = now > slot.cooldownUntil ? detectMotion(slot, now) : null;
     if (moved) {
       // the still letter added at the start of the movement (e.g. I before J) is replaced
-      if (now - slot.lastAddTime < MOTION_MS + 300 && input.value.endsWith(slot.lastAddLetter)) input.value = input.value.slice(0, -1);
-      added.push(moved);
+      if (mode === "translate" && now - slot.lastAddTime < MOTION_MS + 300 && input.value.endsWith(slot.lastAddLetter)) input.value = input.value.slice(0, -1);
+      added.push(moved); addInfo.push({ letter: moved, conf: null, ms: null });
       slot.added = moved; slot.last = moved; slot.since = now;
       slot.trail = []; slot.cooldownUntil = now + 1000;
       report("motion " + moved);
     }
     if (now < slot.cooldownUntil) letter = slot.added;
-    if (letter !== slot.last) { slot.last = letter; slot.since = now; }
+    if (letter !== slot.last) { slot.last = letter; slot.since = now; slot.confSum = 0; slot.confN = 0; }
+    if (letter && !moved) { slot.confSum += g.sure; slot.confN++; }
     const held = now - slot.since;
     if (!moved && letter && held >= HOLD_MS && letter !== slot.added) {
       slot.added = letter; added.push(letter);
+      addInfo.push({ letter, conf: slot.confN ? slot.confSum / slot.confN : g.sure, ms: now - (slot.attemptStart ?? slot.since) });
+      slot.attemptStart = null;
       slot.lastAddTime = now; slot.lastAddLetter = letter;
     }
     const hold = letter && letter === slot.added ? 1 : letter ? Math.min(held / HOLD_MS, 1) : 0;
@@ -713,16 +1094,35 @@ function frame() {
     drawHand(pts, letter, hold);
   });
 
-  for (const letter of added) { addLetter(letter); if (spellLetters) say(letter); report("added " + letter); }
-  if (added.length) showAdded(added);
+  if (mode === "practice") {
+    for (const a of addInfo) practiceResult(a.letter, now);
+  } else {
+    for (const letter of added) { addLetter(letter); if (spellLetters) say(letter); report("added " + letter); }
+    if (added.length) autoArmed = true;
+    for (const a of addInfo) recordLetter(a.letter, a.conf, a.ms);
+    if (added.length) { showAdded(added); lastSigned = { letter: added.at(-1), t: now }; }
+  }
   if (any) noHandSince = null;
   else if (noHandSince === null) noHandSince = now;
-  else if (now - noHandSince >= FINISH_MS && currentWord()) finishWord();
+  else if (mode === "translate" && autoArmed && now - noHandSince >= FINISH_MS && currentWord()) finishWord();
+  else if (mode === "translate" && autoArmed && now - noHandSince >= SENTENCE_MS && currentSentence()) { finishSentence(); autoArmed = false; }
 
+  // low confidence: a hand is there, but the AI is not sure enough to add a letter (shown after 0.6 s, so quick hand changes don't flash it)
+  const unsure = any && !shown.length && !cutOff && bestGuess !== null;
+  if (!unsure) lowSince = null; else if (lowSince === null) lowSince = now;
+  const lowWarn = unsure && now - lowSince > 600;
+  if (lowWarn && !wasLow) { bump(stats.unsure, bestGuess); statsChanged(); }
+  if (lowWarn && !wasLow && now - lastLowAnnounce > 5000) { announce(`Low confidence. Maybe ${bestGuess}. Make the shape clearer.`); lastLowAnnounce = now; }
+  wasLow = lowWarn;
+  $("lowConf").hidden = !lowWarn;
+  if (lowWarn) $("lowConfText").textContent = `Low confidence (${Math.round(bestSure * 100)}%) – make the shape clearer and hold still`;
+  $("confMeter").classList.toggle("low", any && !shown.length);
   const seen = $("seen");
-  seen.textContent = shown.join(" ") || "–";
-  seen.classList.toggle("idle", !shown.length);
-  $("status").textContent = !any ? (currentWord() ? "Keep your hands down to finish the word…" : "Show your hand to the camera")
+  seen.textContent = shown.join(" ") || (lowWarn ? bestGuess + "?" : "–");
+  seen.classList.toggle("idle", !shown.length && !lowWarn);
+  seen.classList.toggle("unsure", lowWarn);
+  $("status").classList.toggle("warn", lowWarn || cutOff);
+  $("status").textContent = !any ? (currentWord() ? "Keep your hands down to finish the word…" : currentSentence() ? "Keep your hands down to hear the whole sentence…" : "Show your hand to the camera")
     : cutOff && !shown.length ? "Part of your hand is outside the camera"
     : !shown.length ? (bestGuess && bestSure > 0.35 ? `Not sure – maybe “${bestGuess}”? Make the shape clearly and hold still` : "Not sure – make the hand shape clearly and hold still")
     : bestHold < 1 ? "Hold steady…" : "Letter recognised – lower your hand for the next one";
@@ -734,9 +1134,33 @@ function frame() {
   $("confBar").style.width = `${(any ? bestSure : 0) * 100}%`;
   $("confText").textContent = any ? Math.round(bestSure * 100) + "%" : "–";
   highlightLive(shown);
+
+  // practice panel and the on-picture bar for phones / tablets
+  const liveGuess = shown.join(" ") || (lowWarn ? bestGuess + "?" : "–");
+  if (mode === "practice") {
+    if (any && practice.startedAt === null) practice.startedAt = now;
+    $("prSee").textContent = liveGuess;
+    $("prSee").classList.toggle("match", shown.includes(practice.target));
+    $("prSeeConf").textContent = any && bestGuess ? Math.round(bestSure * 100) + "%" : "";
+    $("prHold").style.width = `${bestHold * 100}%`;
+  }
+  $("liveLetter").textContent = liveGuess;
+  $("liveLetter").classList.toggle("unsure", !shown.length && lowWarn);
+  const tail = input.value.trimEnd();
+  $("liveText").textContent = mode === "practice" ? `Sign: ${practice.target}${practice.done ? " ✓" : ""}`
+    : tail ? (tail.length > 28 ? "…" + tail.slice(-28) : tail) : "Signed letters appear here";
 }
 
 /* ---------- camera ---------- */
+/* ---------- screen reader announcements (only real events, never every frame) ---------- */
+let srTimer = 0;
+function announce(text) {
+  const sr = $("sr");
+  sr.textContent = "";
+  clearTimeout(srTimer);
+  srTimer = setTimeout(() => { sr.textContent = text; }, 60);
+}
+
 /* ---------- problem messages ---------- */
 const PROBLEMS = {
   unsupported: ["The camera is unavailable in this browser", "Open the page in Chrome or Edge, using the https:// link."],
@@ -786,6 +1210,7 @@ const offEdge = pts => pts.some(p => p.x < 0.02 || p.x > 0.98 || p.y < 0.02 || p
 let addedTimer = 0;
 function showAdded(letters) {
   $("addedLetter").textContent = "“" + letters.join("") + "”";
+  announce("Added " + letters.join(" "));
   $("addedNote").hidden = false;
   clearTimeout(addedTimer);
   addedTimer = setTimeout(() => { $("addedNote").hidden = true; }, 5000);
@@ -799,7 +1224,7 @@ async function startCamera(deviceId) {
   stream = await navigator.mediaDevices.getUserMedia({ video: video_, audio: false });
   video.srcObject = stream;
   stream.getVideoTracks()[0].onended = () => {  // unplugged or taken by another app
-    running = false;
+    running = false; $("stopBtn").hidden = true;
     $("camDot").classList.remove("live");
     $("camState").textContent = "Camera off";
     showAlert(null);
@@ -807,9 +1232,11 @@ async function startCamera(deviceId) {
     $("startBtn").disabled = false;
     $("startBtn").textContent = "Try again";
     showStartProblem("lost");
+    syncCompact();
     report("camera track ended");
   };
   await video.play();
+  if (video.videoWidth) $("stage").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;  // phones often give a tall picture
   $("startMsg").hidden = true;
   $("startNote").hidden = false;
   $("camDot").classList.add("live");
@@ -826,12 +1253,36 @@ async function listCameras() {
 $("camera").onchange = async e => {
   try { await startCamera(e.target.value); } catch (err) {
     report("switch failed: " + err.name);
-    running = false; showAlert(null);
+    running = false; showAlert(null); $("stopBtn").hidden = true;
     $("camDot").classList.remove("live"); $("camState").textContent = "Camera off";
     $("start").hidden = false; $("startBtn").disabled = false; $("startBtn").textContent = "Try again";
     showStartProblem(err);
+    syncCompact();
   }
 };
+function stopCamera() {
+  running = false;
+  if (stream) stream.getTracks().forEach(t => { t.onended = null; t.stop(); });
+  stream = null; video.srcObject = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  slots = [newSlot(), newSlot()]; noHandSince = null;
+  showAlert(null);
+  $("stopBtn").hidden = true;
+  $("camDot").classList.remove("live"); $("camState").textContent = "Camera off";
+  $("start").hidden = false; $("startMsg").hidden = true; $("startNote").hidden = false;
+  $("startNote").textContent = "Camera is off. Your sentence is kept.";
+  $("startBtn").disabled = false; $("startBtn").textContent = "Start camera";
+  $("seen").textContent = "–"; $("seen").classList.add("idle");
+  $("status").textContent = "Camera is off – press “Start camera” to continue";
+  $("holdBar").style.width = "0%"; $("confBar").style.width = "0%"; $("confText").textContent = "–";
+  highlightLive([]);
+  syncCompact();
+  $("lowConf").hidden = true; $("confMeter").classList.remove("low"); $("seen").classList.remove("unsure"); $("status").classList.remove("warn");
+  $("startBtn").focus();
+  announce("Camera off. Your sentence is kept.");
+  report("camera stopped by user");
+}
+$("stopBtn").onclick = stopCamera;
 $("startBtn").onclick = async () => {
   report("Start clicked");
   $("startBtn").disabled = true;
@@ -839,7 +1290,12 @@ $("startBtn").onclick = async () => {
   try {
     await startCamera();
     $("start").hidden = true;
+    $("stopBtn").hidden = false;
+    $("stopBtn").focus();
+    announce("Camera on. Show your hand to the camera.");
     running = true;
+    syncCompact();
+    if (mode === "practice") setTarget(practice.target);
     requestAnimationFrame(frame);
     listCameras().catch(() => {});
   } catch (err) {
@@ -877,6 +1333,332 @@ async function load() {
     $("startNote").textContent = "The AI failed to load. Check your internet connection and refresh the page.";
   }
 }
+
+/* ---------- statistics (kept in this browser only) ---------- */
+const STATS_KEY = "signspeak-stats";
+const freshStats = () => ({ since: Date.now(), letters: {}, corrected: {}, unsure: {}, practice: {} });
+let stats = (() => { try { const v = JSON.parse(store.get(STATS_KEY)); return v && v.letters ? v : freshStats(); } catch { return freshStats(); } })();
+let statsTimer = 0;
+function statsChanged() { clearTimeout(statsTimer); statsTimer = setTimeout(() => { store.set(STATS_KEY, JSON.stringify(stats)); renderStats(); }, 300); }
+const bump = (obj, key, n = 1) => { obj[key] = (obj[key] || 0) + n; };
+const pct = v => Math.round(v * 100) + "%";
+const secs = ms => (ms / 1000).toFixed(1) + " s";
+function recordLetter(letter, conf, ms) {
+  const s = stats.letters[letter] ||= { n: 0, confSum: 0, confN: 0, timeSum: 0, timeN: 0 };
+  s.n++;
+  if (conf != null) { s.confSum += conf; s.confN++; }
+  if (ms != null) { s.timeSum += ms; s.timeN++; }
+  statsChanged();
+}
+let lastSigned = null;  // the last letter added by signing, so a quick undo/delete counts as a correction
+function noteRemoval(before, after) {
+  if (!lastSigned || performance.now() - lastSigned.t > 15000 || after !== before.slice(0, -1)) return;
+  if (before.at(-1) === lastSigned.letter) { bump(stats.corrected, lastSigned.letter); lastSigned = null; statsChanged(); }
+}
+function recordPractice(target, got, ms) {
+  const p = stats.practice[target] ||= { tries: 0, ok: 0, timeSum: 0, confused: {} };
+  p.tries++;
+  if (got === target) { p.ok++; p.timeSum += ms; } else bump(p.confused, got);
+  statsChanged();
+}
+function letterIssues() {  // letters ranked by how much trouble they caused
+  const issues = {};
+  const add = (letter, score, note) => { const i = issues[letter] ||= { score: 0, notes: [] }; i.score += score; i.notes.push(note); };
+  for (const [t, p] of Object.entries(stats.practice)) {
+    const wrong = p.tries - p.ok;
+    if (wrong) {
+      const top = Object.entries(p.confused).sort((a, b) => b[1] - a[1])[0];
+      add(t, wrong * 2, `practice ${p.ok} of ${p.tries} correct, mistaken for ${top[0]}`);
+    }
+  }
+  for (const [c, k] of Object.entries(stats.corrected)) add(c, k * 1.5, `corrected ${k}×`);
+  for (const [c, k] of Object.entries(stats.unsure)) add(c, k * 0.5, `AI unsure ${k}×`);
+  return Object.entries(issues).sort((a, b) => b[1].score - a[1].score);
+}
+function renderStats() {
+  let n = 0, confSum = 0, confN = 0, timeSum = 0, timeN = 0, prT = 0, prOk = 0;
+  for (const s of Object.values(stats.letters)) { n += s.n; confSum += s.confSum; confN += s.confN; timeSum += s.timeSum; timeN += s.timeN; }
+  for (const p of Object.values(stats.practice)) { prT += p.tries; prOk += p.ok; }
+  const fixes = Object.values(stats.corrected).reduce((a, b) => a + b, 0);
+  $("stN").textContent = n;
+  $("stConf").textContent = confN ? pct(confSum / confN) : "–";
+  $("stTime").textContent = timeN ? secs(timeSum / timeN) : "–";
+  $("stFix").textContent = n ? `${fixes} (${pct(fixes / n)})` : "–";
+  $("stPr").textContent = prT ? pct(prOk / prT) : "–";
+  const ul = $("workList");
+  ul.replaceChildren();
+  const list = letterIssues().slice(0, 5);
+  if (!list.length) {
+    const li = document.createElement("li"); li.className = "none";
+    li.textContent = n || prT ? "No problem letters so far." : "No data yet. Sign some letters, or try Practice mode.";
+    ul.append(li);
+  }
+  for (const [letter, info] of list) {
+    const li = document.createElement("li");
+    const b = document.createElement("b"); b.textContent = letter;
+    const span = document.createElement("span"); span.textContent = info.notes.join(" · ");
+    const btn = document.createElement("button"); btn.className = "chip"; btn.textContent = "Practise";
+    btn.setAttribute("aria-label", "Practise " + letter);
+    btn.onclick = () => { setMode("practice"); setTarget(letter); markNav("translator"); $("practice").scrollIntoView({ behavior: "smooth" }); $("modePr").focus({ preventScroll: true }); };
+    li.append(b, span, btn); ul.append(li);
+  }
+  const rows = ORDER.filter(l => stats.letters[l] || stats.corrected[l] || stats.unsure[l] || stats.practice[l]).map(l => {
+    const s = stats.letters[l], p = stats.practice[l];
+    const cells = [l, s ? s.n : 0, s && s.confN ? pct(s.confSum / s.confN) : "–", s && s.timeN ? secs(s.timeSum / s.timeN) : "–",
+      stats.corrected[l] || 0, stats.unsure[l] || 0, p ? `${p.ok}/${p.tries}` : "–"];
+    return "<tr>" + cells.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join("") + "</tr>";
+  });
+  $("statRows").innerHTML = rows.join("") || '<tr><td colspan="7">No data yet.</td></tr>';
+  markPicker();
+}
+function markPicker() {
+  document.querySelectorAll("#prPicker button").forEach(b => {
+    const l = b.dataset.letter, done = (stats.practice[l]?.ok || 0) > 0, isHard = hard.has(l);
+    b.classList.toggle("done", done);
+    b.classList.toggle("hard", isHard);
+    b.setAttribute("aria-label", `Practise ${l}${done ? ", got right before" : ""}${isHard ? ", marked hard" : ""}`);
+  });
+}
+$("statsReset").onclick = () => {
+  if (!confirm("Reset all statistics? This cannot be undone.")) return;
+  stats = freshStats(); store.set(STATS_KEY, JSON.stringify(stats)); renderStats(); announce("Statistics reset");
+};
+
+/* ---------- history of sentences (kept in this browser only) ---------- */
+const HIST_KEY = "signspeak-history";
+let histItems = (() => { try { const v = JSON.parse(store.get(HIST_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } })();
+function saveHistory() { store.set(HIST_KEY, JSON.stringify(histItems)); renderHistory(); }
+function addHistory(text) {
+  text = text.trim().replace(/\s+/g, " ");
+  if (!text) return;
+  if (histItems[0]?.text === text) histItems[0].t = Date.now();
+  else histItems.unshift({ text, t: Date.now() });
+  histItems = histItems.slice(0, 50);
+  saveHistory();
+}
+const clock = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" });
+const dayClock = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function when(t) {
+  const ago = (Date.now() - t) / 1000;
+  if (ago < 60) return "just now";
+  if (ago < 3600) return Math.floor(ago / 60) + " min ago";
+  return new Date(t).toDateString() === new Date().toDateString() ? "today " + clock.format(t) : dayClock.format(t);
+}
+const ICONS = {
+  play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+  del: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+};
+function renderHistory() {
+  const ul = $("histList");
+  ul.replaceChildren();
+  $("histClear").hidden = !histItems.length;
+  if (!histItems.length) {
+    const li = document.createElement("li"); li.className = "empty";
+    li.textContent = "No sentences yet. Finished sentences and everything you speak will appear here.";
+    ul.append(li); return;
+  }
+  histItems.forEach((item, i) => {
+    const li = document.createElement("li");
+    const txt = document.createElement("span"); txt.className = "txt"; txt.textContent = item.text;
+    const tm = document.createElement("time"); tm.dateTime = new Date(item.t).toISOString(); tm.dataset.t = item.t; tm.textContent = when(item.t);
+    const acts = document.createElement("span"); acts.className = "acts";
+    const short = (item.text.length > 32 ? item.text.slice(0, 32) + "…" : item.text).toLowerCase();
+    const button = (icon, label, run) => {
+      const b = document.createElement("button"); b.className = "mini " + icon; b.innerHTML = ICONS[icon]; b.title = label;
+      b.setAttribute("aria-label", `${label}: ${short}`); b.onclick = () => run(b); return b;
+    };
+    acts.append(
+      button("play", "Replay", () => { speechSynthesis.cancel(); say(item.text.toLowerCase()); }),
+      button("copy", "Copy", b => copyText(item.text, b)),
+      button("del", "Delete", () => {
+        histItems.splice(i, 1); saveHistory(); announce("Sentence deleted");
+        const dels = document.querySelectorAll("#histList .mini.del");
+        (dels[i] || dels[i - 1] || $("histTitle").closest("section").querySelector("button"))?.focus();
+      }));
+    li.append(txt, acts, tm);
+    ul.append(li);
+  });
+}
+async function copyText(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); }
+  btn.classList.add("copied"); btn.innerHTML = ICONS.check; announce("Copied");
+  setTimeout(() => { btn.classList.remove("copied"); btn.innerHTML = ICONS.copy; }, 1500);
+}
+$("histClear").onclick = () => {
+  if (!confirm("Delete all saved sentences?")) return;
+  histItems = []; saveHistory(); announce("History cleared");
+};
+setInterval(() => document.querySelectorAll("#histList time").forEach(t => { t.textContent = when(+t.dataset.t); }), 30000);
+
+/* ---------- practice mode: sign the letter shown, get feedback ---------- */
+let mode = "translate";
+const practice = { target: null, order: store.get("signspeak-order") || "smart", startedAt: null, done: false, ok: 0, tries: 0, streak: 0, timeSum: 0, nextTimer: 0, newRound: false };
+// letters the user marked "I find this hard" (kept in this browser)
+const hard = new Set((() => { try { return JSON.parse(store.get("signspeak-hard")) || []; } catch { return []; } })());
+const saveHard = () => store.set("signspeak-hard", JSON.stringify([...hard]));
+// one round = a queue of letters; a letter you got right does not come back until the next round
+let queue = [], round = { total: 0, note: "" };
+function setMode(next) {
+  if (next === mode) return;
+  mode = next;
+  $("modeTr").setAttribute("aria-pressed", mode === "translate");
+  $("modePr").setAttribute("aria-pressed", mode === "practice");
+  $("trPanel").hidden = mode !== "translate";
+  $("prPanel").hidden = mode !== "practice";
+  $("trTitle").textContent = mode === "practice" ? "Practice" : "Translation";
+  noHandSince = null;
+  if (mode === "practice") setTarget(practice.target || pickNext());
+  else clearTimeout(practice.nextTimer);
+  if (navCurrent === "translator") markNav("translator");
+  syncCompact();
+  announce(mode === "practice" ? "Practice mode" : "Translate mode");
+}
+$("modeTr").onclick = () => setMode("translate");
+$("modePr").onclick = () => setMode("practice");
+const mastered = l => { const p = stats.practice[l]; return !!p && p.ok >= 2 && p.ok === p.tries && !hard.has(l); };
+const struggled = l => { const p = stats.practice[l]; return (!!p && p.tries > p.ok) || (stats.corrected[l] || 0) > 0; };
+function spread(counts) {  // shuffle, keeping copies of the same letter apart
+  const out = [], left = { ...counts };
+  let total = Object.values(left).reduce((a, b) => a + b, 0);
+  while (total > 0) {
+    const avail = Object.keys(left).filter(l => left[l] > 0);
+    let options = avail.filter(l => l !== out.at(-1) && l !== out.at(-2));
+    if (!options.length) options = avail.filter(l => l !== out.at(-1));
+    if (!options.length) options = avail;
+    // a letter with too many copies left must be placed now, or two copies would end up side by side
+    const urgent = avail.filter(l => l !== out.at(-1) && left[l] * 2 > total);
+    if (urgent.length) options = urgent;
+    let r = Math.random() * options.reduce((sum, l) => sum + left[l], 0), pick = options[0];
+    for (const l of options) { r -= left[l]; if (r <= 0) { pick = l; break; } }
+    out.push(pick); left[pick]--; total--;
+  }
+  return out;
+}
+function buildQueue() {
+  const counts = {};
+  round.note = "";
+  let order = practice.order;
+  if (order === "hard" && !hard.size) { order = "smart"; round.note = "No letters marked as hard yet, so using Smart order. Press “I find this hard” on any letter."; }
+  if (order === "order") queue = ORDER.slice();
+  else {
+    if (order === "hard") for (const l of hard) counts[l] = hard.size === 1 ? 1 : 2;
+    else if (order === "random") ORDER.forEach(l => { counts[l] = 1; });
+    else {  // smart: hard letters 3×, letters with mistakes 2×, new ones 1×, mastered ones skipped
+      for (const l of ORDER) counts[l] = hard.has(l) ? 3 : struggled(l) ? 2 : mastered(l) ? 0 : 1;
+      if (!Object.values(counts).some(Boolean)) { ORDER.forEach(l => { counts[l] = 1; }); round.note = "You have mastered every letter – here is a full review round."; }
+    }
+    queue = spread(counts);
+  }
+  round.total = queue.length;
+}
+function pickNext() {
+  if (!queue.length) { if (round.total) practice.newRound = true; buildQueue(); }
+  let i = queue.findIndex(l => l !== practice.target);
+  if (i < 0) i = 0;
+  return queue.splice(i, 1)[0];
+}
+function showRound() {
+  $("prRound").innerHTML = round.total ? `Round <b>${Math.min(round.total - queue.length, round.total)}</b> of <b>${round.total}</b>` : "";
+}
+function setFeedback(kind, msg) {
+  $("prFeedback").classList.toggle("ok", kind === "ok");
+  $("prFeedback").classList.toggle("bad", kind === "bad");
+  $("prMsg").textContent = msg;
+}
+function setTarget(letter) {
+  clearTimeout(practice.nextTimer);
+  practice.target = letter; practice.startedAt = null; practice.done = false;
+  $("prLetter").textContent = letter;
+  $("prImg").src = `signs/${letter}.png`;
+  $("prImg").alt = `Picture of the hand shape for ${letter}`;
+  $("prTip").textContent = TIPS[letter];
+  $("prHard").setAttribute("aria-pressed", hard.has(letter));
+  $("prHard").firstElementChild.textContent = hard.has(letter) ? "★" : "☆";
+  $("prHardText").textContent = hard.has(letter) ? "Marked as hard" : "I find this hard";
+  const motion = letter === "J" || letter === "Z";
+  const how = !running ? "Start the camera, then sign this letter."
+    : motion ? `Draw ${letter} in the air – it is recognised from the movement.` : "Make this hand shape and hold it still.";
+  if (practice.newRound) { practice.newRound = false; setFeedback("ok", "🎉 Round complete! A new round has started. " + how); }
+  else setFeedback("", round.note ? round.note + " " + how : how);
+  round.note = "";
+  showRound();
+  $("prSee").textContent = "–"; $("prSeeConf").textContent = ""; $("prHold").style.width = "0%";
+  document.querySelectorAll("#prPicker button").forEach(b => b.setAttribute("aria-pressed", b.dataset.letter === letter));
+  if (mode === "practice") announce(`Sign the letter ${letter}`);
+}
+function practiceResult(letter, now) {
+  const t = practice.target;
+  if (!t || practice.done) return;
+  if ((t === "J" || t === "Z") && letter !== "J" && letter !== "Z") return;  // the starting shape of J or Z is not a mistake
+  const ms = now - (practice.startedAt ?? now);
+  practice.tries++;
+  recordPractice(t, letter, ms);
+  if (letter === t) {
+    practice.ok++; practice.streak++; practice.timeSum += ms; practice.done = true;
+    setFeedback("ok", `✓ Correct! That's ${t} (${secs(ms)}). Next letter coming…`);
+    announce(`Correct, ${t}`);
+    practice.nextTimer = setTimeout(() => { if (practice.target === t && mode === "practice") setTarget(pickNext()); }, 1800);
+  } else {
+    practice.streak = 0;
+    setFeedback("bad", `That looks like ${letter}, not ${t}. ${TIPS[t]}`);
+    announce(`That looks like ${letter}, not ${t}`);
+  }
+  $("prOk").textContent = practice.ok; $("prTries").textContent = practice.tries; $("prStreak").textContent = practice.streak;
+  $("prAvg").textContent = practice.ok ? secs(practice.timeSum / practice.ok) : "–";
+}
+for (const letter of ORDER) {
+  const b = document.createElement("button");
+  b.textContent = letter; b.dataset.letter = letter; b.setAttribute("aria-pressed", "false");
+  b.onclick = () => setTarget(letter);
+  $("prPicker").append(b);
+}
+$("prNext").onclick = () => {
+  // skipped without getting it right: it comes back a few letters later in this round
+  if (practice.target && !practice.done && practice.order !== "order") { queue.splice(Math.min(3, queue.length), 0, practice.target); round.total++; }
+  setTarget(pickNext());
+};
+$("prAgain").onclick = () => setTarget(practice.target);
+$("prOrder").value = practice.order;
+$("prOrder").onchange = e => {
+  practice.order = e.target.value; store.set("signspeak-order", practice.order);
+  queue = []; round.total = 0;
+  setTarget(pickNext());
+};
+$("prHard").onclick = () => {
+  const l = practice.target;
+  if (!l) return;
+  if (hard.has(l)) {
+    hard.delete(l);
+    queue = queue.filter(x => x !== l);  // back to normal: no extra copies
+    announce(`${l} is no longer marked as hard`);
+  } else {
+    hard.add(l);
+    for (let k = 0; k < 2; k++) queue.splice(Math.min(queue.length, 2 + Math.floor(Math.random() * Math.max(1, queue.length - 1))), 0, l);  // two extra goes later in this round
+    round.total += 2;
+    announce(`${l} marked as hard. It will come up more often.`);
+  }
+  saveHard(); markPicker();
+  $("prHard").setAttribute("aria-pressed", hard.has(l));
+  $("prHard").firstElementChild.textContent = hard.has(l) ? "★" : "☆";
+  $("prHardText").textContent = hard.has(l) ? "Marked as hard" : "I find this hard";
+  showRound();
+};
+
+/* ---------- phones and tablets ---------- */
+function syncCompact() {
+  $("stage").classList.toggle("on", running);
+  $("touchBar").classList.toggle("on", running && mode === "translate");
+}
+$("tbUndo").onclick = undo;
+$("tbDel").onclick = deleteLetter;
+$("tbSpace").onclick = () => $("spaceBtn").click();
+$("tbSpeak").onclick = toggleSpeak;
+
+renderStats();
+renderHistory();
 syncUndo();
 load();
 </script>

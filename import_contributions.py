@@ -1,6 +1,6 @@
 """Combine volunteers' files from contribute.html into one dataset.
 
-1. Put every signspeak-data-*.json file you receive into the folder  contributions/
+1. Put every signspeak-data-*.txt (or .json) file you receive into the folder  contributions/
 2. Run:  .venv\\Scripts\\python.exe import_contributions.py
 
 It writes
@@ -25,7 +25,7 @@ with open("data.csv") as file:
             rows.append([OWNER, "right", "learning", r[0], *r[1:]])
 people.append((OWNER, "right", "learning", Counter(r[3] for r in rows), 0, 0))
 
-for path in sorted(glob.glob(os.path.join("contributions", "*.json"))):
+for path in sorted(glob.glob(os.path.join("contributions", "*.json")) + glob.glob(os.path.join("contributions", "*.txt"))):
     try:
         d = json.load(open(path, encoding="utf-8"))
         p = d["participant"]

@@ -61,6 +61,7 @@ nav a:hover{background:var(--sunk)}
 nav a.on{background:var(--accent);color:#fff;box-shadow:0 6px 20px var(--glow)}
 .side-note{margin-top:auto;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;font-size:13px;color:var(--muted);background:var(--sunk)}
 .side-note b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+.side-note a{color:var(--accent2);font-weight:600}
 /* main */
 main{padding:24px clamp(16px,3vw,36px) 40px;display:grid;gap:20px;align-content:start;max-width:1300px;width:100%}
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -337,7 +338,7 @@ details.all-letters summary{cursor:pointer;font-weight:600;padding:6px 0}
       <a href="#settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></a>
       <a href="#about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>About</span></a>
     </nav>
-    <div class="side-note"><b>Talk with your hands</b>Spell any word with the ASL alphabet and let the computer say it out loud.</div>
+    <div class="side-note"><b>Help train the AI</b>It learned from one person. <a href="contribute.html">Record your signs</a> so it works for more people.</div>
   </aside>
 
   <main id="main" tabindex="-1">
@@ -590,8 +591,9 @@ details.all-letters summary{cursor:pointer;font-weight:600;padding:6px 0}
         <div><b>Using only a keyboard or a screen reader</b><p>Press Tab to move between controls; a blue outline shows where you are. Space speaks the sentence, Backspace deletes a letter, Ctrl+Z undoes. New letters, finished words and warnings are announced.</p></div>
         <div><b>A wrong letter was added</b><p>Press “Undo” under the sentence, “Delete letter”, Ctrl+Z or Backspace – it works even after the word was spoken. Then sign the right letter. Nothing is spoken again until you sign. Press “Stop” (or Esc) to stop the voice.</p></div>
       </div>
+      <p class="foot"><b>Help the AI work for everyone:</b> it was trained on one person’s hands. <a href="contribute.html">Record your signs (about 6 minutes, no video saved)</a>.</p>
       <p class="foot"><b>Do you use sign language?</b> This app was made by a learner, and your experience matters more than our guesses. Please tell us what works, what doesn’t, and what you would need: <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator/issues/new">send feedback on GitHub</a>.</p>
-      <p class="foot">Private by design: the video never leaves your device. Trained on one person’s hands, so it works best in good light with a plain background, and other people may see more mistakes. Works best in Chrome or Edge. Sign pictures: A–I are AI-generated; the others are public-domain drawings from wpclipart.com via Wikimedia Commons. <a href="project.html">How it works: architecture, data and results</a> · <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>.</p>
+      <p class="foot">Private by design: the video never leaves your device. Trained on one person’s hands, so it works best in good light with a plain background, and other people may see more mistakes. Works best in Chrome or Edge. Sign pictures: most are AI-generated; M, N, P and T are public-domain drawings from wpclipart.com via Wikimedia Commons. <a href="project.html">How it works: architecture, data and results</a> · <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>.</p>
     </section>
   </main>
 </div>

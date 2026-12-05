@@ -5,3 +5,6 @@ data_backup*.csv
 hello.py
 hands/
 demo.mp4
+contributions/
+dataset_all.csv
+motion_all.json

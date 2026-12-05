@@ -193,10 +193,20 @@ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/
 | `translator.py` | Simpler desktop version in an OpenCV window |
 | `webcam.py`, `hand_tracker.py` | Early learning steps |
 
+## Collecting data from more people
+
+The biggest limitation is that all training data comes from one person. [`docs/contribute.html`](https://shaxabdul2004-spec.github.io/sign-to-speech-translator/contribute.html) lets volunteers record the alphabet in their browser (about 6 minutes):
+
+- Only the 21 hand-point coordinates are saved, never video or photos. Volunteers give consent first and get an anonymous code.
+- It records the 24 static letters (about 4 seconds each) and 5 tries each of J and Z, and notes whether the app's movement rules detected them.
+- At the end the volunteer downloads or shares one JSON file. Nothing is uploaded automatically.
+- Put received files in `contributions/` and run `import_contributions.py`. It builds `dataset_all.csv` (one row per sample, with a participant code) and `motion_all.json`, and prints a summary per person. These files stay out of Git by default (`.gitignore`).
+- Organisers can give each volunteer a code with a link like `contribute.html?pid=P03`.
+
 ## Feedback
 
 Do you use sign language? Your experience matters more than guesses. Please [open an issue](https://github.com/shaxabdul2004-spec/sign-to-speech-translator/issues/new) with what works, what doesn't, and what you would need.
 
 ## Credits
 
-Built as a learning project with the help of an AI coding assistant (Claude). Hand tracking: Google MediaPipe. Sign pictures: A–I are AI-generated; the others are public-domain drawings from wpclipart.com via Wikimedia Commons.
+Built as a learning project with the help of an AI coding assistant (Claude). Hand tracking: Google MediaPipe. Sign pictures: most are AI-generated; M, N, P and T are public-domain drawings from wpclipart.com via Wikimedia Commons.

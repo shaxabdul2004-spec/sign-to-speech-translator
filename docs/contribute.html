@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Help train SignSpeak AI</title>
+<meta name="description" content="Record your hand signs to help SignSpeak AI recognise the ASL alphabet for more people. Only hand-point numbers are saved – no video, no photos.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch{}</script>
+<style>
+:root{--bg:#090e1c;--card:#121b31;--sunk:#0b1224;--line:#1f2b47;--ink:#eef2ff;--muted:#a3aec9;--accent:#2563eb;--accent2:#60a5fa;--glow:rgba(59,130,246,.35);--good:#34d399;--warn:#fbbf24;--bad:#f87171;color-scheme:dark}
+:root[data-theme=light]{--bg:#eef2f9;--card:#ffffff;--sunk:#f2f5fb;--line:#dbe3f1;--ink:#0f172a;--muted:#4b5672;--accent:#2563eb;--accent2:#1d4ed8;--glow:rgba(37,99,235,.18);--good:#047857;--warn:#92400e;--bad:#b91c1c;color-scheme:only light}
+@media (prefers-color-scheme:light){:root[data-theme=light]{color-scheme:only light}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.2;margin:0}
+a{color:var(--accent2)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;padding:8px 0 18px}
+header img{width:40px;height:40px;border-radius:10px}
+header b{font:700 19px Outfit,Inter,sans-serif}
+header b span{color:var(--accent2)}
+header a{margin-left:auto;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card+.card{margin-top:16px}
+h1{font-size:clamp(28px,5vw,40px);margin-bottom:8px}
+.lead{color:var(--muted);font-size:17px;margin:0 0 18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.box{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.box h2{font-size:16px;margin-bottom:6px}
+.box ul{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+.box li{margin:3px 0}
+.yes h2{color:var(--good)} .no h2{color:var(--bad)}
+label.check{display:flex;gap:12px;align-items:flex-start;margin:18px 0;font-weight:500}
+label.check input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:var(--accent)}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field span{font-weight:600}
+.field small{color:var(--muted)}
+.field select,.field input{background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:600;font-size:16px;min-height:50px;padding:0 22px;border:1px solid var(--line);background:var(--sunk)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 8px 22px var(--glow)}
+.btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* recording */
+.rec{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.rec{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;aspect-ratio:4/3;max-height:62vh;border-radius:14px;overflow:hidden;background:#05080f}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video{transform:scaleX(-1)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:800 120px/1 Outfit,Inter,sans-serif;color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);pointer-events:none}
+.pill{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(6,10,20,.86);color:#f8fafc;font-weight:600;font-size:15px}
+.pill i{width:12px;height:12px;border-radius:50%;background:#64748b;flex:none}
+.pill.ok i{background:#34d399}.pill.bad i{background:#fbbf24}.pill.rec i{background:#ef4444;animation:blink .8s infinite}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pill.rec i{animation:none}}
+.target{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;background:var(--sunk);border:2px solid var(--accent);border-radius:16px;padding:12px}
+.target img{width:110px;height:110px;object-fit:contain;background:var(--card);border-radius:12px}
+.target small{color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600;font-size:12px}
+.target .big{font:800 54px/1 Outfit,Inter,sans-serif;margin:2px 0 4px}
+.target p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
+.status{margin:12px 0;font-weight:600;min-height:1.6em}
+.status.good{color:var(--good)}.status.warn{color:var(--warn)}
+.bar{height:10px;background:var(--sunk);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .2s}
+.meta{color:var(--muted);font-size:14px}
+.letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;margin-top:14px}
+.letters button{min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);font:700 14px Outfit,Inter,sans-serif;position:relative}
+.letters button.done{border-color:var(--good);color:var(--good)}
+.letters button.skip{opacity:.5;text-decoration:line-through}
+.letters button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.done-big{font:800 64px/1 Outfit,Inter,sans-serif;color:var(--good)}
+.note{border-left:4px solid var(--accent);background:var(--sunk);border-radius:0 12px 12px 0;padding:12px 16px;color:var(--muted);margin-top:14px}
+@media (pointer:coarse){.letters button{min-height:44px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <img src="logo.svg" alt="">
+    <b>SignSpeak <span>AI</span></b>
+    <a href="./">Open the app</a>
+  </header>
+
+  <!-- 1. consent -->
+  <section id="stepConsent" aria-labelledby="h1">
+    <div class="card">
+      <h1 id="h1">Help train SignSpeak AI</h1>
+      <p class="lead">SignSpeak AI was trained on only one person’s hands, so it makes more mistakes with other people. By recording the ASL alphabet with your hands (about 6 minutes), you help it work for everyone.</p>
+      <div class="grid2">
+        <div class="box yes"><h2>What is saved</h2><ul>
+          <li>21 points on your hand for each camera frame – just numbers (positions), like a stick figure</li>
+          <li>Which letter you were signing</li>
+          <li>An anonymous code (like P-7K3F), your dominant hand and your signing experience</li>
+          <li>The device type (phone or computer) and the date</li>
+        </ul></div>
+        <div class="box no"><h2>What is never saved</h2><ul>
+          <li>No video and no photos – the camera picture never leaves your device</li>
+          <li>No name, email or face</li>
+          <li>Nothing is uploaded automatically: at the end <b>you</b> decide whether to send your file</li>
+        </ul></div>
+      </div>
+      <div class="note">Your file will be used only to train and test SignSpeak AI, a student learning project. The hand-point numbers may be published in the project’s open dataset on GitHub, together with your anonymous code. You can stop at any time, and you can ask for your data to be removed by quoting your code.</div>
+      <label class="check"><input type="checkbox" id="agree"> I have read this and agree to share my hand-point data for this project. I am 16 or older, or a parent/guardian agrees.</label>
+      <button class="btn primary" id="toInfo" disabled>Continue</button>
+      <p class="meta" id="resumeNote" hidden style="margin-top:12px"></p>
+    </div>
+  </section>
+
+  <!-- 2. about you -->
+  <section id="stepInfo" hidden aria-labelledby="h2">
+    <div class="card">
+      <h2 id="h2" style="font-size:26px;margin-bottom:14px">A few questions</h2>
+      <div class="field"><span>Your anonymous code</span><input id="pid" autocomplete="off" spellcheck="false"><small>Keep this code if you ever want your data removed. If the organiser gave you a code, type it here.</small></div>
+      <div class="field"><label for="hand"><span>Which hand will you sign with?</span></label>
+        <select id="hand"><option value="right">Right hand</option><option value="left">Left hand</option></select></div>
+      <div class="field"><label for="exp"><span>Your experience with sign language</span></label>
+        <select id="exp"><option value="none">None – I am just following the pictures</option><option value="learning">I am learning sign language</option><option value="fluent">I sign fluently (hearing)</option><option value="deaf">I am Deaf or hard of hearing and sign</option><option value="no-answer">I prefer not to say</option></select></div>
+      <div class="field"><label for="age"><span>Age group</span> <small>(optional)</small></label>
+        <select id="age"><option value="">Prefer not to say</option><option>16-24</option><option>25-39</option><option>40-59</option><option>60+</option><option>under 16 (with guardian)</option></select></div>
+      <div class="row"><button class="btn" id="backConsent">Back</button><button class="btn primary" id="toRecord">Start recording</button></div>
+    </div>
+  </section>
+
+  <!-- 3. recording -->
+  <section id="stepRecord" hidden aria-labelledby="h3">
+    <div class="rec">
+      <div class="card">
+        <h2 id="h3" class="sr" style="font-size:20px;margin-bottom:12px">Camera</h2>
+        <div class="stage" id="stage">
+          <video id="video" playsinline muted aria-label="Your camera picture (not saved)"></video>
+          <canvas id="canvas" aria-hidden="true"></canvas>
+          <div class="count" id="count" aria-hidden="true"></div>
+          <div class="pill" id="pill"><i></i><span id="pillText">Starting camera…</span></div>
+        </div>
+        <p class="meta" style="margin:10px 0 0">Plain background and good light help. Keep your whole hand in the picture. Only one hand at a time.</p>
+      </div>
+      <div class="card">
+        <div class="target">
+          <img id="tImg" alt="">
+          <div><small id="tKind">Sign this letter</small><div class="big" id="tLetter">A</div><p id="tTip"></p></div>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+        <div class="row">
+          <button class="btn primary" id="recBtn" disabled>● Record</button>
+          <button class="btn" id="skipBtn">Skip</button>
+          <button class="btn" id="nextBtn" hidden>Next →</button>
+        </div>
+        <div style="margin-top:16px">
+          <div class="meta"><span id="progText">0 of 26 letters done</span></div>
+          <div class="bar"><i id="progBar"></i></div>
+        </div>
+        <div class="letters" id="letters" role="group" aria-label="Jump to a letter"></div>
+        <button class="btn" id="finishBtn" style="margin-top:16px;width:100%">Finish and get my file</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. finish -->
+  <section id="stepDone" hidden aria-labelledby="h4">
+    <div class="card" style="text-align:center">
+      <div class="done-big" aria-hidden="true">✓</div>
+      <h2 id="h4" style="font-size:28px;margin:8px 0">Thank you!</h2>
+      <p class="lead" id="doneSummary" style="margin:0 auto 18px;max-width:52ch"></p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="shareBtn" hidden>Share file…</button>
+        <button class="btn primary" id="downloadBtn">Download my data file</button>
+        <button class="btn" id="backRecord">Record more letters</button>
+      </div>
+      <p class="meta" style="margin-top:16px">Send the file (<b id="fileName"></b>) to the person who gave you this link, for example by Telegram or email. Your anonymous code: <b id="codeOut"></b></p>
+      <button class="btn" id="eraseBtn" style="margin-top:8px">Delete my recording from this browser</button>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { HandLandmarker, FilesetResolver } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+const $ = id => document.getElementById(id);
+const STATIC = "ABCDEFGHIKLMNOPQRSTUVWXY".split("");     // 24 hand shapes
+const MOTION = ["J", "Z"];                                  // drawn in the air
+const TRIALS = 5;                                           // tries per motion letter
+const HOLD_SEC = 4, MOTION_SEC = 3, COUNT_SEC = 3;
+const TIPS = {
+  A: "Make a fist. Rest your thumb against the side of your index finger.", B: "Flat hand, fingers together pointing up. Fold your thumb across your palm.",
+  C: "Curve your fingers and thumb into a C, as if holding a cup.", D: "Index finger up. The other fingers touch your thumb in a small circle.",
+  E: "Bend all four fingertips down onto your thumb, which lies across your palm.", F: "The OK sign: thumb and index finger touch, the other three fingers up.",
+  G: "Index finger and thumb point sideways, parallel, like a small beak.", H: "Index and middle fingers together, pointing sideways.",
+  I: "Make a fist with only your little finger up.", J: "Make an I, then draw a J in the air with your little finger: down, then curve.",
+  K: "Peace sign with your thumb tip touching the middle finger between them.", L: "Index finger up and thumb out to the side, like the letter L.",
+  M: "Fist with your thumb tucked under your first three fingers.", N: "Fist with your thumb tucked under your first two fingers.",
+  O: "Touch all your fingertips to your thumb to make an O.", P: "Make a K, then turn it so your fingers point down.",
+  Q: "Make a G, then turn it so your finger and thumb point down.", R: "Cross your middle finger over your index finger, both up.",
+  S: "Fist with your thumb across the front of your fingers.", T: "Fist with your thumb tucked between your index and middle fingers.",
+  U: "Index and middle fingers up and pressed together.", V: "The peace sign: index and middle fingers up and apart.",
+  W: "Index, middle and ring fingers up and spread apart.", X: "Fist with your index finger raised and bent like a hook.",
+  Y: "Thumb and little finger out, the other fingers curled.", Z: "Point with your index finger and draw a Z in the air: across, diagonally back, across.",
+};
+const ORDER = [...STATIC, ...MOTION];
+const KEY = "signspeak-contrib-v1";
+
+/* ---------- saved progress ---------- */
+const randomCode = () => "P-" + [...crypto.getRandomValues(new Uint8Array(4))].map(b => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join("");
+const fresh = () => ({ version: 1, participant: { code: new URLSearchParams(location.search).get("pid") || randomCode(), hand: "right", experience: "none", age: "" },
+  started: new Date().toISOString(), static: {}, motion: { J: [], Z: [] }, skipped: [] });
+let data = (() => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.version === 1 ? d : null; } catch { return null; } })();
+const resumed = !!data;
+data ||= fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {} };
+const isDone = l => MOTION.includes(l) ? data.motion[l].length >= TRIALS : (data.static[l]?.length || 0) > 0;
+
+/* ---------- steps ---------- */
+function show(step) {
+  for (const s of ["stepConsent", "stepInfo", "stepRecord", "stepDone"]) $(s).hidden = s !== step;
+  scrollTo({ top: 0 });
+  const h = $(step).querySelector("h1,h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+if (resumed) {
+  const n = ORDER.filter(isDone).length;
+  $("resumeNote").hidden = false;
+  $("resumeNote").innerHTML = `You already recorded ${n} of ${ORDER.length} letters in this browser (code <b>${data.participant.code}</b>). Continue to carry on where you stopped.`;
+}
+$("agree").onchange = e => { $("toInfo").disabled = !e.target.checked; };
+$("toInfo").onclick = () => {
+  $("pid").value = data.participant.code; $("hand").value = data.participant.hand; $("exp").value = data.participant.experience; $("age").value = data.participant.age;
+  show("stepInfo");
+};
+$("backConsent").onclick = () => show("stepConsent");
+$("toRecord").onclick = () => {
+  data.participant = { code: ($("pid").value.trim() || randomCode()).slice(0, 24), hand: $("hand").value, experience: $("exp").value, age: $("age").value };
+  data.consent = { agreed: true, at: new Date().toISOString() };
+  save(); show("stepRecord"); startCamera();
+};
+
+/* ---------- camera + hand tracking ---------- */
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+let landmarker = null, latest = null, running = false;
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+async function startCamera() {
+  if (running) return;
+  setPill("", "Loading the hand tracker…");
+  try {
+    if (!landmarker) {
+      const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      landmarker = await HandLandmarker.createFromOptions(files, {
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" },
+        runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5,
+      });
+    }
+    setPill("", "Starting camera…");
+    video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: 640, height: 480 }, audio: false });
+    await video.play();
+    if (video.videoWidth) $("stage").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+    running = true; $("recBtn").disabled = false;
+    requestAnimationFrame(loop);
+    goTo(ORDER.find(l => !isDone(l) && !data.skipped.includes(l)) || ORDER[0]);
+  } catch (err) {
+    setPill("bad", err.name === "NotAllowedError" ? "Camera blocked – allow it in the address bar and reload" : "Camera not available – close other camera apps and reload");
+  }
+}
+function setPill(kind, text) { $("pill").className = "pill " + kind; $("pillText").textContent = text; }
+let lastT = -1;
+function loop() {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  if (video.readyState < 2 || video.currentTime === lastT) return;
+  lastT = video.currentTime;
+  const now = performance.now();
+  if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+  const res = landmarker.detectForVideo(video, now);
+  const hands = (res.landmarks || []).map(h => h.map(p => ({ x: 1 - p.x, y: p.y, z: p.z })));  // mirrored, same as the app and data.csv
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const h of hands) drawHand(h);
+  const one = hands.length === 1 ? hands[0] : null;
+  const edge = one && one.some(p => p.x < 0.02 || p.x > 0.98 || p.y < 0.02 || p.y > 0.98);
+  const small = one && dist(one[0], one[9]) < 0.05;
+  latest = one && !edge && !small ? { t: now, pts: one } : null;
+  if (!recording) {
+    if (!hands.length) setPill("bad", "No hand seen – show your hand");
+    else if (hands.length > 1) setPill("bad", "Two hands seen – show only one");
+    else if (edge) setPill("bad", "Part of your hand is outside the picture");
+    else if (small) setPill("bad", "Move your hand closer");
+    else setPill("ok", "Hand found – ready");
+  }
+  if (recording) collect(now);
+}
+function drawHand(pts) {
+  const W = canvas.width, H = canvas.height, xy = pts.map(p => [p.x * W, p.y * H]);
+  ctx.lineWidth = Math.max(2.5, W / 220); ctx.strokeStyle = "#3b82f6"; ctx.lineCap = "round";
+  for (const [a, b] of BONES) { ctx.beginPath(); ctx.moveTo(...xy[a]); ctx.lineTo(...xy[b]); ctx.stroke(); }
+  for (const [x, y] of xy) { ctx.beginPath(); ctx.arc(x, y, Math.max(4, W / 140), 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#3b82f6"; ctx.stroke(); }
+}
+
+/* ---------- J and Z: same movement rules as the app, to measure how often they are detected ---------- */
+const isStraight = (p, tip, joint) => dist(p[0], p[tip]) > dist(p[0], p[joint]) * 1.15;
+function fingerShape(p) {
+  const index = isStraight(p, 8, 6), middle = isStraight(p, 12, 10), ring = isStraight(p, 16, 14), pinky = isStraight(p, 20, 18);
+  if (pinky && !index && !middle && !ring) return "pinky";
+  if (index && !middle && !ring && !pinky) return "index";
+  return null;
+}
+const pathLength = pts => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
+function sidewaysStrokes(points, minimum) {
+  let strokes = 0, direction = 0, extreme = points[0].x; const anchor = points[0].x;
+  for (const { x } of points) {
+    if (direction === 0) { if (Math.abs(x - anchor) > minimum) { direction = Math.sign(x - anchor); extreme = x; } }
+    else if ((x - extreme) * direction > 0) extreme = x;
+    else if (Math.abs(extreme - x) > minimum) { strokes++; direction = -direction; extreme = x; }
+  }
+  return strokes + (direction !== 0 ? 1 : 0);
+}
+function detectMotion(frames) {  // frames: [{t, pts}] — checks every 1.8 s window, like the app
+  for (let end = 9; end < frames.length; end++) {
+    const trail = frames.filter(f => f.t <= frames[end].t && frames[end].t - f.t <= 1800).map(f => ({ shape: fingerShape(f.pts), index: f.pts[8], pinky: f.pts[20], size: dist(f.pts[0], f.pts[9]) }));
+    if (trail.length < 10) continue;
+    const size = trail.reduce((s, f) => s + f.size, 0) / trail.length;
+    const pinky = trail.filter(f => f.shape === "pinky").map(f => f.pinky);
+    if (pinky.length >= trail.length * 0.7) {
+      const drop = Math.max(...pinky.map(p => p.y)) - pinky[0].y, sideways = Math.abs(pinky.at(-1).x - pinky[0].x);
+      if (pathLength(pinky) > 1.4 * size && drop > 0.5 * size && sideways > 0.3 * size) return "J";
+    }
+    const index = trail.filter(f => f.shape === "index").map(f => f.index);
+    if (index.length >= trail.length * 0.7) {
+      const height = Math.max(...index.map(p => p.y)) - Math.min(...index.map(p => p.y));
+      if (sidewaysStrokes(index, 0.45 * size) >= 3 && height > 0.35 * size) return "Z";
+    }
+  }
+  return null;
+}
+
+/* ---------- recording ---------- */
+let current = null, recording = false, buffer = [], recStart = 0, recEnd = 0, lastSample = 0, countTimer = 0;
+const round = v => Math.round(v * 1e5) / 1e5;
+function goTo(letter) {
+  if (recording) return;
+  current = letter;
+  const motion = MOTION.includes(letter);
+  $("tImg").src = `signs/${letter}.png`; $("tImg").alt = `Picture of the hand shape for ${letter}`;
+  $("tLetter").textContent = letter;
+  $("tKind").textContent = motion ? `Movement letter · try ${Math.min(data.motion[letter].length + 1, TRIALS)} of ${TRIALS}` : "Sign this letter";
+  $("tTip").textContent = TIPS[letter];
+  $("nextBtn").hidden = true;
+  $("recBtn").textContent = isDone(letter) && !motion ? "● Record again" : "● Record";
+  setStatus("", motion
+    ? `Press Record. After the countdown, draw ${letter} in the air (${MOTION_SEC} seconds).`
+    : `Press Record. After the countdown, hold the sign for ${HOLD_SEC} seconds and move your hand a little (closer, further, slightly tilted).`);
+  renderLetters();
+}
+function setStatus(kind, text) { $("status").className = "status " + kind; $("status").textContent = text; }
+function renderLetters() {
+  const box = $("letters"); box.replaceChildren();
+  for (const l of ORDER) {
+    const b = document.createElement("button"); b.textContent = l;
+    b.className = isDone(l) ? "done" : data.skipped.includes(l) ? "skip" : "";
+    b.setAttribute("aria-current", l === current);
+    b.setAttribute("aria-label", `${l}${isDone(l) ? ", recorded" : data.skipped.includes(l) ? ", skipped" : ""}`);
+    b.onclick = () => goTo(l);
+    box.append(b);
+  }
+  const n = ORDER.filter(isDone).length;
+  $("progText").textContent = `${n} of ${ORDER.length} letters done`;
+  $("progBar").style.width = `${n / ORDER.length * 100}%`;
+}
+$("recBtn").onclick = () => {
+  if (recording || !running || countTimer) return;
+  $("recBtn").disabled = true; $("skipBtn").disabled = true; $("nextBtn").hidden = true;
+  let n = COUNT_SEC;
+  $("count").textContent = n; setStatus("", "Get ready…");
+  countTimer = setInterval(() => {
+    n--;
+    if (n > 0) { $("count").textContent = n; return; }
+    clearInterval(countTimer); countTimer = 0;
+    $("count").textContent = "";
+    buffer = []; recording = true; recStart = performance.now();
+    recEnd = recStart + (MOTION.includes(current) ? MOTION_SEC : HOLD_SEC) * 1000;
+    setPill("rec", MOTION.includes(current) ? `Recording – draw ${current} now` : `Recording – hold ${current}`);
+    setStatus("", "Recording…");
+  }, 1000);
+};
+function collect(now) {
+  const motion = MOTION.includes(current);
+  if (latest && (motion || now - lastSample >= 60)) {  // static: about 16 samples per second
+    buffer.push({ t: Math.round(now - recStart), pts: latest.pts.map(p => [round(p.x), round(p.y), round(p.z)]) });
+    lastSample = now;
+  }
+  setPill("rec", `Recording ${current} – ${Math.max(0, Math.ceil((recEnd - now) / 1000))} s`);
+  if (now >= recEnd) finishRecording();
+}
+function finishRecording() {
+  recording = false;
+  $("recBtn").disabled = false; $("skipBtn").disabled = false;
+  const l = current;
+  data.skipped = data.skipped.filter(x => x !== l);
+  if (MOTION.includes(l)) {
+    if (buffer.length < 15) { setStatus("warn", "Your hand was not seen clearly enough. Please try again."); return; }
+    const frames = buffer.map(f => ({ t: f.t, pts: f.pts.map(([x, y, z]) => ({ x, y, z })) }));
+    const detected = detectMotion(frames);
+    data.motion[l].push({ frames: buffer, detected });
+    save();
+    const left = TRIALS - data.motion[l].length;
+    setStatus("good", `Saved try ${data.motion[l].length} of ${TRIALS}.` + (left > 0 ? " Press Record for the next try." : " Done!"));
+    if (left > 0) { $("tKind").textContent = `Movement letter · try ${data.motion[l].length + 1} of ${TRIALS}`; renderLetters(); }
+    else afterLetter();
+  } else {
+    if (buffer.length < 20) { setStatus("warn", `Only ${buffer.length} good frames – keep your whole hand in the picture and try again.`); return; }
+    data.static[l] = buffer.map(f => [l, ...f.pts.flat()]);
+    save();
+    setStatus("good", `✓ Saved ${buffer.length} samples of ${l}.`);
+    afterLetter();
+  }
+}
+function afterLetter() {
+  renderLetters();
+  const next = ORDER.find(x => !isDone(x) && !data.skipped.includes(x));
+  if (next) { $("nextBtn").hidden = false; $("nextBtn").onclick = () => goTo(next); $("nextBtn").focus(); }
+  else setStatus("good", "All letters done! Press “Finish and get my file”.");
+}
+$("skipBtn").onclick = () => {
+  if (recording) return;
+  if (!data.skipped.includes(current) && !isDone(current)) data.skipped.push(current);
+  save();
+  goTo(ORDER.find(x => x !== current && !isDone(x) && !data.skipped.includes(x)) || current);
+};
+
+/* ---------- finish: the file ---------- */
+function buildFile() {
+  const out = { ...data, finished: new Date().toISOString(),
+    device: { mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent), screen: `${screen.width}x${screen.height}`, camera: `${video.videoWidth}x${video.videoHeight}` },
+    columns: "static rows: label, then x,y,z for 21 hand points (mirrored like the app; 0..1 of the picture)" };
+  const name = `signspeak-data-${data.participant.code}.json`;
+  return { name, file: new File([JSON.stringify(out)], name, { type: "application/json" }) };
+}
+$("finishBtn").onclick = () => {
+  if (recording) return;
+  running = false;
+  video.srcObject?.getTracks().forEach(t => t.stop());
+  const nStatic = Object.keys(data.static).length, nSamples = Object.values(data.static).reduce((s, r) => s + r.length, 0);
+  const nMotion = data.motion.J.length + data.motion.Z.length;
+  $("doneSummary").textContent = `You recorded ${nStatic} of 24 hand shapes (${nSamples} samples) and ${nMotion} of 10 movement tries. Now send your file – that is the step that actually helps.`;
+  const { name } = buildFile();
+  $("fileName").textContent = name; $("codeOut").textContent = data.participant.code;
+  const probe = buildFile().file;
+  $("shareBtn").hidden = !(navigator.canShare && navigator.canShare({ files: [probe] }));
+  show("stepDone");
+};
+$("downloadBtn").onclick = () => {
+  const { name, file } = buildFile();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("shareBtn").onclick = async () => {
+  const { file } = buildFile();
+  try { await navigator.share({ files: [file], title: "SignSpeak AI data", text: "My SignSpeak AI training data" }); } catch {}
+};
+$("backRecord").onclick = () => { show("stepRecord"); startCamera(); };
+$("eraseBtn").onclick = () => {
+  if (!confirm("Delete your recording from this browser? Download or share the file first if you want to send it.")) return;
+  try { localStorage.removeItem(KEY); } catch {}
+  data = fresh(); location.href = location.pathname;
+};
+</script>
+</body>
+</html>

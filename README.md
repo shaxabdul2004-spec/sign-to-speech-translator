@@ -136,7 +136,7 @@ The test set is a stratified 20% held out from training (1,399 samples). "Mirror
 
 - **Participant-independent test:** once volunteer data is imported (`import_contributions.py`), `evaluate.py` also trains on everyone except one person and tests on that person, for each person. This "new user" accuracy is the honest headline number, and the project page shows it automatically.
 - **J and Z:** `evaluate_motion.py` measures how many recorded J and Z tries the movement rules catch, checks for J/Z mix-ups, and searches for better rule settings. `--selftest` runs it on synthetic movements.
-- **Status:** 4 people so far (9,934 hand samples, one left-handed). J/Z rules on 23 recorded tries: the old rules caught 10 of 20; the new rules catch **21 of 23 (91%)** with no J/Z mix-ups and no false Z on still hands. One volunteer's 3 tries were not used for tuning and were all caught. Participant-independent letter results: in progress.
+- **Status:** 4 people so far (9,934 hand samples, one left-handed). J/Z rules on 23 recorded tries: the old rules caught 10 of 20; the new rules catch **21 of 23 (91%)** with no J/Z mix-ups and no false Z on still hands. One volunteer's 3 tries were not used for tuning and were all caught. Participant-independent letter results (train on 3 people, test on the 4th): **mean 89.9%**, best 98.6% (the left-handed volunteer), worst 78.7% (the owner, whose G, P and U differ from the volunteers'). Most common mix-ups for new people: U→V, Q→X, P→X/R, G→X. This is the honest number for a new user; the 99% figures above are for people the model has already seen.
 
 ## Known limitations
 

@@ -400,5 +400,187 @@
     "count": 2
    }
   ]
+ },
+ "participant_independent": {
+  "people": 4,
+  "mean_accuracy": 0.8994,
+  "worst_accuracy": 0.7865,
+  "best_accuracy": 0.9863,
+  "results": [
+   {
+    "participant": "P-OWNER",
+    "hand": "right",
+    "experience": "learning",
+    "samples": 6994,
+    "accuracy": 0.7865,
+    "per_letter": {
+     "A": 0.933,
+     "B": 0.993,
+     "C": 1.0,
+     "D": 1.0,
+     "E": 0.992,
+     "F": 0.997,
+     "G": 0.0,
+     "H": 0.869,
+     "I": 0.993,
+     "K": 0.744,
+     "L": 0.996,
+     "M": 0.737,
+     "N": 0.897,
+     "O": 0.98,
+     "P": 0.0,
+     "Q": 0.367,
+     "R": 1.0,
+     "S": 1.0,
+     "T": 0.793,
+     "U": 0.199,
+     "V": 0.992,
+     "W": 0.984,
+     "X": 0.504,
+     "Y": 0.762
+    }
+   },
+   {
+    "participant": "P-FE8D",
+    "hand": "right",
+    "experience": "none",
+    "samples": 1263,
+    "accuracy": 0.9089,
+    "per_letter": {
+     "A": 1.0,
+     "B": 1.0,
+     "C": 1.0,
+     "D": 1.0,
+     "E": 1.0,
+     "F": 1.0,
+     "G": 1.0,
+     "H": 1.0,
+     "I": 1.0,
+     "K": 1.0,
+     "L": 1.0,
+     "M": 1.0,
+     "N": 1.0,
+     "O": 1.0,
+     "P": 0.852,
+     "Q": 0.481,
+     "R": 0.5,
+     "S": 0.875,
+     "T": 0.564,
+     "U": 0.87,
+     "V": 0.909,
+     "W": 0.792,
+     "X": 1.0,
+     "Y": 0.793
+    }
+   },
+   {
+    "participant": "P-N39D",
+    "hand": "left",
+    "experience": "none",
+    "samples": 583,
+    "accuracy": 0.9863,
+    "per_letter": {
+     "A": 1.0,
+     "B": 1.0,
+     "C": 1.0,
+     "D": 1.0,
+     "E": 1.0,
+     "F": 1.0,
+     "G": 1.0,
+     "H": 1.0,
+     "I": 1.0,
+     "K": 1.0,
+     "L": 1.0,
+     "M": 0.96,
+     "N": 1.0,
+     "O": 1.0,
+     "P": 1.0,
+     "Q": 1.0,
+     "R": 0.72,
+     "S": 1.0,
+     "T": 1.0,
+     "U": 1.0,
+     "V": 1.0,
+     "W": 1.0,
+     "X": 1.0,
+     "Y": 1.0
+    }
+   },
+   {
+    "participant": "P01",
+    "hand": "right",
+    "experience": "none",
+    "samples": 1094,
+    "accuracy": 0.9159,
+    "per_letter": {
+     "A": 1.0,
+     "B": 1.0,
+     "C": 1.0,
+     "D": 0.0,
+     "E": 1.0,
+     "F": 1.0,
+     "G": 1.0,
+     "H": 1.0,
+     "I": 1.0,
+     "K": 1.0,
+     "L": 1.0,
+     "M": 1.0,
+     "N": 1.0,
+     "O": 1.0,
+     "P": 1.0,
+     "Q": 1.0,
+     "R": 1.0,
+     "S": 1.0,
+     "T": 1.0,
+     "U": 1.0,
+     "V": 1.0,
+     "W": 1.0,
+     "X": 0.0,
+     "Y": 1.0
+    }
+   }
+  ],
+  "top_confusions": [
+   {
+    "true": "U",
+    "predicted": "V",
+    "count": 314
+   },
+   {
+    "true": "Q",
+    "predicted": "X",
+    "count": 97
+   },
+   {
+    "true": "P",
+    "predicted": "X",
+    "count": 96
+   },
+   {
+    "true": "P",
+    "predicted": "R",
+    "count": 94
+   },
+   {
+    "true": "G",
+    "predicted": "X",
+    "count": 87
+   },
+   {
+    "true": "Y",
+    "predicted": "G",
+    "count": 72
+   },
+   {
+    "true": "K",
+    "predicted": "V",
+    "count": 54
+   },
+   {
+    "true": "M",
+    "predicted": "S",
+    "count": 54
+   }
+  ]
  }
 }

@@ -1,0 +1,40 @@
+{
+ "tries": 23,
+ "current": {
+  "settings": {
+   "share": 0.7,
+   "j_path": 1.4,
+   "j_drop": 0.5,
+   "j_side": 0.3,
+   "z_share": 0.5,
+   "z_stroke": 0.3,
+   "z_height": 0.35,
+   "z_strokes": 2
+  },
+  "caught": 21,
+  "mixups": 0
+ },
+ "best": {
+  "settings": {
+   "share": 0.7,
+   "j_path": 1.4,
+   "j_drop": 0.5,
+   "j_side": 0.3,
+   "z_share": 0.5,
+   "z_stroke": 0.3,
+   "z_height": 0.35,
+   "z_strokes": 2
+  },
+  "caught": 21,
+  "mixups": 0
+ },
+ "per_person": {
+  "P-FE8D J": "1/1",
+  "P-FE8D Z": "2/2",
+  "P-N39D J": "4/5",
+  "P-N39D Z": "5/5",
+  "P01 J": "5/5",
+  "P01 Z": "4/5"
+ },
+ "selftest": false
+}

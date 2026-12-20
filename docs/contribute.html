@@ -527,20 +527,25 @@ function sidewaysStrokes(points, minimum) {
   }
   return strokes + (direction !== 0 ? 1 : 0);
 }
-function detectMotion(frames) {  // frames: [{t, pts}] — checks every 1.8 s window, like the app
-  for (let end = 9; end < frames.length; end++) {
-    const trail = frames.filter(f => f.t <= frames[end].t && frames[end].t - f.t <= 1800).map(f => ({ shape: fingerShape(f.pts), index: f.pts[8], pinky: f.pts[20], size: dist(f.pts[0], f.pts[9]) }));
-    if (trail.length < 10) continue;
-    const size = trail.reduce((s, f) => s + f.size, 0) / trail.length;
-    const pinky = trail.filter(f => f.shape === "pinky").map(f => f.pinky);
-    if (pinky.length >= trail.length * 0.7) {
-      const drop = Math.max(...pinky.map(p => p.y)) - pinky[0].y, sideways = Math.abs(pinky.at(-1).x - pinky[0].x);
-      if (pathLength(pinky) > 1.4 * size && drop > 0.5 * size && sideways > 0.3 * size) return "J";
+function detectMotion(frames) {  // frames: [{t, pts}] — same rules as the app
+  for (let end = 0; end < frames.length; end++) {
+    const t = frames[end].t;
+    const all = frames.filter(f => f.t <= t && t - f.t <= 3000).map(f => ({ t: f.t, shape: fingerShape(f.pts), index: f.pts[8], pinky: f.pts[20], size: dist(f.pts[0], f.pts[9]) }));
+    const trail = all.filter(f => t - f.t <= 1800);
+    if (trail.length >= 10) {
+      const size = trail.reduce((s, f) => s + f.size, 0) / trail.length;
+      const pinky = trail.filter(f => f.shape === "pinky").map(f => f.pinky);
+      if (pinky.length >= trail.length * 0.7) {
+        const drop = Math.max(...pinky.map(p => p.y)) - pinky[0].y, sideways = Math.abs(pinky.at(-1).x - pinky[0].x);
+        if (pathLength(pinky) > 1.4 * size && drop > 0.5 * size && sideways > 0.3 * size) return "J";
+      }
     }
-    const index = trail.filter(f => f.shape === "index").map(f => f.index);
-    if (index.length >= trail.length * 0.7) {
-      const height = Math.max(...index.map(p => p.y)) - Math.min(...index.map(p => p.y));
-      if (sidewaysStrokes(index, 0.45 * size) >= 3 && height > 0.35 * size) return "Z";
+    if (all.length < 6) continue;
+    const size = all.reduce((s, f) => s + f.size, 0) / all.length;
+    if (all.filter(f => f.shape === "index").length >= all.length * 0.5) {
+      const tips = all.map(f => f.index);
+      const height = Math.max(...tips.map(p => p.y)) - Math.min(...tips.map(p => p.y));
+      if (sidewaysStrokes(tips, 0.3 * size) >= 2 && height > 0.35 * size) return "Z";
     }
   }
   return null;

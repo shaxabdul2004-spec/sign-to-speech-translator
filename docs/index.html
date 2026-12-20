@@ -621,7 +621,7 @@ window.addEventListener("unhandledrejection", e => report("rejection: " + (e.rea
 report("script started");
 
 let SURE = 0.7, HOLD_MS = 500;
-const LOWER_MS = 270, FINISH_MS = 1500, SENTENCE_MS = 4000, MOTION_MS = 1800;  // hands down 1.5 s = word done, 4 s = sentence done
+const LOWER_MS = 270, FINISH_MS = 1500, SENTENCE_MS = 4000, MOTION_MS = 1800, Z_MS = 3000;  // hands down 1.5 s = word done, 4 s = sentence done
 const TIPS = {
   A: "Make a fist. Rest your thumb against the side of your index finger.",
   B: "Flat hand, fingers together pointing up. Fold your thumb across your palm.",
@@ -758,19 +758,25 @@ function sidewaysStrokes(points, minimum) {  // across-back-across = 3
   return strokes + (direction !== 0 ? 1 : 0);
 }
 function detectMotion(slot, now) {
-  const trail = slot.trail = slot.trail.filter(f => now - f.t <= MOTION_MS);
-  if (trail.length < 10) return null;
-  const size = trail.reduce((sum, f) => sum + f.size, 0) / trail.length;
-  const pinky = trail.filter(f => f.shape === "pinky").map(f => f.pinky);
-  if (pinky.length >= trail.length * 0.7) {
-    const drop = Math.max(...pinky.map(p => p.y)) - pinky[0].y;
-    const sideways = Math.abs(pinky.at(-1).x - pinky[0].x);
-    if (pathLength(pinky) > 1.4 * size && drop > 0.5 * size && sideways > 0.3 * size) return "J";
+  const all = slot.trail = slot.trail.filter(f => now - f.t <= Z_MS);
+  const trail = all.filter(f => now - f.t <= MOTION_MS);
+  if (trail.length >= 10) {   // J: the little finger draws a hook within 1.8 s
+    const size = trail.reduce((sum, f) => sum + f.size, 0) / trail.length;
+    const pinky = trail.filter(f => f.shape === "pinky").map(f => f.pinky);
+    if (pinky.length >= trail.length * 0.7) {
+      const drop = Math.max(...pinky.map(p => p.y)) - pinky[0].y;
+      const sideways = Math.abs(pinky.at(-1).x - pinky[0].x);
+      if (pathLength(pinky) > 1.4 * size && drop > 0.5 * size && sideways > 0.3 * size) return "J";
+    }
   }
-  const index = trail.filter(f => f.shape === "index").map(f => f.index);
-  if (index.length >= trail.length * 0.7) {
-    const height = Math.max(...index.map(p => p.y)) - Math.min(...index.map(p => p.y));
-    if (sidewaysStrokes(index, 0.45 * size) >= 3 && height > 0.35 * size) return "Z";
+  // Z: the pointing finger goes across and diagonally down (tested on volunteers: slow phones need the
+  // longer window, and fast movement blurs the finger, so every frame's fingertip is used)
+  if (all.length < 6) return null;
+  const size = all.reduce((sum, f) => sum + f.size, 0) / all.length;
+  if (all.filter(f => f.shape === "index").length >= all.length * 0.5) {
+    const tips = all.map(f => f.index);
+    const height = Math.max(...tips.map(p => p.y)) - Math.min(...tips.map(p => p.y));
+    if (sidewaysStrokes(tips, 0.3 * size) >= 2 && height > 0.35 * size) return "Z";
   }
   return null;
 }
@@ -1108,7 +1114,7 @@ function frame() {
     const moved = now > slot.cooldownUntil ? detectMotion(slot, now) : null;
     if (moved) {
       // the still letter added at the start of the movement (e.g. I before J) is replaced
-      if (mode === "translate" && now - slot.lastAddTime < MOTION_MS + 300 && input.value.endsWith(slot.lastAddLetter)) input.value = input.value.slice(0, -1);
+      if (mode === "translate" && now - slot.lastAddTime < Z_MS + 300 && input.value.endsWith(slot.lastAddLetter)) input.value = input.value.slice(0, -1);
       added.push(moved); addInfo.push({ letter: moved, conf: null, ms: null });
       slot.added = moved; slot.last = moved; slot.since = now;
       slot.trail = []; slot.cooldownUntil = now + 1000;

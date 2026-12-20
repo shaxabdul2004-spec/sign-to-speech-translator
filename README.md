@@ -70,7 +70,7 @@ flowchart LR
 1. **Camera:** frames come from `getUserMedia` (web) or OpenCV (desktop).
 2. **Landmarks:** MediaPipe finds 21 points (x, y, z) on each hand. The image itself is never used after this step.
 3. **Features:** the points are made relative to the wrist and divided by the largest coordinate, so the hand's position in the frame and its distance from the camera don't matter.
-4. **Classifier:** a small model picks one of 24 static letters. J and Z are drawn in the air, so they are detected from the movement of a fingertip over the last 1.8 seconds.
+4. **Classifier:** a small model picks one of 24 static letters. J and Z are drawn in the air, so they are detected from the movement of a fingertip (last 1.8 seconds for J, 3 seconds for Z).
 5. **Decision logic:** a letter is added only if its probability is above the threshold (default 70%) and it stays the same for the hold time (default 0.5 s). Hands down for 1.5 s finishes a word; 4 s finishes the sentence.
 6. **Speech:** the Web Speech API (web) or pyttsx3 (desktop).
 
@@ -102,7 +102,7 @@ Both models learn every recorded sample **and its mirror image**, so the left ha
 
 **Desktop model: Random Forest** (`train_model.py` → `model.pkl`): 63 inputs (x, y, z), 100 trees, `class_weight="balanced"`.
 
-**J and Z: motion rules.** J: only the little finger is straight and its tip follows a curve. Z: only the index finger is straight and its tip makes three sideways strokes.
+**J and Z: motion rules.** J: only the little finger is straight and its tip follows a curve. Z: the index finger points and its tip makes at least two sideways strokes while moving down (3-second window, so slow phones still catch it).
 
 **False-letter protection:** detector confidence ≥ 0.6; hands smaller than 5% of the frame are ignored; a new hand must be visible for 0.3 s; hands touching the frame edge are not read.
 
@@ -136,13 +136,13 @@ The test set is a stratified 20% held out from training (1,399 samples). "Mirror
 
 - **Participant-independent test:** once volunteer data is imported (`import_contributions.py`), `evaluate.py` also trains on everyone except one person and tests on that person, for each person. This "new user" accuracy is the honest headline number, and the project page shows it automatically.
 - **J and Z:** `evaluate_motion.py` measures how many recorded J and Z tries the movement rules catch, checks for J/Z mix-ups, and searches for better rule settings. `--selftest` runs it on synthetic movements.
-- **Status:** waiting for volunteer recordings.
+- **Status:** 4 people so far (9,934 hand samples, one left-handed). J/Z rules on 23 recorded tries: the old rules caught 10 of 20; the new rules catch **21 of 23 (91%)** with no J/Z mix-ups and no false Z on still hands. One volunteer's 3 tries were not used for tuning and were all caught. Participant-independent letter results: in progress.
 
 ## Known limitations
 
 - **One signer:** accuracy for other people's hands is unmeasured and clearly lower.
 - **Similar shapes:** the few test mistakes are O/D, U/B, U/R and K/R (web model) and O/D, U/V (desktop). On another person's hand, G is read as X.
-- **J and Z** use hand-tuned rules that have not been validated on recordings; the desktop app does not recognise them.
+- **J and Z** use hand-tuned rules, validated on only 23 tries from 4 people; the desktop app does not recognise them.
 - **Fingerspelling only:** Deaf signers mostly use whole-word signs, facial expressions and grammar. This app does not understand ASL sentences.
 - **Not tested with Deaf or hard-of-hearing users** yet, nor with a real screen-reader session.
 - Lighting, busy backgrounds and hands at the frame edge reduce reliability.
@@ -212,7 +212,7 @@ The biggest limitation is that all training data comes from one person. [`docs/c
 
 - Only the 21 hand-point coordinates are saved, never video or photos. Volunteers give consent first and get an anonymous code.
 - It records the 24 static letters (about 4 seconds each) and 5 tries each of J and Z, and notes whether the app's movement rules detected them.
-- At the end the volunteer downloads or shares one JSON file. Nothing is uploaded automatically.
+- At the end the volunteer downloads or shares one .txt file (JSON inside). Nothing is uploaded automatically.
 - Put received files in `contributions/` and run `import_contributions.py`. It builds `dataset_all.csv` (one row per sample, with a participant code) and `motion_all.json`, and prints a summary per person. These files stay out of Git by default (`.gitignore`).
 - Organisers can give each volunteer a code with a link like `contribute.html?pid=P03`.
 

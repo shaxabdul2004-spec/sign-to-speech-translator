@@ -17,8 +17,10 @@ import sys
 from collections import defaultdict
 
 # The app's current settings (docs/index.html, detectMotion)
-CURRENT = {"share": 0.7, "j_path": 1.4, "j_drop": 0.5, "j_side": 0.3, "z_stroke": 0.45, "z_height": 0.35}
-WINDOW_MS = 1800
+# J: last 1.8 s. Z: last 3 s, pointing shape in at least half the frames, at least 2 sideways strokes on every frame's
+# fingertip, and a clear vertical drop (changed after volunteer tests: the old rule caught 1 of 10 Z tries)
+CURRENT = {"share": 0.7, "j_path": 1.4, "j_drop": 0.5, "j_side": 0.3, "z_share": 0.5, "z_stroke": 0.3, "z_height": 0.35, "z_strokes": 2}
+WINDOW_MS, Z_WINDOW_MS = 1800, 3000
 
 
 def dist(a, b):
@@ -57,27 +59,29 @@ def sideways_strokes(points, minimum):
 
 
 def detect(frames, s=CURRENT):
-    """Same logic as the app: look at every 1.8-second window of the try."""
+    """Same logic as the app (docs/index.html, detectMotion)."""
     info = [(f["t"], finger_shape(f["pts"]), f["pts"][8][:2], f["pts"][20][:2], dist(f["pts"][0], f["pts"][9])) for f in frames]
-    for end in range(9, len(info)):
+    for end in range(len(info)):
         t_end = info[end][0]
-        trail = [x for x in info[: end + 1] if t_end - x[0] <= WINDOW_MS]
-        if len(trail) < 10:
+        every = [x for x in info[: end + 1] if t_end - x[0] <= Z_WINDOW_MS]
+        trail = [x for x in every if t_end - x[0] <= WINDOW_MS]
+        if len(trail) >= 10:
+            size = sum(x[4] for x in trail) / len(trail)
+            pinky = [x[3] for x in trail if x[1] == "pinky"]
+            if len(pinky) >= len(trail) * s["share"]:
+                drop = max(p[1] for p in pinky) - pinky[0][1]
+                side = abs(pinky[-1][0] - pinky[0][0])
+                if path_length(pinky) > s["j_path"] * size and drop > s["j_drop"] * size and side > s["j_side"] * size:
+                    return "J"
+        if len(every) < 6:
             continue
-        size = sum(x[4] for x in trail) / len(trail)
-        pinky = [x[3] for x in trail if x[1] == "pinky"]
-        if len(pinky) >= len(trail) * s["share"]:
-            drop = max(p[1] for p in pinky) - pinky[0][1]
-            side = abs(pinky[-1][0] - pinky[0][0])
-            if path_length(pinky) > s["j_path"] * size and drop > s["j_drop"] * size and side > s["j_side"] * size:
-                return "J"
-        index = [x[2] for x in trail if x[1] == "index"]
-        if len(index) >= len(trail) * s["share"]:
-            height = max(p[1] for p in index) - min(p[1] for p in index)
-            if sideways_strokes(index, s["z_stroke"] * size) >= 3 and height > s["z_height"] * size:
+        size = sum(x[4] for x in every) / len(every)
+        if sum(x[1] == "index" for x in every) >= len(every) * s["z_share"]:
+            tips = [x[2] for x in every]
+            height = max(p[1] for p in tips) - min(p[1] for p in tips)
+            if sideways_strokes(tips, s["z_stroke"] * size) >= s["z_strokes"] and height > s["z_height"] * size:
                 return "Z"
     return None
-
 
 def score(tries, s):
     caught = sum(detect(t["frames"], s) == t["letter"] for t in tries)
@@ -134,7 +138,7 @@ def main():
                  for t in raw if len(t["frames"]) >= 10]
         # the browser saved its own verdict: the Python copy of the rules must agree with it
         same = sum(detect(t["frames"]) == r.get("detected") for t, r in zip(tries, [r for r in raw if len(r["frames"]) >= 10]))
-        print(f"Python rules agree with the browser on {same} of {len(tries)} tries" + ("" if same == len(tries) else "  <-- check the copy of detectMotion!"))
+        print(f"Python rules agree with the browser on {same} of {len(tries)} tries" + ("" if same == len(tries) else "  (expected if the tries were recorded before the rules changed; otherwise check the copy of detectMotion)"))
     if not tries:
         print("No usable tries.")
         return
@@ -150,8 +154,8 @@ def main():
         print(f"  {person:10} {letter}: {c}/{n}")
 
     # search for settings that catch more tries, never allowing more mix-ups
-    grid = {"share": [0.6, 0.7, 0.8], "j_path": [1.0, 1.2, 1.4], "j_drop": [0.3, 0.4, 0.5], "j_side": [0.2, 0.3],
-            "z_stroke": [0.3, 0.45, 0.6], "z_height": [0.2, 0.35]}
+    grid = {"share": [0.6, 0.7], "j_path": [1.2, 1.4], "j_drop": [0.4, 0.5], "j_side": [0.3],
+            "z_share": [0.5, 0.6], "z_stroke": [0.25, 0.3, 0.4], "z_height": [0.35, 0.5], "z_strokes": [2, 3]}
     best = (caught, -mixed, CURRENT)
     for values in itertools.product(*grid.values()):
         s = dict(zip(grid.keys(), values))

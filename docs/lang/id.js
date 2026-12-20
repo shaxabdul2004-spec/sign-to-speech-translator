@@ -139,4 +139,17 @@ I18N.add("id", {
 384: "Hanya {1} gambar yang bagus – jaga seluruh tangan di gambar dan coba lagi.",
 385: "Anda merekam {1} dari 24 bentuk tangan ({2} sampel) dan {3} dari 10 percobaan gerakan. Sekarang kirim file Anda – langkah inilah yang benar-benar membantu.",
 386: "Anda sudah merekam {1} dari {2} huruf di browser ini (kode", 387: "{1}, direkam", 388: "{1}, dilewati",
+389: "Maksud Anda:",
+390: "Pertahankan kata saya",
+391: "Ganti dengan {1}",
+392: "Diubah menjadi {1}",
+393: "Balasan mereka",
+394: "Dengarkan balasan",
+395: "Berhenti mendengarkan",
+396: "Tekan “Dengarkan balasan” dan biarkan orang lain berbicara. Kata-katanya muncul di sini dengan huruf besar.",
+397: "Mendengarkan… minta orang lain berbicara.",
+398: "Browser ini tidak mendukung pengenalan suara. Coba Chrome, Edge, atau Safari.",
+399: "Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser.",
+400: "Balasan tidak terdengar. Periksa koneksi internet dan mikrofon, lalu coba lagi.",
+401: "Balasan"
 });

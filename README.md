@@ -30,6 +30,8 @@ There are two versions that share the same data and approach:
 - Live confidence meter with a low-confidence warning, adjustable threshold and hold time
 - Sentence builder: animated letters, highlighted newest letter, undo/redo, editing, replay of the last sentence; Delete works even after a word was spoken, and the voice can be stopped
 - **Practice mode:** sign the letter shown and get instant feedback ("That looks like N, not M" plus a tip). Rounds have no repeats, letters marked "I find this hard" come up 3× as often, and mastered letters are skipped
+- **"Did you mean…?":** after each word, if it is not one of 8,000 common English words, the app offers the closest real words to tap (HELLP → HELP, YOV → YOU). Letters the AI often mixes up (U/V, P/X, G/X…, taken from the evaluation) count as near misses, and a missing double letter (HELO → HELLO) is cheap, because signing the same letter twice is hard. Names and real words are left alone
+- **Two-way conversation:** "Listen to reply" turns the other person's speech into large text, so a deaf user can read the answer. It uses the browser's speech recognition (Chrome, Edge, Safari) in the page language, and replies are saved in History
 - **History:** finished and spoken sentences are saved in the browser, with replay, copy and delete
 - **Statistics:** letters recognised, average confidence, average recognition time, letters you corrected, practice accuracy and "letters to work on"; stored only on the device
 - Finished words are spoken; the whole sentence is read when the hands are lowered for 4 seconds
@@ -140,7 +142,7 @@ The test set is a stratified 20% held out from training (1,399 samples). "Mirror
 
 ## Known limitations
 
-- **One signer:** accuracy for other people's hands is unmeasured and clearly lower.
+- **Few signers:** only 4 people so far; a new person gets about 90% of letters right (see Evaluation).
 - **Similar shapes:** the few test mistakes are O/D, U/B, U/R and K/R (web model) and O/D, U/V (desktop). On another person's hand, G is read as X.
 - **J and Z** use hand-tuned rules, validated on only 23 tries from 4 people; the desktop app does not recognise them.
 - **Fingerspelling only:** Deaf signers mostly use whole-word signs, facial expressions and grammar. This app does not understand ASL sentences.
@@ -201,6 +203,7 @@ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/
 | `docs/contribute.html` | Volunteer data collection page |
 | `docs/i18n.js` | Translation engine and the numbered English texts |
 | `docs/lang/*.js` | One file of translations per language (add a file to add a language) |
+| `docs/words.js` | 8,000 common English words for "Did you mean…?" (made by `make_words.py`, which needs `pip install wordfreq`) |
 | `app.py`, `engine.py`, `ui.py` | Desktop app: window, recognition logic, drawing |
 | `speech.py`, `speaker.py` | Desktop speech in a separate process |
 | `translator.py` | Simpler desktop version in an OpenCV window |

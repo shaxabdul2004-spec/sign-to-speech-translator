@@ -139,4 +139,17 @@ I18N.add("fr", {
 384: "Seulement {1} bonnes images – gardez toute la main dans l’image et réessayez.",
 385: "Vous avez enregistré {1} formes de main sur 24 ({2} échantillons) et {3} essais de mouvement sur 10. Envoyez maintenant votre fichier – c’est l’étape qui aide vraiment.",
 386: "Vous avez déjà enregistré {1} lettres sur {2} dans ce navigateur (code", 387: "{1}, enregistrée", 388: "{1}, passée",
+389: "Vouliez-vous dire :",
+390: "Garder mon mot",
+391: "Remplacer par {1}",
+392: "Remplacé par {1}",
+393: "Sa réponse",
+394: "Écouter la réponse",
+395: "Arrêter l'écoute",
+396: "Appuyez sur « Écouter la réponse » et laissez l'autre personne parler. Ses mots s'affichent ici en grand.",
+397: "Écoute en cours… demandez à l'autre personne de parler.",
+398: "Ce navigateur ne prend pas en charge la reconnaissance vocale. Essayez Chrome, Edge ou Safari.",
+399: "Accès au micro refusé. Autorisez le micro dans les réglages du navigateur.",
+400: "Réponse non entendue. Vérifiez la connexion internet et le micro, puis réessayez.",
+401: "Réponse"
 });

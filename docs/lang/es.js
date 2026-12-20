@@ -139,4 +139,17 @@ I18N.add("es", {
 384: "Solo {1} imágenes buenas: mantén toda la mano en la imagen e inténtalo de nuevo.",
 385: "Grabaste {1} de 24 formas de mano ({2} muestras) y {3} de 10 intentos de movimiento. Ahora envía tu archivo: ese es el paso que de verdad ayuda.",
 386: "Ya grabaste {1} de {2} letras en este navegador (código", 387: "{1}, grabada", 388: "{1}, saltada",
+389: "¿Quisiste decir:",
+390: "Mantener mi palabra",
+391: "Reemplazar por {1}",
+392: "Cambiado a {1}",
+393: "Su respuesta",
+394: "Escuchar respuesta",
+395: "Dejar de escuchar",
+396: "Pulsa «Escuchar respuesta» y deja hablar a la otra persona. Sus palabras aparecerán aquí en letra grande.",
+397: "Escuchando… pide a la otra persona que hable.",
+398: "Este navegador no admite el reconocimiento de voz. Prueba con Chrome, Edge o Safari.",
+399: "Permiso de micrófono denegado. Permite el micrófono en los ajustes del navegador.",
+400: "No se pudo oír la respuesta. Comprueba la conexión a internet y el micrófono, y vuelve a intentarlo.",
+401: "Respuesta"
 });

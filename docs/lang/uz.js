@@ -386,5 +386,18 @@ I18N.add("uz", {
 "385": "Siz 24 ta imodan {1} tasini ({2} ta namuna) va 10 ta harakat urinishidan {3} tasini yozdingiz. Endi faylni yuboring – aynan shu yordam beradi.",
 "386": "Siz bu brauzerda {2} tadan {1} ta harfni yozgansiz (kod",
 "387": "{1}, yozildi",
-"388": "{1}, o'tkazib yuborildi"
+"388": "{1}, o'tkazib yuborildi",
+"389": "Balki shuni nazarda tutgandirsiz:",
+"390": "So'zimni qoldirish",
+"391": "{1} bilan almashtirish",
+"392": "{1} ga o'zgartirildi",
+"393": "Suhbatdosh javobi",
+"394": "Javobni tinglash",
+"395": "Tinglashni to'xtatish",
+"396": "«Javobni tinglash»ni bosing va suhbatdoshingizga gapirishga imkon bering. Uning so'zlari bu yerda katta harflarda chiqadi.",
+"397": "Tinglanmoqda… suhbatdoshdan gapirishni so'rang.",
+"398": "Bu brauzer nutqni aniqlashni qo'llab-quvvatlamaydi. Chrome, Edge yoki Safari'ni sinab ko'ring.",
+"399": "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida mikrofonga ruxsat bering.",
+"400": "Javob eshitilmadi. Internet aloqasi va mikrofonni tekshirib, qaytadan urinib ko'ring.",
+"401": "Javob"
 });

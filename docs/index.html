@@ -171,6 +171,21 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .added b{color:var(--ink)}
 .added button{border:0;background:none;color:var(--accent2);font-weight:600;padding:4px 6px;border-radius:8px}
 .added button:hover{text-decoration:underline}
+.suggest{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--sunk);font-size:14px;color:var(--muted);animation:pop .25s ease-out}
+.suggest .sug{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;letter-spacing:.04em;min-height:36px}
+.suggest .sug:hover{filter:brightness(1.12)}
+.suggest .keep{border:0;background:none;color:var(--accent2);font-weight:600;padding:6px;margin-inline-start:auto;min-height:36px}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.reply{margin-top:10px;display:grid;gap:10px}
+.reply .listen{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);border-radius:14px;padding:12px;font-weight:700;font-size:15px}
+.reply .listen svg{width:20px;height:20px}
+.reply .listen[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.reply .listen[aria-pressed=true] svg{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.2)}}
+.reply-text{margin:0;min-height:64px;padding:14px;border-radius:14px;border:1px dashed var(--line);font-size:15px;color:var(--muted);line-height:1.35}
+.reply-text.has{font-size:clamp(22px,4vw,30px);font-weight:700;color:var(--ink);border-style:solid}
+.reply-text i{color:var(--muted);font-style:normal}
+#histList .tag{display:inline-block;margin-inline-end:6px;padding:1px 7px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);font-size:11px;color:var(--muted);vertical-align:middle}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
 .help div{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .help b{display:block;margin-bottom:4px}
@@ -433,8 +448,8 @@ details.all-letters summary{cursor:pointer;font-weight:600;padding:6px 0}
           </div>
           <div class="builder">
             <div class="sentence-box">
-              <div class="sentence-view" id="sentenceView" role="button" tabindex="0" aria-label="Sentence is empty. Press Enter to type."></div>
-              <input id="sentence" autocomplete="off" spellcheck="true" placeholder="Signed letters appear here…" hidden>
+              <div class="sentence-view" id="sentenceView" dir="ltr" role="button" tabindex="0" aria-label="Sentence is empty. Press Enter to type."></div>
+              <input id="sentence" dir="ltr" autocomplete="off" spellcheck="true" placeholder="Signed letters appear here…" hidden>
             </div>
             <button class="icon-btn" id="undoBtn" aria-label="Undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
             <button class="icon-btn" id="redoBtn" aria-label="Redo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
@@ -444,12 +459,26 @@ details.all-letters summary{cursor:pointer;font-weight:600;padding:6px 0}
             <button class="chip" id="delBtn">Delete letter</button>
             <button class="chip" id="replayBtn" disabled><span aria-hidden="true">↻ </span>Replay last sentence</button>
           </div>
+          <div class="suggest" id="suggest" role="group" aria-labelledby="suggestLbl" hidden>
+            <span id="suggestLbl">Did you mean:</span>
+            <span id="suggestList" style="display:contents"></span>
+            <button class="keep" id="suggestKeep">Keep my word</button>
+          </div>
           <div class="added" id="addedNote" hidden><span>Added <b id="addedLetter"></b>. Wrong letter?</span><button id="addedUndo">Undo</button></div>
           <div class="actions">
             <button class="speak" id="speakBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span id="speakLbl">Speak</span></button>
             <button class="ghost" id="clearBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6"/></svg>Clear</button>
           </div>
           <p class="hint">Lower your hands for 1.5 seconds to finish a word. Keep them down for 4 seconds to finish the sentence: it is read aloud as a whole. Click the sentence to type in it. Keys: Space speaks, Backspace deletes, Ctrl+Z undoes.</p>
+
+          <div class="sub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>
+            <h3>Their reply</h3>
+          </div>
+          <div class="reply">
+            <button class="listen" id="listenBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1a7 7 0 0 0 6-6.9z"/></svg><span id="listenLbl">Listen to reply</span></button>
+            <p class="reply-text" id="replyText" dir="auto" aria-live="polite">Press “Listen to reply” and let the other person speak. Their words appear here in large text.</p>
+          </div>
           </div>
 
           <div id="prPanel" hidden>
@@ -611,6 +640,7 @@ details.all-letters summary{cursor:pointer;font-weight:600;padding:6px 0}
 </div>
 
 <script src="i18n.js"></script>
+<script src="words.js" defer></script>
 <script type="module">
 // the hand tracker library is loaded in load(), in the background, so the page works at once
 
@@ -784,6 +814,7 @@ function detectMotion(slot, now) {
 /* ---------- speech ---------- */
 function say(text) {
   if (!("speechSynthesis" in window) || !text.trim()) return;
+  if (listening) stopListening();  // don't write down our own voice as their reply
   const u = new SpeechSynthesisUtterance(text);
   if (voice) { u.voice = voice; u.lang = voice.lang; }
   u.rate = rate;
@@ -866,6 +897,7 @@ function renderSentence() {
   let last = -1;
   if (grew) for (let i = text.length - 1; i >= from; i--) if (text[i].trim()) { last = i; break; }
   shownText = text;
+  updateSuggest(text);
   view.setAttribute("aria-label", text.trim() ? `Sentence: ${text.trim().toLowerCase()}. Press Enter to edit.` : "Sentence is empty. Press Enter to type.");
   view.replaceChildren();
   if (!text) { const ph = document.createElement("span"); ph.className = "ph"; ph.textContent = "Signed letters appear here…"; view.append(ph); return; }
@@ -927,6 +959,126 @@ function showWordDone(word, title = "Word complete:", note = "Spoken aloud · ke
   clearTimeout(doneTimer);
   doneTimer = setTimeout(() => { $("wordDone").hidden = true; }, 3000);
 }
+
+/* ---------- "Did you mean…?" ----------
+   After a word is finished, if it is not a common English word, offer the closest real words.
+   Letters the AI often mixes up (U/V, P/X, G/X… from the evaluation) count as near misses,
+   and a missing double letter (HELO → HELLO) is cheap, because signing the same letter twice is hard. */
+var DICT = null;
+var NEAR = new Set();
+"UV QX PX PR GX YG KV MS OD UB UR KR NT GL CO ES MN AS AE PH PG QG RV GH HX DX IY IJ".split(" ")
+  .forEach(p => { NEAR.add(p); NEAR.add(p[1] + p[0]); });
+function editCost(a, b) {  // a = what was signed, b = a real word
+  const prev = new Array(b.length + 1), cur = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j ? prev[j - 1] + (b[j - 1] === b[j - 2] ? 0.2 : 0.8) : 0;
+  for (let i = 1; i <= a.length; i++) {
+    cur[0] = prev[0] + 0.7;
+    for (let j = 1; j <= b.length; j++) {
+      const x = a[i - 1], y = b[j - 1];
+      const sub = prev[j - 1] + (x === y ? 0 : NEAR.has(x + y) ? 0.35 : 1);
+      const extra = prev[j] + (x === a[i - 2] ? 0.3 : 0.7);        // a letter added by mistake (often twice)
+      const missed = cur[j - 1] + (y === b[j - 2] ? 0.2 : 0.8);    // a letter that did not register
+      cur[j] = Math.min(sub, extra, missed);
+    }
+    for (let j = 0; j <= b.length; j++) prev[j] = cur[j];
+  }
+  return prev[b.length];
+}
+function suggestFor(word) {
+  if (!DICT) { if (!window.WORDS) return []; DICT = new Map(window.WORDS.map((w, i) => [w, i])); }
+  word = word.toUpperCase();
+  if (word.length < 2 || DICT.has(word)) return [];
+  const limit = word.length <= 3 ? 0.7 : word.length <= 5 ? 1.2 : 1.6;
+  const found = [];
+  for (const [w, rank] of DICT) {
+    if (Math.abs(w.length - word.length) > 2) continue;
+    const c = editCost(word, w);
+    if (c <= limit) found.push([c + rank / DICT.size * 0.3, w]);
+  }
+  return found.sort((p, q) => p[0] - q[0]).slice(0, 3).map(p => p[1]);
+}
+var FINISHED_WORD = /([A-Za-z]+)(\.? )$/;   // the last word, already finished (followed by a space)
+var suggestFor_ = null, keptText = null;  // var: renderSentence() runs before this line
+function updateSuggest(text) {
+  if (!FINISHED_WORD) return;  // called once at startup, before this part of the script has run
+  const m = text.match(FINISHED_WORD);
+  const list = m && text !== keptText ? suggestFor(m[1]) : [];
+  const key = list.join() + "|" + text;
+  if (key === suggestFor_) return;
+  suggestFor_ = key;
+  $("suggest").hidden = !list.length;
+  $("suggestList").replaceChildren(...list.map(w => {
+    const b = document.createElement("button");
+    b.className = "sug"; b.textContent = w; b.setAttribute("aria-label", `Replace with ${w}`);
+    b.onclick = () => {
+      manualEdit();
+      setSentence(input.value.replace(FINISHED_WORD, w + "$2"));
+      say(w.toLowerCase());
+      announce(`Changed to ${w}`);
+      $("suggest").hidden = true;
+    };
+    return b;
+  }));
+}
+$("suggestKeep").onclick = () => { keptText = input.value; $("suggest").hidden = true; };
+
+/* ---------- their reply: speech to big text, so a deaf user can read the answer ---------- */
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const SPEECH_LANG = { en: "en-US", zh: "zh-CN", hi: "hi-IN", es: "es-ES", ar: "ar-SA", fr: "fr-FR", bn: "bn-IN",
+  pt: "pt-BR", ru: "ru-RU", id: "id-ID", ur: "ur-PK", uz: "uz-UZ" };
+var rec = null, listening = false, heard = "";
+function showReply(finalText, interim = "", message = "") {
+  const box = $("replyText");
+  box.replaceChildren();
+  box.classList.toggle("has", !!(finalText || interim));
+  if (finalText || interim) {
+    box.append(finalText);
+    if (interim) { const i = document.createElement("i"); i.textContent = interim; box.append(i); }
+  } else box.textContent = message;
+}
+function setListening(on) {
+  listening = on;
+  $("listenBtn").setAttribute("aria-pressed", on);
+  $("listenLbl").textContent = on ? "Stop listening" : "Listen to reply";
+}
+function startListening() {
+  if (!Recognition) { showReply("", "", "Speech recognition is not supported in this browser. Try Chrome, Edge or Safari."); return; }
+  speechSynthesis.cancel();
+  heard = "";
+  rec = new Recognition();
+  rec.lang = SPEECH_LANG[window.I18N?.lang] || "en-US";
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) heard += r[0].transcript.trim() + " ";
+      else interim += r[0].transcript;
+    }
+    showReply(heard, interim);
+  };
+  rec.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    stopListening();
+    showReply("", "", e.error === "not-allowed" || e.error === "service-not-allowed"
+      ? "Microphone permission denied. Allow the microphone in your browser settings."
+      : "Could not hear the reply. Check your internet connection and microphone, then try again.");
+  };
+  rec.onend = () => { if (listening) { try { rec.start(); } catch { stopListening(); } } };  // browsers stop after a pause: keep going
+  setListening(true);
+  showReply("", "", "Listening… ask the other person to speak.");
+  try { rec.start(); } catch { stopListening(); }
+}
+function stopListening() {
+  if (!listening) return;
+  setListening(false);
+  try { rec.stop(); } catch {}
+  if (heard.trim()) addHistory(heard, true);
+  else if (!$("replyText").classList.contains("has")) showReply("", "", "Press “Listen to reply” and let the other person speak. Their words appear here in large text.");
+}
+$("listenBtn").onclick = () => listening ? stopListening() : startListening();
+
 function deleteLetter() {
   const before = input.value;
   if (!before) return;
@@ -1498,11 +1650,11 @@ $("statsReset").onclick = () => {
 const HIST_KEY = "signspeak-history";
 let histItems = (() => { try { const v = JSON.parse(store.get(HIST_KEY)); return Array.isArray(v) ? v : []; } catch { return []; } })();
 function saveHistory() { store.set(HIST_KEY, JSON.stringify(histItems)); renderHistory(); }
-function addHistory(text) {
+function addHistory(text, isReply = false) {
   text = text.trim().replace(/\s+/g, " ");
   if (!text) return;
   if (histItems[0]?.text === text) histItems[0].t = Date.now();
-  else histItems.unshift({ text, t: Date.now() });
+  else histItems.unshift(isReply ? { text, t: Date.now(), reply: 1 } : { text, t: Date.now() });
   histItems = histItems.slice(0, 50);
   saveHistory();
 }
@@ -1532,6 +1684,7 @@ function renderHistory() {
   histItems.forEach((item, i) => {
     const li = document.createElement("li");
     const txt = document.createElement("span"); txt.className = "txt"; txt.textContent = item.text;
+    if (item.reply) { const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = "Reply"; txt.prepend(tag); }
     const tm = document.createElement("time"); tm.dateTime = new Date(item.t).toISOString(); tm.dataset.t = item.t; tm.textContent = when(item.t);
     const acts = document.createElement("span"); acts.className = "acts";
     const short = (item.text.length > 32 ? item.text.slice(0, 32) + "…" : item.text).toLowerCase();

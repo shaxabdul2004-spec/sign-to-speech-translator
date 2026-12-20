@@ -401,6 +401,19 @@
     386: "You already recorded {1} of {2} letters in this browser (code",
     387: "{1}, recorded",
     388: "{1}, skipped",
+    389: "Did you mean:",
+    390: "Keep my word",
+    391: "Replace with {1}",
+    392: "Changed to {1}",
+    393: "Their reply",
+    394: "Listen to reply",
+    395: "Stop listening",
+    396: "Press “Listen to reply” and let the other person speak. Their words appear here in large text.",
+    397: "Listening… ask the other person to speak.",
+    398: "Speech recognition is not supported in this browser. Try Chrome, Edge or Safari.",
+    399: "Microphone permission denied. Allow the microphone in your browser settings.",
+    400: "Could not hear the reply. Check your internet connection and microphone, then try again.",
+    401: "Reply",
   };
 
   const base = (document.currentScript && document.currentScript.src || "").replace(/[^/]*$/, "");

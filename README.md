@@ -10,7 +10,8 @@
   <a href="#known-limitations">Limitations</a>
 </p>
 
-![SignSpeak AI recognising the letter F](docs/screenshots/app-dark.png)
+<p align="center"><img src="docs/demo.gif" width="800" alt="Demo: the app tracks a hand, recognises H, E and Y, and completes the word HEY"></p>
+<p align="center"><sub>Real recording of the live app spelling <b>HEY</b>. The camera is fed the sign-guide photos automatically (<code>record_demo.py</code>), so the demo can be re-made after every change.</sub></p>
 
 ## Overview
 
@@ -204,6 +205,7 @@ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/
 | `docs/i18n.js` | Translation engine and the numbered English texts |
 | `docs/lang/*.js` | One file of translations per language (add a file to add a language) |
 | `docs/words.js` | 8,000 common English words for "Did you mean…?" (made by `make_words.py`, which needs `pip install wordfreq`) |
+| `record_demo.py` | Re-records the README demo GIF automatically (fake camera + screenshots) |
 | `app.py`, `engine.py`, `ui.py` | Desktop app: window, recognition logic, drawing |
 | `speech.py`, `speaker.py` | Desktop speech in a separate process |
 | `translator.py` | Simpler desktop version in an OpenCV window |

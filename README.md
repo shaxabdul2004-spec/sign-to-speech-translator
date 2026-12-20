@@ -136,7 +136,7 @@ The test set is a stratified 20% held out from training (1,399 samples). "Mirror
 
 - **Participant-independent test:** once volunteer data is imported (`import_contributions.py`), `evaluate.py` also trains on everyone except one person and tests on that person, for each person. This "new user" accuracy is the honest headline number, and the project page shows it automatically.
 - **J and Z:** `evaluate_motion.py` measures how many recorded J and Z tries the movement rules catch, checks for J/Z mix-ups, and searches for better rule settings. `--selftest` runs it on synthetic movements.
-- **Status:** 4 people so far (9,934 hand samples, one left-handed). J/Z rules on 23 recorded tries: the old rules caught 10 of 20; the new rules catch **21 of 23 (91%)** with no J/Z mix-ups and no false Z on still hands. One volunteer's 3 tries were not used for tuning and were all caught. Participant-independent letter results (train on 3 people, test on the 4th): **mean 89.9%**, best 98.6% (the left-handed volunteer), worst 78.7% (the owner, whose G, P and U differ from the volunteers'). Most common mix-ups for new people: U→V, Q→X, P→X/R, G→X. This is the honest number for a new user; the 99% figures above are for people the model has already seen.
+- **Status:** 4 people so far (9,934 hand samples, one left-handed). J/Z rules on 23 recorded tries: the old rules caught 10 of 20; the new rules catch **21 of 23 (91%)** with no J/Z mix-ups and no false Z on still hands. One volunteer's 3 tries were not used for tuning and were all caught. Participant-independent letter results (train on 3 people, test on the 4th): **mean 89.9%**, best 98.6% (the left-handed volunteer), worst 78.7% (the owner, whose G, P and U differ from the volunteers'). Most common mix-ups for new people: U→V, Q→X, P→X/R, G→X. This is the honest number for a new user; the 99% figures above are for people the model has already seen. **More people helps:** tested on each volunteer, a model trained on the owner only scored 85.8% on average (83.4 / 93.1 / 80.9%); adding the other volunteers raised it to 93.7% (90.9 / 98.6 / 91.6%). The published models (`docs/model.json`, `model.pkl`) are now trained on all 9,934 samples from 4 people; `train_model.py` and `export_web_model.py` use `dataset_all.csv` when it exists, else `data.csv`.
 
 ## Known limitations
 
@@ -208,7 +208,7 @@ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/
 
 ## Collecting data from more people
 
-The biggest limitation is that all training data comes from one person. [`docs/contribute.html`](https://shaxabdul2004-spec.github.io/sign-to-speech-translator/contribute.html) lets volunteers record the alphabet in their browser (about 6 minutes):
+The biggest limitation was that all training data came from one person; it now comes from 4, and more are welcome. [`docs/contribute.html`](https://shaxabdul2004-spec.github.io/sign-to-speech-translator/contribute.html) lets volunteers record the alphabet in their browser (about 6 minutes):
 
 - Only the 21 hand-point coordinates are saved, never video or photos. Volunteers give consent first and get an anonymous code.
 - It records the 24 static letters (about 4 seconds each) and 5 tries each of J and Z, and notes whether the app's movement rules detected them.

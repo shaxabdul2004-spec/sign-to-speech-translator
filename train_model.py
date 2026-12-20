@@ -1,4 +1,5 @@
 import csv
+import os
 import pickle
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
@@ -14,10 +15,14 @@ def mirror(numbers):
 
 labels = []
 hands = []
-with open("data.csv") as file:
+# dataset_all.csv (everyone: owner + volunteers) if import_contributions.py made it, else data.csv (owner only)
+ALL = os.path.exists("dataset_all.csv")
+with open("dataset_all.csv" if ALL else "data.csv") as file:
     for row in csv.reader(file):
+        row = row[3:] if ALL else row  # skip participant, hand, experience
         labels.append(row[0])
         hands.append(row[1:])
+print(f"Training on {len(hands)} samples from {'dataset_all.csv' if ALL else 'data.csv'}")
 
 train_hands, test_hands, y_train, y_test = train_test_split(
     hands, labels, test_size=0.2, stratify=labels, random_state=42

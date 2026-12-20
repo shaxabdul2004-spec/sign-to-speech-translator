@@ -346,7 +346,7 @@ document.getElementById("ood").replaceChildren(...OOD.map(([want, got]) => {
 fetch("evaluation.json").then(r => r.json()).then(e => {
   const pi = e.participant_independent;
   if (pi) {
-    document.getElementById("piText").innerHTML = `Trained on everyone except one person, tested on that person, for each of <b>${pi.people}</b> people. Mean accuracy for a new person: <b>${pct(pi.mean_accuracy)}</b> (worst ${pct(pi.worst_accuracy)}, best ${pct(pi.best_accuracy)}). This is the number to expect for a new user.`;
+    document.getElementById("piText").innerHTML = `Trained on everyone except one person, tested on that person, for each of <b>${pi.people}</b> people. Mean accuracy for a new person: <b>${pct(pi.mean_accuracy)}</b> (worst ${pct(pi.worst_accuracy)}, best ${pct(pi.best_accuracy)}). This is the number to expect for a new user. <b>More people helps:</b> on the volunteers, a model trained on the owner only scored 85.8% on average; adding the other volunteers raised it to 93.7%. The app's model is now trained on all 4 people.`;
     document.getElementById("piRows").innerHTML = pi.results.map(r => `<tr><td>${r.participant}</td><td>${r.hand}</td><td>${r.experience}</td><td>${r.samples}</td><td><b>${pct(r.accuracy)}</b></td></tr>`).join("");
     document.getElementById("piTable").hidden = false;
   }

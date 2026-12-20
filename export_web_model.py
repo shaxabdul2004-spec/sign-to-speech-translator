@@ -11,6 +11,7 @@ Differences from train_model.py, to make the website more reliable:
   try every hand both ways round, but a mirrored F looked like a W.)
 """
 import csv
+import os
 import json
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -52,10 +53,14 @@ def augment(points_list, labels, copies=3, seed=0):
 
 labels = []
 hands = []
-with open("data.csv") as file:
+# dataset_all.csv (everyone: owner + volunteers) if import_contributions.py made it, else data.csv (owner only)
+ALL = os.path.exists("dataset_all.csv")
+with open("dataset_all.csv" if ALL else "data.csv") as file:
     for row in csv.reader(file):
+        row = row[3:] if ALL else row  # skip participant, hand, experience
         labels.append(row[0])
         hands.append(np.array(row[1:], float).reshape(21, 3)[:, :2])  # keep x, y
+print(f"Training on {len(hands)} samples from {'dataset_all.csv' if ALL else 'data.csv'}")
 labels = np.array(labels)
 
 train_hands, test_hands, train_labels, test_labels = train_test_split(

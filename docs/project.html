@@ -133,7 +133,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
         <div class="card stat"><b>0</b><span>video frames uploaded – all processing is local</span></div>
       </div>
       <div class="grid g3" style="margin-top:16px">
-        <div class="card"><h3>What it does</h3><p>Live hand tracking for one or two hands, letter recognition with a confidence meter, a sentence builder with undo and replay, natural text-to-speech, and a picture guide for every letter.</p></div>
+        <div class="card"><h3>What it does</h3><p>Live hand tracking for one or two hands, letter recognition with a confidence meter, a sentence builder with undo and replay, natural text-to-speech, practice mode, history and statistics, and a picture guide for every letter. Available in 12 languages, and the camera starts at once even on slow or older phones.</p></div>
         <div class="card"><h3>Who it is for</h3><p>People learning the ASL alphabet who want instant feedback, and a demonstration of how sign recognition can work in the browser. It is a learning project, not a finished assistive product.</p></div>
         <div class="card"><h3>Two versions</h3><p>A <b>web app</b> (GitHub Pages, no install) and a <b>desktop app</b> (Python, Tkinter) that share the same recognition approach and the same recorded data.</p></div>
       </div>
@@ -178,6 +178,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
             <tr><td>Classifier</td><td>MLP exported from scikit-learn to JSON, run in plain JS</td><td>scikit-learn Random Forest</td></tr>
             <tr><td>Speech</td><td>Web Speech API (<code>speechSynthesis</code>)</td><td>pyttsx3 in a separate process + winsound</td></tr>
             <tr><td>Interface</td><td>Responsive layout, dark/light theme, WCAG-checked (axe-core)</td><td>Tkinter + Pillow</td></tr>
+            <tr><td>Languages</td><td>12 (English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Indonesian, Urdu, Uzbek), one small file each, loaded on demand; right-to-left for Arabic and Urdu</td><td>English</td></tr>
             <tr><td>Hosting</td><td>GitHub Pages (static)</td><td>Runs locally (Windows)</td></tr>
           </tbody>
         </table>
@@ -266,8 +267,16 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
 
       <div class="card" style="margin-top:16px">
         <h3>A first check on a different hand</h3>
-        <p>As a quick out-of-sample test, photos of a different person's hand (letters A–I) were fed into the web app as a camera. Only 4 of 9 were read correctly. This is a small, informal check, but it clearly shows the main weakness: the model needs data from more signers.</p>
+        <p>As a quick out-of-sample test, photos of a different person's hand (letters A–I) are run through the same hand tracker and model. The first version read only 4 of 9 correctly. After A, B, T, M, N and D were re-recorded, it reads <b>6 of 9</b>: G is still taken for X, and no hand is detected in E and I. Nine photos is a small, informal check, but it shows the main weakness clearly: the model needs data from more signers.</p>
         <div class="ood" id="ood"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Testing on people the model has never seen</h3>
+        <p id="piText">The honest test is <b>participant-independent</b>: train on everyone except one person, test on that person, and repeat for each person. Volunteers are being recruited with the <a href="contribute.html">data collection page</a> (hand points only, no video). <b>Status: waiting for volunteer data</b> – results will appear here automatically after <code>evaluate.py</code> is re-run.</p>
+        <div class="tablebox" id="piTable" hidden tabindex="0" role="region" aria-label="Results per person">
+          <table><thead><tr><th scope="col">Left-out person</th><th scope="col">Hand</th><th scope="col">Experience</th><th scope="col">Samples</th><th scope="col">Accuracy</th></tr></thead><tbody id="piRows"></tbody></table>
+        </div>
       </div>
     </div>
   </section>
@@ -278,7 +287,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
       <div class="grid g2">
         <div class="card"><h3>Data and accuracy</h3><ul class="clean">
           <li><b>One signer.</b> Accuracy for other hands, skin tones, ages and cameras is unmeasured and clearly lower (see the check above).</li>
-          <li><b>Similar shapes:</b> the few test mistakes involve U/R/W/X (web) and U/V, M/N (desktop). On another person's hand, A was read as S and D, G as X.</li>
+          <li><b>Similar shapes:</b> the few test mistakes are O/D, U/B, U/R and K/R (web) and O/D, U/V (desktop). On another person's hand, G is read as X.</li>
           <li><b>J and Z</b> use hand-tuned motion rules that have not been validated on recordings; the desktop app does not recognise them.</li>
           <li>Lighting, busy backgrounds and hands at the frame edge reduce reliability.</li>
         </ul></div>
@@ -327,7 +336,7 @@ function bars(el, entries, max, min, lowIf, label) {
   }
 }
 // out-of-sample check (letters A–I, photos of another person's hand)
-const OOD = [["A","S"],["B","X?"],["C","C"],["D","X"],["E","–"],["F","F"],["G","X"],["H","H"],["I","I"]];
+const OOD = [["A","A"],["B","B"],["C","C"],["D","D"],["E","–"],["F","F"],["G","X"],["H","H"],["I","–"]];
 document.getElementById("ood").replaceChildren(...OOD.map(([want, got]) => {
   const d = document.createElement("div");
   const ok = want === got;
@@ -335,6 +344,12 @@ document.getElementById("ood").replaceChildren(...OOD.map(([want, got]) => {
   return d;
 }));
 fetch("evaluation.json").then(r => r.json()).then(e => {
+  const pi = e.participant_independent;
+  if (pi) {
+    document.getElementById("piText").innerHTML = `Trained on everyone except one person, tested on that person, for each of <b>${pi.people}</b> people. Mean accuracy for a new person: <b>${pct(pi.mean_accuracy)}</b> (worst ${pct(pi.worst_accuracy)}, best ${pct(pi.best_accuracy)}). This is the number to expect for a new user.`;
+    document.getElementById("piRows").innerHTML = pi.results.map(r => `<tr><td>${r.participant}</td><td>${r.hand}</td><td>${r.experience}</td><td>${r.samples}</td><td><b>${pct(r.accuracy)}</b></td></tr>`).join("");
+    document.getElementById("piTable").hidden = false;
+  }
   const n = e.dataset.samples.toLocaleString("en");
   document.getElementById("sSamples").textContent = n;
   document.getElementById("dSamples").textContent = n;

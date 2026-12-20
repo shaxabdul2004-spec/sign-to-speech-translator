@@ -36,6 +36,8 @@ There are two versions that share the same data and approach:
 - Natural voices first (Edge "Natural", Google), adjustable speed
 - Clear recovery messages for: camera missing, busy or disconnected; permission denied; hand outside the picture; poor lighting
 - Picture guide for every letter, dark and light theme
+- **12 languages:** English, 中文, हिन्दी, Español, العربية, Français, বাংলা, Português, Русский, Bahasa Indonesia, اردو and O'zbekcha – the world's most spoken languages, plus Uzbek. Chosen automatically from the device language and switchable at any time; Arabic and Urdu use a right-to-left layout. Each language is a small separate file (`docs/lang/`), downloaded only when chosen, so slow phones stay fast
+- **Fast start on slow or older phones:** the camera turns on at once while the AI downloads in the background with a progress percentage, and on slow devices the AI checks fewer frames so the picture stays smooth
 - Phones and tablets: the current letter and sentence are shown on the camera picture, with large touch buttons underneath
 - Accessibility: keyboard navigation, screen-reader announcements, high-contrast support, passes automated axe-core checks
 
@@ -128,12 +130,18 @@ The test set is a stratified 20% held out from training (1,399 samples). "Mirror
 
 > **These numbers are an upper bound.** All samples come from one person in one setting, and the test samples come from the same recording sessions as the training samples.
 
-**A first check on a different hand:** photos of another person's hand (letters A–I) were fed into the web app as a camera. Only **4 of 9** were read correctly (C, F, H, I). A was read as S, D and G as X, B was low-confidence, and no hand was found in E. It's a small, informal test, but it shows clearly that the model needs data from more signers.
+**A first check on a different hand:** photos of another person's hand (letters A–I) are run through the same hand tracker and model. The first version read only **4 of 9** correctly. After A, B, T, M, N and D were re-recorded, it reads **6 of 9** (A, B, C, D, F, H); G is still read as X, and no hand is detected in E and I. Nine photos is a small, informal test, but it shows clearly that the model needs data from more signers.
+
+### Evaluation with more people (in progress)
+
+- **Participant-independent test:** once volunteer data is imported (`import_contributions.py`), `evaluate.py` also trains on everyone except one person and tests on that person, for each person. This "new user" accuracy is the honest headline number, and the project page shows it automatically.
+- **J and Z:** `evaluate_motion.py` measures how many recorded J and Z tries the movement rules catch, checks for J/Z mix-ups, and searches for better rule settings. `--selftest` runs it on synthetic movements.
+- **Status:** waiting for volunteer recordings.
 
 ## Known limitations
 
 - **One signer:** accuracy for other people's hands is unmeasured and clearly lower.
-- **Similar shapes:** the few test mistakes involve U/R/W/X (web model) and U/V, M/N (desktop). On another person's hand, A was read as S, and D and G as X.
+- **Similar shapes:** the few test mistakes are O/D, U/B, U/R and K/R (web model) and O/D, U/V (desktop). On another person's hand, G is read as X.
 - **J and Z** use hand-tuned rules that have not been validated on recordings; the desktop app does not recognise them.
 - **Fingerspelling only:** Deaf signers mostly use whole-word signs, facial expressions and grammar. This app does not understand ASL sentences.
 - **Not tested with Deaf or hard-of-hearing users** yet, nor with a real screen-reader session.
@@ -187,7 +195,12 @@ https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/
 | `train_model.py` | Trains the desktop Random Forest → `model.pkl` |
 | `export_web_model.py` | Trains the web MLP → `docs/model.json` |
 | `export_guide.py` | Saves a typical example of each letter → `docs/guide.json` |
-| `evaluate.py` | Measures both models → `docs/evaluation.json` |
+| `evaluate.py` | Measures both models, plus the participant-independent test when volunteer data exists → `docs/evaluation.json` |
+| `evaluate_motion.py` | Measures J and Z detection on recorded tries and suggests better rule settings |
+| `import_contributions.py` | Combines volunteer files into `dataset_all.csv` and `motion_all.json` |
+| `docs/contribute.html` | Volunteer data collection page |
+| `docs/i18n.js` | Translation engine and the numbered English texts |
+| `docs/lang/*.js` | One file of translations per language (add a file to add a language) |
 | `app.py`, `engine.py`, `ui.py` | Desktop app: window, recognition logic, drawing |
 | `speech.py`, `speaker.py` | Desktop speech in a separate process |
 | `translator.py` | Simpler desktop version in an OpenCV window |

@@ -9,12 +9,16 @@ What it reports:
   and 5-fold cross-validation
 - precision / recall / F1 for every letter, and the most common mix-ups
 
-Important: every sample comes from one person in one setting, and the test split is
+- if dataset_all.csv exists (from import_contributions.py): a participant-independent test,
+  training on everyone except one person and testing on that person (the honest number)
+
+Important: the first three numbers use one person's recordings, and the test split is
 drawn from the same recording sessions, so these numbers are an upper bound.
 They do not show how well the app works for other people.
 """
 import csv
 import json
+import os
 from collections import Counter
 
 import numpy as np
@@ -87,6 +91,48 @@ def report(name, fit, to_x, hands, mirror_fn):
     return result
 
 
+def participant_independent():
+    """The honest test: train on everyone except one person, test on that person, repeat.
+
+    Needs dataset_all.csv from import_contributions.py with at least 2 people.
+    Each person's result shows how well the app would work for a new user it has never seen.
+    """
+    if not os.path.exists("dataset_all.csv"):
+        print("Participant-independent test: skipped (no dataset_all.csv yet - run import_contributions.py)")
+        return None
+    people = {}
+    for r in csv.reader(open("dataset_all.csv")):
+        if len(r) == 67:
+            people.setdefault(r[0], {"hand": r[1], "experience": r[2], "labels": [], "hands": []})
+            people[r[0]]["labels"].append(r[3])
+            people[r[0]]["hands"].append(np.array(r[4:], float).reshape(21, 3)[:, :2])
+    if len(people) < 2:
+        print(f"Participant-independent test: skipped (only {len(people)} person in dataset_all.csv)")
+        return None
+    results, confusions = [], Counter()
+    for test_person, info in people.items():
+        train_h, train_y = [], []
+        for person, other in people.items():
+            if person != test_person:
+                train_h += other["hands"]; train_y += other["labels"]
+        model = web_fit(train_h, np.array(train_y))
+        truth = np.array(info["labels"])
+        known = np.isin(truth, model.classes_)  # letters nobody else recorded cannot be tested
+        pred = model.predict(web_x([h for h, k in zip(info["hands"], known) if k]))
+        acc = float((pred == truth[known]).mean()) if known.any() else float("nan")
+        per_letter = {L: round(float((pred[truth[known] == L] == L).mean()), 3) for L in sorted(set(truth[known]))}
+        confusions.update((a, b) for a, b in zip(truth[known], pred) if a != b)
+        results.append({"participant": test_person, "hand": info["hand"], "experience": info["experience"],
+                        "samples": int(known.sum()), "accuracy": round(acc, 4), "per_letter": per_letter})
+        print(f"  trained without {test_person:10} -> accuracy on {test_person}: {acc:.1%} ({known.sum()} samples)")
+    accs = [r["accuracy"] for r in results]
+    summary = {"people": len(results), "mean_accuracy": round(float(np.mean(accs)), 4), "worst_accuracy": round(float(min(accs)), 4),
+               "best_accuracy": round(float(max(accs)), 4), "results": results,
+               "top_confusions": [{"true": a, "predicted": b, "count": c} for (a, b), c in confusions.most_common(8)]}
+    print(f"Participant-independent (web model): mean {summary['mean_accuracy']:.1%}, worst {summary['worst_accuracy']:.1%}, people {len(results)}")
+    return summary
+
+
 counts = Counter(labels)
 out = {
     "dataset": {
@@ -98,6 +144,7 @@ out = {
     },
     "web_model": report("Web model (MLP, x/y)", web_fit, web_x, hands_xy, mirror),
     "desktop_model": report("Desktop model (Random Forest, x/y/z)", desk_fit, desk_x, hands_xyz, mirror_xyz),
+    "participant_independent": participant_independent(),
 }
 with open("docs/evaluation.json", "w") as file:
     json.dump(out, file, indent=1)

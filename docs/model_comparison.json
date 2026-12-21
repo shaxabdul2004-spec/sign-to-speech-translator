@@ -1,0 +1,589 @@
+{
+ "what": "Leave-one-person-out accuracy (share of frames) for each configuration; 95% intervals from a bootstrap over takes.",
+ "train_every_nth_frame": 3,
+ "people": [
+  "P-OWNER",
+  "P-FE8D",
+  "P-N39D",
+  "P01"
+ ],
+ "bootstrap": 1000,
+ "baseline": "neural network (app) \u00b7 xy",
+ "results": [
+  {
+   "name": "neural network (app) \u00b7 geometry",
+   "features": "geometry",
+   "model": "neural network (app)",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.9061,
+   "ci95": [
+    0.8728,
+    0.9392
+   ],
+   "vs_app": 0.0288,
+   "vs_app_ci95": [
+    -0.0045,
+    0.0685
+   ],
+   "failing_pairs": 4,
+   "takes_right": 0.9633,
+   "per_person": {
+    "P-OWNER": 0.7904,
+    "P-FE8D": 0.9177,
+    "P-N39D": 0.9811,
+    "P01": 0.9351
+   }
+  },
+  {
+   "name": "neural network (app) \u00b7 xy+geometry",
+   "features": "xy+geometry",
+   "model": "neural network (app)",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8982,
+   "ci95": [
+    0.8599,
+    0.934
+   ],
+   "vs_app": 0.0209,
+   "vs_app_ci95": [
+    -0.0233,
+    0.0658
+   ],
+   "failing_pairs": 5,
+   "takes_right": 0.9541,
+   "per_person": {
+    "P-OWNER": 0.7805,
+    "P-FE8D": 0.9279,
+    "P-N39D": 0.9674,
+    "P01": 0.9168
+   }
+  },
+  {
+   "name": "support vector machine \u00b7 xy+geometry",
+   "features": "xy+geometry",
+   "model": "support vector machine",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8949,
+   "ci95": [
+    0.8521,
+    0.9338
+   ],
+   "vs_app": 0.0176,
+   "vs_app_ci95": [
+    -0.0075,
+    0.0479
+   ],
+   "failing_pairs": 8,
+   "takes_right": 0.9358,
+   "per_person": {
+    "P-OWNER": 0.8053,
+    "P-FE8D": 0.8757,
+    "P-N39D": 0.9846,
+    "P01": 0.9141
+   }
+  },
+  {
+   "name": "support vector machine \u00b7 geometry",
+   "features": "geometry",
+   "model": "support vector machine",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8913,
+   "ci95": [
+    0.8471,
+    0.9316
+   ],
+   "vs_app": 0.014,
+   "vs_app_ci95": [
+    -0.0116,
+    0.0465
+   ],
+   "failing_pairs": 6,
+   "takes_right": 0.9358,
+   "per_person": {
+    "P-OWNER": 0.8055,
+    "P-FE8D": 0.8741,
+    "P-N39D": 0.976,
+    "P01": 0.9095
+   }
+  },
+  {
+   "name": "random forest \u00b7 xy+geometry",
+   "features": "xy+geometry",
+   "model": "random forest",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8897,
+   "ci95": [
+    0.8461,
+    0.93
+   ],
+   "vs_app": 0.0124,
+   "vs_app_ci95": [
+    -0.0143,
+    0.0472
+   ],
+   "failing_pairs": 8,
+   "takes_right": 0.945,
+   "per_person": {
+    "P-OWNER": 0.7641,
+    "P-FE8D": 0.8915,
+    "P-N39D": 0.9726,
+    "P01": 0.9305
+   }
+  },
+  {
+   "name": "random forest \u00b7 geometry",
+   "features": "geometry",
+   "model": "random forest",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8811,
+   "ci95": [
+    0.8377,
+    0.9229
+   ],
+   "vs_app": 0.0038,
+   "vs_app_ci95": [
+    -0.0221,
+    0.0334
+   ],
+   "failing_pairs": 7,
+   "takes_right": 0.9174,
+   "per_person": {
+    "P-OWNER": 0.7717,
+    "P-FE8D": 0.8844,
+    "P-N39D": 0.9726,
+    "P01": 0.8958
+   }
+  },
+  {
+   "name": "support vector machine \u00b7 xy",
+   "features": "xy",
+   "model": "support vector machine",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.88,
+   "ci95": [
+    0.8252,
+    0.9289
+   ],
+   "vs_app": 0.0028,
+   "vs_app_ci95": [
+    -0.0238,
+    0.0315
+   ],
+   "failing_pairs": 10,
+   "takes_right": 0.9083,
+   "per_person": {
+    "P-OWNER": 0.8037,
+    "P-FE8D": 0.901,
+    "P-N39D": 0.9571,
+    "P01": 0.8583
+   }
+  },
+  {
+   "name": "logistic regression \u00b7 xy+geometry",
+   "features": "xy+geometry",
+   "model": "logistic regression",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8782,
+   "ci95": [
+    0.8294,
+    0.9252
+   ],
+   "vs_app": 0.0009,
+   "vs_app_ci95": [
+    -0.0443,
+    0.0422
+   ],
+   "failing_pairs": 8,
+   "takes_right": 0.9266,
+   "per_person": {
+    "P-OWNER": 0.7754,
+    "P-FE8D": 0.901,
+    "P-N39D": 0.9708,
+    "P01": 0.8656
+   }
+  },
+  {
+   "name": "neural network (app) \u00b7 xy",
+   "features": "xy",
+   "model": "neural network (app)",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8773,
+   "ci95": [
+    0.8242,
+    0.9272
+   ],
+   "vs_app": 0.0,
+   "vs_app_ci95": [
+    0.0,
+    0.0
+   ],
+   "failing_pairs": 11,
+   "takes_right": 0.9083,
+   "per_person": {
+    "P-OWNER": 0.7692,
+    "P-FE8D": 0.8773,
+    "P-N39D": 0.9623,
+    "P01": 0.9004
+   }
+  },
+  {
+   "name": "logistic regression \u00b7 geometry",
+   "features": "geometry",
+   "model": "logistic regression",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.876,
+   "ci95": [
+    0.8262,
+    0.9211
+   ],
+   "vs_app": -0.0013,
+   "vs_app_ci95": [
+    -0.0397,
+    0.0365
+   ],
+   "failing_pairs": 8,
+   "takes_right": 0.9266,
+   "per_person": {
+    "P-OWNER": 0.7804,
+    "P-FE8D": 0.8923,
+    "P-N39D": 0.9383,
+    "P01": 0.8931
+   }
+  },
+  {
+   "name": "k-nearest neighbours \u00b7 xy+geometry",
+   "features": "xy+geometry",
+   "model": "k-nearest neighbours",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8689,
+   "ci95": [
+    0.8149,
+    0.9141
+   ],
+   "vs_app": -0.0084,
+   "vs_app_ci95": [
+    -0.0458,
+    0.0307
+   ],
+   "failing_pairs": 11,
+   "takes_right": 0.8991,
+   "per_person": {
+    "P-OWNER": 0.7549,
+    "P-FE8D": 0.8828,
+    "P-N39D": 0.9091,
+    "P01": 0.9287
+   }
+  },
+  {
+   "name": "k-nearest neighbours \u00b7 geometry",
+   "features": "geometry",
+   "model": "k-nearest neighbours",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8619,
+   "ci95": [
+    0.8077,
+    0.9082
+   ],
+   "vs_app": -0.0154,
+   "vs_app_ci95": [
+    -0.059,
+    0.0263
+   ],
+   "failing_pairs": 10,
+   "takes_right": 0.8991,
+   "per_person": {
+    "P-OWNER": 0.7627,
+    "P-FE8D": 0.8789,
+    "P-N39D": 0.9039,
+    "P01": 0.9022
+   }
+  },
+  {
+   "name": "k-nearest neighbours \u00b7 xy",
+   "features": "xy",
+   "model": "k-nearest neighbours",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8467,
+   "ci95": [
+    0.7895,
+    0.8971
+   ],
+   "vs_app": -0.0306,
+   "vs_app_ci95": [
+    -0.0727,
+    0.0115
+   ],
+   "failing_pairs": 12,
+   "takes_right": 0.8899,
+   "per_person": {
+    "P-OWNER": 0.7166,
+    "P-FE8D": 0.8662,
+    "P-N39D": 0.9228,
+    "P01": 0.8812
+   }
+  },
+  {
+   "name": "neural network (app) \u00b7 xy \u00b7 no rotated/stretched copies",
+   "features": "xy",
+   "model": "neural network (app)",
+   "augmentation": false,
+   "mirroring": true,
+   "accuracy": 0.8456,
+   "ci95": [
+    0.7891,
+    0.8966
+   ],
+   "vs_app": -0.0317,
+   "vs_app_ci95": [
+    -0.0758,
+    0.0098
+   ],
+   "failing_pairs": 12,
+   "takes_right": 0.8807,
+   "per_person": {
+    "P-OWNER": 0.7383,
+    "P-FE8D": 0.8108,
+    "P-N39D": 0.9657,
+    "P01": 0.8675
+   }
+  },
+  {
+   "name": "neural network (app) \u00b7 xyz",
+   "features": "xyz",
+   "model": "neural network (app)",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8398,
+   "ci95": [
+    0.7812,
+    0.8904
+   ],
+   "vs_app": -0.0375,
+   "vs_app_ci95": [
+    -0.0807,
+    0.0048
+   ],
+   "failing_pairs": 12,
+   "takes_right": 0.8807,
+   "per_person": {
+    "P-OWNER": 0.7544,
+    "P-FE8D": 0.7506,
+    "P-N39D": 0.9674,
+    "P01": 0.8867
+   }
+  },
+  {
+   "name": "logistic regression \u00b7 xy",
+   "features": "xy",
+   "model": "logistic regression",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8277,
+   "ci95": [
+    0.7746,
+    0.8803
+   ],
+   "vs_app": -0.0496,
+   "vs_app_ci95": [
+    -0.0985,
+    -0.0018
+   ],
+   "failing_pairs": 14,
+   "takes_right": 0.9083,
+   "per_person": {
+    "P-OWNER": 0.7268,
+    "P-FE8D": 0.8963,
+    "P-N39D": 0.9383,
+    "P01": 0.7495
+   }
+  },
+  {
+   "name": "random forest \u00b7 xy",
+   "features": "xy",
+   "model": "random forest",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.8179,
+   "ci95": [
+    0.7507,
+    0.8798
+   ],
+   "vs_app": -0.0594,
+   "vs_app_ci95": [
+    -0.1126,
+    -0.0106
+   ],
+   "failing_pairs": 17,
+   "takes_right": 0.844,
+   "per_person": {
+    "P-OWNER": 0.6949,
+    "P-FE8D": 0.8013,
+    "P-N39D": 0.9005,
+    "P01": 0.8748
+   }
+  },
+  {
+   "name": "neural network (app) \u00b7 xy \u00b7 no mirrored copies",
+   "features": "xy",
+   "model": "neural network (app)",
+   "augmentation": true,
+   "mirroring": false,
+   "accuracy": 0.8064,
+   "ci95": [
+    0.7408,
+    0.8625
+   ],
+   "vs_app": -0.0708,
+   "vs_app_ci95": [
+    -0.1332,
+    -0.0125
+   ],
+   "failing_pairs": 17,
+   "takes_right": 0.8532,
+   "per_person": {
+    "P-OWNER": 0.7255,
+    "P-FE8D": 0.734,
+    "P-N39D": 0.8422,
+    "P01": 0.9241
+   }
+  },
+  {
+   "name": "support vector machine \u00b7 xyz",
+   "features": "xyz",
+   "model": "support vector machine",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.7715,
+   "ci95": [
+    0.7021,
+    0.8356
+   ],
+   "vs_app": -0.1058,
+   "vs_app_ci95": [
+    -0.1662,
+    -0.0434
+   ],
+   "failing_pairs": 19,
+   "takes_right": 0.8257,
+   "per_person": {
+    "P-OWNER": 0.7835,
+    "P-FE8D": 0.6469,
+    "P-N39D": 0.8748,
+    "P01": 0.7806
+   }
+  },
+  {
+   "name": "random forest \u00b7 xyz",
+   "features": "xyz",
+   "model": "random forest",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.7635,
+   "ci95": [
+    0.6864,
+    0.8296
+   ],
+   "vs_app": -0.1138,
+   "vs_app_ci95": [
+    -0.1802,
+    -0.0432
+   ],
+   "failing_pairs": 21,
+   "takes_right": 0.8073,
+   "per_person": {
+    "P-OWNER": 0.6853,
+    "P-FE8D": 0.7102,
+    "P-N39D": 0.8165,
+    "P01": 0.8419
+   }
+  },
+  {
+   "name": "neural network (app) \u00b7 xy \u00b7 no rotated/stretched copies, no mirrored copies",
+   "features": "xy",
+   "model": "neural network (app)",
+   "augmentation": false,
+   "mirroring": false,
+   "accuracy": 0.7553,
+   "ci95": [
+    0.6841,
+    0.8194
+   ],
+   "vs_app": -0.122,
+   "vs_app_ci95": [
+    -0.1891,
+    -0.0593
+   ],
+   "failing_pairs": 20,
+   "takes_right": 0.8257,
+   "per_person": {
+    "P-OWNER": 0.6324,
+    "P-FE8D": 0.6849,
+    "P-N39D": 0.8199,
+    "P01": 0.8839
+   }
+  },
+  {
+   "name": "logistic regression \u00b7 xyz",
+   "features": "xyz",
+   "model": "logistic regression",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.7543,
+   "ci95": [
+    0.6836,
+    0.8177
+   ],
+   "vs_app": -0.123,
+   "vs_app_ci95": [
+    -0.1901,
+    -0.0644
+   ],
+   "failing_pairs": 24,
+   "takes_right": 0.8073,
+   "per_person": {
+    "P-OWNER": 0.71,
+    "P-FE8D": 0.715,
+    "P-N39D": 0.8353,
+    "P01": 0.7569
+   }
+  },
+  {
+   "name": "k-nearest neighbours \u00b7 xyz",
+   "features": "xyz",
+   "model": "k-nearest neighbours",
+   "augmentation": true,
+   "mirroring": true,
+   "accuracy": 0.6771,
+   "ci95": [
+    0.6036,
+    0.741
+   ],
+   "vs_app": -0.2002,
+   "vs_app_ci95": [
+    -0.269,
+    -0.1347
+   ],
+   "failing_pairs": 28,
+   "takes_right": 0.7339,
+   "per_person": {
+    "P-OWNER": 0.6517,
+    "P-FE8D": 0.5376,
+    "P-N39D": 0.7684,
+    "P01": 0.7505
+   }
+  }
+ ]
+}

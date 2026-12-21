@@ -8,7 +8,10 @@
   <a href="https://shaxabdul2004-spec.github.io/sign-to-speech-translator/project.html"><b>Project page</b></a> ·
   <a href="#results">Results</a> ·
   <a href="#known-limitations">Limitations</a> ·
-  <a href="#design-decisions">Design decisions</a>
+  <a href="#design-decisions">Design decisions</a> ·
+  <a href="REPORT.md">Technical write-up</a> ·
+  <a href="MODEL_CARD.md">Model card</a> ·
+  <a href="DATASHEET.md">Datasheet</a>
 </p>
 <p align="center"><a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator/actions/workflows/tests.yml"><img src="https://github.com/shaxabdul2004-spec/sign-to-speech-translator/actions/workflows/tests.yml/badge.svg" alt="Automated tests"></a></p>
 
@@ -201,6 +204,35 @@ Only one person and 9 letters, so this is a rough check. It shows that even for 
 
 The limit comes from the timing rules (every letter must be held for 0.5 s, every word ends with 1.5 s of hands down, and a double letter needs the hand lowered in between) and from the hand tracker, which runs on the computer's processor and, on the laptop used for this test, checks the hand about 4 times a second. Real signers are slower, because they need time to form each hand shape. The app now measures each user's own speed (Statistics → signing speed). **Conclusion:** even a perfect signer is about 4 times slower with this app than an average person typing on a phone, which is why it is presented as a learning tool.
 
+### Model comparison
+
+`compare_models.py` asks which choices actually matter. It tries 4 kinds of input (x/y as in the app, x/y/z, "geometry" = distances between points, finger-bend angles and finger directions, and x/y + geometry) with 5 models, and switches off the training tricks one at a time. Every row uses the new-person test; the 95% range comes from re-sampling the takes 1,000 times (results in `docs/model_comparison.json`, about 15 minutes).
+
+| Setup | New-person accuracy | Difference to the app (95% range) | Person–letter pairs that fail |
+|---|---|---|---|
+| **The app: small neural network, x/y** | **87.7%** | – | 11 |
+| Small neural network, geometry | 90.6% | +2.9 (−0.5 to +6.9) | 4 |
+| Support vector machine, x/y + geometry | 89.5% | +1.8 (−0.8 to +4.8) | 8 |
+| Support vector machine, x/y | 88.0% | +0.3 (−2.4 to +3.2) | 10 |
+| Small neural network, x/y/z | 84.0% | −3.8 (−8.1 to +0.5) | 12 |
+| Logistic regression, x/y | 82.8% | **−5.0** (−9.9 to −0.2) | 14 |
+| Random forest, x/y | 81.8% | **−5.9** (−11.3 to −1.1) | 17 |
+| App without rotated/stretched copies | 84.6% | −3.2 (−7.6 to +1.0) | 12 |
+| App without mirrored copies | 80.6% | **−7.1** (−13.3 to −1.3); left-handed volunteer 96% → 84% | 17 |
+| Worst: k-nearest neighbours, x/y/z | 67.7% | **−20.0** (−26.9 to −13.5) | 28 |
+
+Bold = the whole range is below zero, so clearly worse. All 23 setups are in the file. (The app's 87.7% here is lower than the 90.2% above because, to keep 20 setups fast, every model is trained on every 3rd frame.)
+
+**What this shows:** mirrored copies are essential, depth (z) hurts because the recordings came from two MediaPipe versions that measure it differently, and geometry features look better for all 4 people and cut total failures from 11 to 4. But with 4 people the range still includes "no difference", so the app keeps its simpler input until more people have recorded.
+
+### Why letters fail
+
+`analyze_failures.py` compares the average hand of each failing person with everyone else's (left hands mirrored, each person counted once) and writes `docs/failure_analysis.json` and the picture below.
+
+<p align="center"><img src="docs/analysis/failures.png" width="800" alt="Eight panels comparing the failing person's average hand (red) with everyone else's (blue) for each failing letter"></p>
+
+**5 of the 7 failures are G, P, Q and X,** letters defined by which way the hand points or how a finger bends. The owner's G points up where the others' points sideways; one volunteer's P points sideways where the others' points up; P01's D has the fingers spread much wider. The model is not confused at random: **the people made different hand shapes** for the same letter, and nobody who recorded is fluent in ASL. That makes the fluent-signer check ([TESTING.md](TESTING.md), step 0) the most useful next step. The full story is in the [technical write-up](REPORT.md).
+
 ## Known limitations
 
 - **Little data:** 4 people and about 109 separate takes. Each volunteer held each letter once, on one day.
@@ -227,7 +259,7 @@ The questions a reviewer is most likely to ask, and the reasons.
 - **Why only x and y (42 features), not z?** The browser and Python versions of MediaPipe measure depth differently, so z values recorded in Python do not match what the browser sees. x and y are consistent in both.
 - **Why normalise to the wrist and the largest distance?** So the same hand shape gives the same numbers anywhere in the picture and at any distance from the camera.
 - **Why mirrored copies and augmentation?** Mirroring lets one model read left and right hands. Small rotations and stretches stand in for different hand sizes and camera angles, which matters because there are only a few signers.
-- **Why a small MLP (and not a Random Forest or a CNN)?** It is accurate on this input, and its weights are just numbers, so the browser runs it in a few lines of JavaScript, with no ML library to download. The desktop app used to have a separate Random Forest; now both apps share the MLP, so there is only one model to train and test.
+- **Why a small MLP (and not a Random Forest or a CNN)?** It is accurate on this input, and its weights are just numbers, so the browser runs it in a few lines of JavaScript, with no ML library to download. The desktop app used to have a separate Random Forest; now both apps share the MLP, so there is only one model to train and test. The [model comparison](#model-comparison) backs this up: on x/y, Random Forest and logistic regression do clearly worse on new people, and a support vector machine is no better.
 - **Why rules for J and Z?** They are movements, so one frame is not enough. A sequence model needs many recorded movements; there are only 23 tries, so simple, explainable rules checked on those tries are more honest. A learned model is planned once there is more data.
 - **Why multiply x by the picture's width / height?** MediaPipe measures x as a share of the width and y as a share of the height, so without it the same hand has a different shape on a laptop (wide picture) and on a phone held upright (tall picture). The model would then need to learn every hand twice, and a hand from a new camera shape would look squashed.
 - **Why count takes and hold out whole takes?** Frames from one 4-second hold are near-copies. Any test that puts frames of the same take in training and testing measures memory, not recognition.
@@ -274,6 +306,8 @@ py -m venv .venv
 .venv\Scripts\python.exe evaluate.py             # honest accuracy -> docs/evaluation.json
 .venv\Scripts\python.exe evaluate_motion.py      # J and Z on recorded tries -> docs/motion_evaluation.json
 .venv\Scripts\python.exe measure_speed.py        # the app's speed limit -> docs/speed.json
+.venv\Scripts\python.exe compare_models.py       # 23 model/feature setups -> docs/model_comparison.json
+.venv\Scripts\python.exe analyze_failures.py     # why letters fail -> docs/failure_analysis.json, docs/analysis/
 ```
 
 ## Project structure
@@ -294,12 +328,14 @@ py -m venv .venv
 | `motion.py` | The J and Z rules in Python (same as `docs/core.js`) |
 | `export_web_model.py` | Trains the model on everyone's samples → `docs/model.json` |
 | `evaluate.py`, `evaluate_motion.py`, `measure_speed.py` | Honest accuracy, J/Z detection and speed |
+| `compare_models.py`, `analyze_failures.py` | Which features and models matter; why some letters fail (→ `docs/model_comparison.json`, `docs/failure_analysis.json`, `docs/analysis/`) |
 | `record_data.py`, `import_contributions.py` | Record your own samples; combine everyone's files into the open dataset in `data/` |
 | `data.csv` | The owner's recordings |
 | `app.py`, `engine.py`, `ui.py`, `speech.py`, `speaker.py` | Desktop app |
 | `fakecam.py`, `record_demo.py`, `make_screenshots.py` | Drive the real app with a fake camera: demo GIF and screenshots |
 | `tests/`, `.github/workflows/tests.yml` | Automated tests and the GitHub Actions setup |
 | `TESTING.md` | Plan for the fluent-signer check, the next recordings and tests with real users |
+| `REPORT.md`, `MODEL_CARD.md`, `DATASHEET.md` | Technical write-up; model card and datasheet in the standard formats |
 | `LICENSE` | MIT licence for the code (other licences listed inside) |
 
 ## Collecting data from more people

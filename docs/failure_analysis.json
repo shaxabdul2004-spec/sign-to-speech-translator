@@ -1,0 +1,247 @@
+{
+ "failing_pairs": [
+  {
+   "person": "P-OWNER",
+   "letter": "G",
+   "frames": 250,
+   "read_as": {
+    "X": 0.404,
+    "L": 0.148,
+    "Q": 0.144
+   },
+   "this_person": {
+    "hand_direction_deg": 16.74,
+    "index_middle_spread_deg": 85.04,
+    "index_bend_deg": 28.65,
+    "index_direction_deg": 32.73,
+    "thumb_tip_x": 0.64,
+    "thumb_tip_y": -0.87
+   },
+   "everyone_else": {
+    "hand_direction_deg": -61.6,
+    "index_middle_spread_deg": 79.87,
+    "index_bend_deg": 4.76,
+    "index_direction_deg": -94.75,
+    "thumb_tip_x": -1.14,
+    "thumb_tip_y": -0.38
+   },
+   "differences": [
+    "hand direction 17\u00b0 vs -62\u00b0",
+    "index finger bend 29\u00b0 vs 5\u00b0",
+    "index finger direction 33\u00b0 vs -95\u00b0",
+    "thumb tip 1.84 hand-lengths away from where others put it"
+   ]
+  },
+  {
+   "person": "P-OWNER",
+   "letter": "P",
+   "frames": 250,
+   "read_as": {
+    "X": 0.464,
+    "R": 0.356,
+    "D": 0.18
+   },
+   "this_person": {
+    "hand_direction_deg": 3.1,
+    "index_middle_spread_deg": 67.05,
+    "index_bend_deg": 6.18,
+    "index_direction_deg": 18.65,
+    "thumb_tip_x": 0.46,
+    "thumb_tip_y": -0.73
+   },
+   "everyone_else": {
+    "hand_direction_deg": -7.6,
+    "index_middle_spread_deg": 65.43,
+    "index_bend_deg": 9.59,
+    "index_direction_deg": -21.96,
+    "thumb_tip_x": -0.5,
+    "thumb_tip_y": 0.2
+   },
+   "differences": [
+    "index finger direction 19\u00b0 vs -22\u00b0",
+    "thumb tip 1.34 hand-lengths away from where others put it"
+   ]
+  },
+  {
+   "person": "P-OWNER",
+   "letter": "U",
+   "frames": 407,
+   "read_as": {
+    "V": 0.74,
+    "U": 0.177,
+    "R": 0.039
+   },
+   "this_person": {
+    "hand_direction_deg": 10.38,
+    "index_middle_spread_deg": 3.67,
+    "index_bend_deg": 4.36,
+    "index_direction_deg": 6.96,
+    "thumb_tip_x": 0.03,
+    "thumb_tip_y": -0.59
+   },
+   "everyone_else": {
+    "hand_direction_deg": -3.61,
+    "index_middle_spread_deg": 4.42,
+    "index_bend_deg": 5.0,
+    "index_direction_deg": -1.16,
+    "thumb_tip_x": -0.03,
+    "thumb_tip_y": -1.04
+   },
+   "differences": [
+    "thumb tip 0.45 hand-lengths away from where others put it"
+   ]
+  },
+  {
+   "person": "P-OWNER",
+   "letter": "X",
+   "frames": 250,
+   "read_as": {
+    "X": 0.34,
+    "L": 0.304,
+    "R": 0.132
+   },
+   "this_person": {
+    "hand_direction_deg": -0.32,
+    "index_middle_spread_deg": 83.35,
+    "index_bend_deg": 20.66,
+    "index_direction_deg": 0.91,
+    "thumb_tip_x": 0.07,
+    "thumb_tip_y": -0.47
+   },
+   "everyone_else": {
+    "hand_direction_deg": -14.29,
+    "index_middle_spread_deg": 72.9,
+    "index_bend_deg": 57.87,
+    "index_direction_deg": -72.79,
+    "thumb_tip_x": -0.74,
+    "thumb_tip_y": -0.63
+   },
+   "differences": [
+    "index finger bend 21\u00b0 vs 58\u00b0",
+    "index finger direction 1\u00b0 vs -73\u00b0",
+    "thumb tip 0.82 hand-lengths away from where others put it"
+   ]
+  },
+  {
+   "person": "P-FE8D",
+   "letter": "P",
+   "frames": 54,
+   "read_as": {
+    "X": 1.0
+   },
+   "this_person": {
+    "hand_direction_deg": -45.59,
+    "index_middle_spread_deg": 40.21,
+    "index_bend_deg": 9.93,
+    "index_direction_deg": -93.83,
+    "thumb_tip_x": -1.41,
+    "thumb_tip_y": 0.08
+   },
+   "everyone_else": {
+    "hand_direction_deg": 8.63,
+    "index_middle_spread_deg": 74.38,
+    "index_bend_deg": 8.34,
+    "index_direction_deg": 15.53,
+    "thumb_tip_x": 0.12,
+    "thumb_tip_y": -0.07
+   },
+   "differences": [
+    "hand direction -46\u00b0 vs 9\u00b0",
+    "index\u2013middle spread 40\u00b0 vs 74\u00b0",
+    "index finger direction -94\u00b0 vs 16\u00b0",
+    "thumb tip 1.54 hand-lengths away from where others put it"
+   ]
+  },
+  {
+   "person": "P-FE8D",
+   "letter": "Q",
+   "frames": 27,
+   "read_as": {
+    "G": 0.444,
+    "S": 0.222,
+    "Q": 0.222
+   },
+   "this_person": {
+    "hand_direction_deg": 24.67,
+    "index_middle_spread_deg": 28.21,
+    "index_bend_deg": 6.1,
+    "index_direction_deg": 56.06,
+    "thumb_tip_x": -0.79,
+    "thumb_tip_y": 1.72
+   },
+   "everyone_else": {
+    "hand_direction_deg": -49.63,
+    "index_middle_spread_deg": 66.6,
+    "index_bend_deg": 14.26,
+    "index_direction_deg": -80.93,
+    "thumb_tip_x": -0.53,
+    "thumb_tip_y": 0.26
+   },
+   "differences": [
+    "hand direction 25\u00b0 vs -50\u00b0",
+    "index\u2013middle spread 28\u00b0 vs 67\u00b0",
+    "index finger direction 56\u00b0 vs -81\u00b0",
+    "thumb tip 1.49 hand-lengths away from where others put it"
+   ]
+  },
+  {
+   "person": "P01",
+   "letter": "D",
+   "frames": 48,
+   "read_as": {
+    "R": 0.958,
+    "D": 0.042
+   },
+   "this_person": {
+    "hand_direction_deg": -3.43,
+    "index_middle_spread_deg": 133.26,
+    "index_bend_deg": 2.29,
+    "index_direction_deg": -5.73,
+    "thumb_tip_x": -0.24,
+    "thumb_tip_y": -1.11
+   },
+   "everyone_else": {
+    "hand_direction_deg": -7.39,
+    "index_middle_spread_deg": 73.78,
+    "index_bend_deg": 3.66,
+    "index_direction_deg": -12.22,
+    "thumb_tip_x": -0.42,
+    "thumb_tip_y": -0.85
+   },
+   "differences": [
+    "index\u2013middle spread 133\u00b0 vs 74\u00b0",
+    "thumb tip 0.32 hand-lengths away from where others put it"
+   ]
+  }
+ ],
+ "owner_u_takes": {
+  "letter": "U",
+  "failed_take_frames": 226,
+  "other_take_frames": 181,
+  "failed_take": {
+   "hand_direction_deg": 6.28,
+   "index_middle_spread_deg": 3.54,
+   "index_bend_deg": 4.14,
+   "index_direction_deg": 4.81,
+   "thumb_tip_x": 0.05,
+   "thumb_tip_y": -0.73
+  },
+  "other_take": {
+   "hand_direction_deg": 15.49,
+   "index_middle_spread_deg": 3.84,
+   "index_bend_deg": 4.64,
+   "index_direction_deg": 9.66,
+   "thumb_tip_x": -0.0,
+   "thumb_tip_y": -0.42
+  },
+  "differences": [
+   "thumb tip 0.31 hand-lengths away from where others put it"
+  ]
+ },
+ "measures": {
+  "hand_direction_deg": "0 = pointing up, 90 = sideways, 180 = down (left hands mirrored)",
+  "index_middle_spread_deg": "angle between index and middle finger",
+  "index_bend_deg": "0 = index finger straight",
+  "thumb_tip_x/y": "thumb tip position in hand-lengths from the wrist"
+ }
+}

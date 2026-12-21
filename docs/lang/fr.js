@@ -36,7 +36,7 @@ I18N.add("fr", {
 121: "Allumez la caméra, puis signez cette lettre.", 122: "Formez cette main et ne bougez pas.",
 123: "Aucune lettre marquée difficile pour l’instant : le mélange intelligent est utilisé. Appuyez sur « C’est difficile pour moi » sur n’importe quelle lettre.",
 124: "Vous maîtrisez toutes les lettres – voici un tour de révision complet.", 125: "Guide de la langue des signes", 126: "Voir les 26 →", 127: "Voir moins ←",
-128: "Touchez une lettre pour voir comment la faire. Tournez la paume vers la caméra.", 129: "Voix", 130: "Voix par défaut", 131: "Voix naturelles", 132: "Voix simples",
+128: "Touchez une lettre pour voir comment la faire. Imitez la main de l’image : pour la plupart des lettres, la paume est tournée vers la caméra, mais pas pour G, H, P et Q.", 129: "Voix", 130: "Voix par défaut", 131: "Voix naturelles", 132: "Voix simples",
 133: "Seules des voix simples sont disponibles pour l’instant. Les voix naturelles viennent d’Internet : vérifiez votre connexion, puis", 134: ". Si elles n’apparaissent toujours pas, fermez et rouvrez le navigateur (Edge a les voix les plus naturelles).",
 135: "Vitesse de la voix", 136: "Caméra", 137: "Caméra par défaut", 138: "Seuil de confiance", 139: "Temps de maintien par lettre",
 140: "Dire chaque lettre", 141: "Mode sombre", 142: "Tout effacer", 143: "Phrases enregistrées",
@@ -72,12 +72,12 @@ I18N.add("fr", {
 208: "Faites un poing. Posez le pouce contre le côté de l’index.", 209: "Main à plat, doigts serrés vers le haut. Repliez le pouce sur la paume.",
 210: "Courbez les doigts et le pouce en forme de C, comme pour tenir une tasse.", 211: "Index levé. Les autres doigts touchent le pouce en formant un petit cercle.",
 212: "Repliez le bout des quatre doigts sur le pouce, posé en travers de la paume.", 213: "Le signe OK : le pouce et l’index se touchent, les trois autres doigts levés.",
-214: "L’index et le pouce pointent sur le côté, parallèles, comme un petit bec.", 215: "Index et majeur serrés, pointés sur le côté.",
+214: "Main sur le côté : l’index et le pouce pointent sur le côté, parallèles, comme un petit bec. La paume est tournée vers vous, pas vers la caméra.", 215: "Main sur le côté : l’index et le majeur collés, pointés sur le côté. La paume est tournée vers vous, pas vers la caméra.",
 216: "Faites un poing avec seulement l’auriculaire levé.", 217: "Faites un I, puis dessinez un J dans l’air avec l’auriculaire : vers le bas, puis en courbe.",
 218: "Signe de paix avec le bout du pouce qui touche le majeur, entre les deux doigts.", 219: "Index levé et pouce sur le côté, comme la lettre L.",
 220: "Poing avec le pouce glissé sous les trois premiers doigts.", 221: "Poing avec le pouce glissé sous les deux premiers doigts.",
-222: "Touchez le pouce avec le bout de tous les doigts pour former un O.", 223: "Faites un K, puis tournez-le pour que les doigts pointent vers le bas.",
-224: "Faites un G, puis tournez-le pour que le doigt et le pouce pointent vers le bas.", 225: "Croisez le majeur sur l’index, tous deux levés.",
+222: "Touchez le pouce avec le bout de tous les doigts pour former un O.", 223: "Faites un K, puis tournez la main pour que les doigts pointent vers le bas. La paume est tournée vers le bas, pas vers la caméra.",
+224: "Faites un G, puis tournez la main pour que l’index et le pouce pointent vers le bas. La paume est tournée vers le bas, pas vers la caméra.", 225: "Croisez le majeur sur l’index, tous deux levés.",
 226: "Poing avec le pouce en travers, devant les doigts.", 227: "Poing avec le pouce glissé entre l’index et le majeur.",
 228: "Index et majeur levés et serrés l’un contre l’autre.", 229: "Le signe de paix : index et majeur levés et écartés.",
 230: "Index, majeur et annulaire levés et écartés.", 231: "Poing avec l’index levé et plié en crochet.",
@@ -156,5 +156,7 @@ I18N.add("fr", {
 403: "Ce que c’est – et ce que ce n’est pas :",
 404: "SignSpeak AI vous aide à apprendre et à utiliser l’alphabet dactylologique de l’ASL. Il lit les 26 formes de main des lettres, une à la fois. Il ne comprend pas les signes entiers, les expressions du visage ni la grammaire de la langue des signes, et épeler chaque mot est plus lent que taper : il ne remplace donc ni la langue des signes ni un interprète. De nombreuses communautés sourdes utilisent d’autres langues des signes et d’autres alphabets manuels.",
 405: "Utilise la reconnaissance vocale de votre navigateur. Dans Chrome et Edge, l’audio est envoyé à Google ou Microsoft pour être transcrit.",
-406: "La vitesse d’épellation se mesure comme la vitesse de frappe : chaque mot épelé est chronométré de sa première lettre jusqu’à ce qu’il soit terminé, et 5 lettres comptent pour un mot. À titre de comparaison, on tape environ 36 mots par minute sur un téléphone."
+406: "La vitesse d’épellation se mesure comme la vitesse de frappe : chaque mot épelé est chronométré de sa première lettre jusqu’à ce qu’il soit terminé, et 5 lettres comptent pour un mot. À titre de comparaison, on tape environ 36 mots par minute sur un téléphone.",
+407: "Enregistrer une autre série un autre jour",
+408: "Commencer une nouvelle série ? Les lettres sont enregistrées à nouveau avec le même code, pour que le modèle apprenne comment vos signes varient d’un jour à l’autre. Envoyez d’abord le fichier de cette série."
 });

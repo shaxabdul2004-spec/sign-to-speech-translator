@@ -36,7 +36,7 @@ I18N.add("es", {
 121: "Enciende la cámara y haz esta letra.", 122: "Pon la mano en esta forma y mantenla quieta.",
 123: "Aún no hay letras marcadas como difíciles, así que se usa la mezcla inteligente. Pulsa «Me cuesta» en cualquier letra.",
 124: "Dominas todas las letras: aquí tienes una ronda de repaso completa.", 125: "Guía de lengua de señas", 126: "Ver las 26 →", 127: "Ver menos ←",
-128: "Toca una letra para ver cómo se hace. Pon la palma hacia la cámara.", 129: "Voz", 130: "Voz predeterminada", 131: "Voces naturales", 132: "Voces básicas",
+128: "Toca una letra para ver cómo se hace. Copia la mano de la imagen: en la mayoría de las letras la palma mira a la cámara, pero no en G, H, P y Q.", 129: "Voz", 130: "Voz predeterminada", 131: "Voces naturales", 132: "Voces básicas",
 133: "Ahora solo hay voces básicas. Las voces naturales vienen de internet: revisa tu conexión y luego", 134: ". Si siguen sin aparecer, cierra y vuelve a abrir el navegador (Edge tiene las voces más naturales).",
 135: "Velocidad de la voz", 136: "Cámara", 137: "Cámara predeterminada", 138: "Umbral de confianza", 139: "Tiempo para mantener cada letra",
 140: "Decir cada letra", 141: "Modo oscuro", 142: "Borrar todo", 143: "Frases guardadas",
@@ -72,12 +72,12 @@ I18N.add("es", {
 208: "Cierra el puño. Apoya el pulgar en el lado del dedo índice.", 209: "Mano plana, dedos juntos hacia arriba. Dobla el pulgar sobre la palma.",
 210: "Curva los dedos y el pulgar en forma de C, como si sujetaras una taza.", 211: "Índice hacia arriba. Los demás dedos tocan el pulgar formando un pequeño círculo.",
 212: "Dobla las cuatro puntas de los dedos hacia abajo sobre el pulgar, que cruza la palma.", 213: "El signo de OK: pulgar e índice se tocan, los otros tres dedos hacia arriba.",
-214: "Índice y pulgar apuntan de lado, paralelos, como un pequeño pico.", 215: "Índice y corazón juntos, apuntando de lado.",
+214: "Mano de lado: el índice y el pulgar apuntan hacia un lado, paralelos, como un pico pequeño. La palma mira hacia ti, no hacia la cámara.", 215: "Mano de lado: el índice y el corazón juntos, apuntando hacia un lado. La palma mira hacia ti, no hacia la cámara.",
 216: "Cierra el puño con solo el meñique levantado.", 217: "Haz una I y dibuja una J en el aire con el meñique: hacia abajo y luego en curva.",
 218: "Signo de la paz con la punta del pulgar tocando el dedo corazón entre ambos.", 219: "Índice hacia arriba y pulgar hacia el lado, como la letra L.",
 220: "Puño con el pulgar metido bajo los tres primeros dedos.", 221: "Puño con el pulgar metido bajo los dos primeros dedos.",
-222: "Junta todas las puntas de los dedos con el pulgar para formar una O.", 223: "Haz una K y gírala para que los dedos apunten hacia abajo.",
-224: "Haz una G y gírala para que el dedo y el pulgar apunten hacia abajo.", 225: "Cruza el dedo corazón sobre el índice, ambos hacia arriba.",
+222: "Junta todas las puntas de los dedos con el pulgar para formar una O.", 223: "Haz una K y gírala para que los dedos apunten hacia abajo. La palma mira hacia abajo, no hacia la cámara.",
+224: "Haz una G y gírala para que el índice y el pulgar apunten hacia abajo. La palma mira hacia abajo, no hacia la cámara.", 225: "Cruza el dedo corazón sobre el índice, ambos hacia arriba.",
 226: "Puño con el pulgar cruzado por delante de los dedos.", 227: "Puño con el pulgar metido entre el índice y el corazón.",
 228: "Índice y corazón hacia arriba y juntos.", 229: "El signo de la paz: índice y corazón hacia arriba y separados.",
 230: "Índice, corazón y anular hacia arriba y separados.", 231: "Puño con el índice levantado y doblado como un gancho.",
@@ -156,5 +156,7 @@ I18N.add("es", {
 403: "Qué es y qué no es:",
 404: "SignSpeak AI te ayuda a aprender y usar el alfabeto dactilológico de la ASL. Lee las 26 formas de mano de las letras, una por una. No entiende signos completos, expresiones faciales ni la gramática de la lengua de signos, y deletrear cada palabra es más lento que escribir, así que no sustituye a la lengua de signos ni a un intérprete. Muchas comunidades sordas usan otras lenguas de signos y otros alfabetos manuales.",
 405: "Usa el reconocimiento de voz de tu navegador. En Chrome y Edge, el audio se envía a Google o Microsoft para convertirlo en texto.",
-406: "La velocidad se mide como la de escritura: cada palabra que deletreas se cronometra desde su primera letra hasta que se completa, y cada 5 letras cuentan como una palabra. Como comparación, en el móvil se escriben unas 36 palabras por minuto."
+406: "La velocidad se mide como la de escritura: cada palabra que deletreas se cronometra desde su primera letra hasta que se completa, y cada 5 letras cuentan como una palabra. Como comparación, en el móvil se escriben unas 36 palabras por minuto.",
+407: "Grabar otra ronda otro día",
+408: "¿Empezar una nueva ronda? Las letras se graban de nuevo con el mismo código, para que el modelo aprenda cómo cambian tus signos de un día a otro. Envía primero el archivo de esta ronda."
 });

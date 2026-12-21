@@ -8,6 +8,11 @@
  */
 
 /* ---------- the letter model ---------- */
+// MediaPipe gives x as a share of the picture's width and y as a share of its height, so in a tall phone
+// picture a hand looks squashed. Multiplying x by width / height gives the hand its real shape (signmodel.true_shape).
+export function trueShape(points, aspect) {
+  return points.map(p => ({ x: p.x * aspect, y: p.y, z: p.z }));
+}
 export function normalize(points) {  // 21 points {x, y} -> 42 numbers: wrist at 0, biggest distance 1
   const w = points[0], out = [];
   for (const p of points) out.push(p.x - w.x, p.y - w.y);

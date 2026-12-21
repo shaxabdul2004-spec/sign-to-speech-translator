@@ -36,7 +36,7 @@ I18N.add("id", {
 121: "Nyalakan kamera, lalu isyaratkan huruf ini.", 122: "Buat bentuk tangan ini dan tahan diam.",
 123: "Belum ada huruf yang ditandai sulit, jadi dipakai campuran pintar. Tekan “Ini sulit bagi saya” pada huruf mana saja.",
 124: "Anda sudah menguasai semua huruf – ini ronde ulangan lengkap.", 125: "Panduan bahasa isyarat", 126: "Lihat semua 26 →", 127: "Tampilkan lebih sedikit ←",
-128: "Ketuk huruf untuk melihat cara membuatnya. Hadapkan telapak tangan ke kamera.", 129: "Suara", 130: "Suara bawaan", 131: "Suara alami", 132: "Suara dasar",
+128: "Ketuk huruf untuk melihat cara membuatnya. Tiru tangan di gambar: untuk sebagian besar huruf telapak tangan menghadap kamera, tetapi tidak untuk G, H, P, dan Q.", 129: "Suara", 130: "Suara bawaan", 131: "Suara alami", 132: "Suara dasar",
 133: "Saat ini hanya ada suara dasar. Suara alami berasal dari internet: periksa koneksi Anda, lalu", 134: ". Jika masih tidak muncul, tutup dan buka lagi browser (Edge punya suara paling alami).",
 135: "Kecepatan bicara", 136: "Kamera", 137: "Kamera bawaan", 138: "Ambang keyakinan", 139: "Waktu tahan per huruf",
 140: "Ucapkan setiap huruf", 141: "Mode gelap", 142: "Hapus semua", 143: "Kalimat tersimpan",
@@ -72,12 +72,12 @@ I18N.add("id", {
 208: "Kepalkan tangan. Letakkan ibu jari di sisi jari telunjuk.", 209: "Tangan datar, jari rapat menghadap ke atas. Lipat ibu jari di atas telapak.",
 210: "Lengkungkan jari dan ibu jari membentuk C, seperti memegang cangkir.", 211: "Telunjuk ke atas. Jari lainnya menyentuh ibu jari membentuk lingkaran kecil.",
 212: "Tekuk keempat ujung jari ke bawah di atas ibu jari yang melintang di telapak.", 213: "Isyarat OK: ibu jari dan telunjuk bersentuhan, tiga jari lain ke atas.",
-214: "Telunjuk dan ibu jari menunjuk ke samping, sejajar, seperti paruh kecil.", 215: "Telunjuk dan jari tengah rapat, menunjuk ke samping.",
+214: "Tangan menyamping: telunjuk dan ibu jari menunjuk ke samping, sejajar, seperti paruh kecil. Telapak tangan menghadap Anda, bukan ke kamera.", 215: "Tangan menyamping: telunjuk dan jari tengah dirapatkan, menunjuk ke samping. Telapak tangan menghadap Anda, bukan ke kamera.",
 216: "Kepalkan tangan dengan hanya jari kelingking terangkat.", 217: "Buat huruf I, lalu gambar J di udara dengan kelingking: ke bawah, lalu melengkung.",
 218: "Isyarat damai dengan ujung ibu jari menyentuh jari tengah di antara keduanya.", 219: "Telunjuk ke atas dan ibu jari ke samping, seperti huruf L.",
 220: "Kepalan dengan ibu jari terselip di bawah tiga jari pertama.", 221: "Kepalan dengan ibu jari terselip di bawah dua jari pertama.",
-222: "Sentuhkan semua ujung jari ke ibu jari membentuk O.", 223: "Buat K, lalu putar sehingga jari menunjuk ke bawah.",
-224: "Buat G, lalu putar sehingga jari dan ibu jari menunjuk ke bawah.", 225: "Silangkan jari tengah di atas telunjuk, keduanya ke atas.",
+222: "Sentuhkan semua ujung jari ke ibu jari membentuk O.", 223: "Buat K, lalu putar tangan sampai jari-jari menunjuk ke bawah. Telapak tangan menghadap ke bawah, bukan ke kamera.",
+224: "Buat G, lalu putar tangan sampai telunjuk dan ibu jari menunjuk ke bawah. Telapak tangan menghadap ke bawah, bukan ke kamera.", 225: "Silangkan jari tengah di atas telunjuk, keduanya ke atas.",
 226: "Kepalan dengan ibu jari melintang di depan jari-jari.", 227: "Kepalan dengan ibu jari terselip di antara telunjuk dan jari tengah.",
 228: "Telunjuk dan jari tengah ke atas dan rapat.", 229: "Isyarat damai: telunjuk dan jari tengah ke atas dan terpisah.",
 230: "Telunjuk, jari tengah, dan jari manis ke atas dan terpisah.", 231: "Kepalan dengan telunjuk terangkat dan ditekuk seperti kait.",
@@ -156,5 +156,7 @@ I18N.add("id", {
 403: "Apa ini – dan apa yang bukan:",
 404: "SignSpeak AI membantu Anda mempelajari dan menggunakan alfabet ejaan jari ASL. Aplikasi ini membaca 26 bentuk tangan huruf satu per satu. Aplikasi ini tidak memahami isyarat utuh, ekspresi wajah, atau tata bahasa isyarat, dan mengeja setiap kata lebih lambat daripada mengetik, jadi aplikasi ini bukan pengganti bahasa isyarat atau juru bahasa. Banyak komunitas Tuli menggunakan bahasa isyarat dan alfabet jari yang lain.",
 405: "Menggunakan pengenalan suara browser Anda. Di Chrome dan Edge, audio dikirim ke Google atau Microsoft untuk diubah menjadi teks.",
-406: "Kecepatan mengeja diukur seperti kecepatan mengetik: setiap kata yang Anda eja dihitung waktunya dari huruf pertama sampai selesai, dan setiap 5 huruf dihitung sebagai satu kata. Sebagai perbandingan, orang mengetik sekitar 36 kata per menit di ponsel."
+406: "Kecepatan mengeja diukur seperti kecepatan mengetik: setiap kata yang Anda eja dihitung waktunya dari huruf pertama sampai selesai, dan setiap 5 huruf dihitung sebagai satu kata. Sebagai perbandingan, orang mengetik sekitar 36 kata per menit di ponsel.",
+407: "Rekam satu putaran lagi di hari lain",
+408: "Mulai putaran baru? Huruf direkam lagi dengan kode yang sama, agar model belajar bagaimana isyarat Anda berbeda dari hari ke hari. Kirim dulu file putaran ini."
 });

@@ -14,6 +14,7 @@ options = vision.HandLandmarkerOptions(
 detector = vision.HandLandmarker.create_from_options(options)
 camera = cv2.VideoCapture(0)
 counts = {}
+checked_size = False  # data.csv has no camera size: signmodel.OWNER_ASPECT assumes 640 x 480 (width / height = 4:3)
 last_key = "none"
 
 while True:
@@ -26,6 +27,11 @@ while True:
     result = detector.detect_for_video(image, int(time.monotonic() * 1000))
 
     height, width, _ = frame.shape
+    if not checked_size:
+        checked_size = True
+        print(f"Camera picture: {width} x {height}")
+        if abs(width / height - 4 / 3) > 0.01:
+            print("!! This camera is not 4:3. Record into a new file, or the model will see your hands squashed (see signmodel.true_shape).")
     for hand in result.hand_landmarks:
         for point in hand:
             cv2.circle(frame, (int(point.x * width), int(point.y * height)), 5, (0, 255, 0), -1)

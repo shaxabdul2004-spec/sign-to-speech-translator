@@ -11,7 +11,7 @@
    "z_height": 0.35,
    "z_strokes": 2
   },
-  "caught": 21,
+  "caught": 22,
   "mixups": 0
  },
  "best": {
@@ -25,13 +25,13 @@
    "z_height": 0.35,
    "z_strokes": 2
   },
-  "caught": 21,
+  "caught": 22,
   "mixups": 0
  },
  "per_person": {
   "P-FE8D J": "1/1",
   "P-FE8D Z": "2/2",
-  "P-N39D J": "4/5",
+  "P-N39D J": "5/5",
   "P-N39D Z": "5/5",
   "P01 J": "5/5",
   "P01 Z": "4/5"

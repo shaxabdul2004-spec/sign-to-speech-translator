@@ -1,6 +1,7 @@
 """Browser tests: the real web app, run by Playwright with a fake camera (fakecam.py).
 
-- docs/core.js gives the same answers as the Python code (letter model and J/Z rules)
+- docs/core.js gives the same answers as the Python code (letter model, camera-shape fix and J/Z rules)
+- a tall phone picture is read like a wide one
 - "Did you mean…?" suggestions
 - every language file is complete
 - end to end: the app reads H, E, Y from photos and builds the word HEY
@@ -56,13 +57,14 @@ def test_js_model_matches_python(page):
     net = signmodel.load()
     rows = list(csv.reader(open(os.path.join(ROOT, "data.csv"))))[::300]
     hands = [np.array(r[1:], float).reshape(21, 3) for r in rows]
-    js = page.evaluate("""async hands => {
-        const core = await import('/core.js');
-        const model = await (await fetch('/model.json')).json();
-        return hands.map(h => core.predict(model, core.normalize(h.map(([x, y]) => ({x, y})))));
-    }""", [h[:, :2].tolist() for h in hands])
-    for hand, chances in zip(hands, js):
-        assert np.abs(np.array(chances) - signmodel.predict_proba(net, hand)).max() < 1e-6
+    for aspect in (640 / 480, 480 / 640):
+        js = page.evaluate("""async ([hands, aspect]) => {
+            const core = await import('/core.js');
+            const model = await (await fetch('/model.json')).json();
+            return hands.map(h => core.predict(model, core.normalize(core.trueShape(h.map(([x, y]) => ({x, y})), aspect))));
+        }""", [[h[:, :2].tolist() for h in hands], aspect])
+        for hand, chances in zip(hands, js):
+            assert np.abs(np.array(chances) - signmodel.predict_proba(net, signmodel.true_shape(hand, aspect))).max() < 1e-6
 
 
 def test_js_motion_rules_match_python(page):
@@ -136,6 +138,33 @@ def test_app_spells_a_word_end_to_end(browser, site):
     assert page.input_value("#sentence") == "I NEED HELP "
     page.close()
     assert not errors, errors
+
+
+def read_letters(browser, site, camera, letters):
+    page = fakecam.open_app(browser, site, camera=camera)
+    seen = {}
+    for letter in letters:
+        page.evaluate(f"window.__show = '{letter}'")
+        try:
+            page.wait_for_function(f"document.getElementById('seen').textContent === '{letter}'", timeout=6000)
+            seen[letter] = letter
+        except playwright_api.TimeoutError:
+            seen[letter] = page.text_content("#seen")
+        page.evaluate("window.__show = null")
+        page.wait_for_timeout(500)
+    page.close()
+    return seen
+
+
+def test_tall_phone_picture_reads_like_a_wide_one(browser, site):
+    """A reviewer found the D photo read as D in a wide picture but as X in a tall one (hand squashed).
+    With the camera-shape fix, the same photo must give the same letter in both. (The D photo itself is now
+    read as L in both shapes: a picture problem, listed in the README, so it is not used here.)"""
+    letters = "AEHLOY"
+    wide = read_letters(browser, site, (640, 480), letters)
+    tall = read_letters(browser, site, (480, 640), letters)
+    assert wide == {L: L for L in letters}, wide
+    assert tall == wide, tall
 
 
 @pytest.mark.parametrize("path", ["index.html", "contribute.html", "project.html"])

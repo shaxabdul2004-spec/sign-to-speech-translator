@@ -1,0 +1,54 @@
+{
+ "P-OWNER": {
+  "hand": "right",
+  "experience": "learning",
+  "rounds": [
+   {
+    "round": 1,
+    "device": "computer",
+    "camera": "640x480",
+    "aspect": 1.3333,
+    "aspect_source": "camera size (bone-length check: 1.57 -> 4:3)"
+   }
+  ]
+ },
+ "P-FE8D": {
+  "hand": "right",
+  "experience": "none",
+  "rounds": [
+   {
+    "round": 1,
+    "device": "phone",
+    "camera": "0x0",
+    "aspect": 0.75,
+    "aspect_source": "estimated from bone lengths: 0.89 -> 3:4 (tall phone) (the file saved no camera size)"
+   }
+  ]
+ },
+ "P-N39D": {
+  "hand": "left",
+  "experience": "none",
+  "rounds": [
+   {
+    "round": 1,
+    "device": "computer",
+    "camera": "640x480",
+    "aspect": 1.3333,
+    "aspect_source": "camera size (bone-length check: 1.56 -> 4:3)"
+   }
+  ]
+ },
+ "P01": {
+  "hand": "right",
+  "experience": "none",
+  "rounds": [
+   {
+    "round": 1,
+    "device": "phone",
+    "camera": "0x0",
+    "aspect": 0.75,
+    "aspect_source": "estimated from bone lengths: 0.84 -> 3:4 (tall phone) (the file saved no camera size)"
+   }
+  ]
+ }
+}

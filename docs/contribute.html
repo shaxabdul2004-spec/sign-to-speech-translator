@@ -281,6 +281,7 @@ header [data-lang-slot]+a{margin-left:12px}
         <a class="btn primary" id="downloadBtn" href="#" download>Save my data file</a>
         <button class="btn" id="backRecord">Record more letters</button>
       </div>
+      <button class="btn" id="newRound" style="margin-top:12px">Record another round on another day</button>
       <p class="status" id="fileStatus" aria-live="polite"></p>
       <p class="meta" style="margin-top:16px">Send the file (<b id="fileName"></b>) to the person who gave you this link, for example by Telegram or email. Your anonymous code: <b id="codeOut"></b></p>
       <button class="btn" id="eraseBtn" style="margin-top:8px">Delete my recording from this browser</button>
@@ -301,12 +302,12 @@ const TIPS = {
   A: "Make a fist. Rest your thumb against the side of your index finger.", B: "Flat hand, fingers together pointing up. Fold your thumb across your palm.",
   C: "Curve your fingers and thumb into a C, as if holding a cup.", D: "Index finger up. The other fingers touch your thumb in a small circle.",
   E: "Bend all four fingertips down onto your thumb, which lies across your palm.", F: "The OK sign: thumb and index finger touch, the other three fingers up.",
-  G: "Index finger and thumb point sideways, parallel, like a small beak.", H: "Index and middle fingers together, pointing sideways.",
+  G: "Hand on its side: index finger and thumb point sideways, parallel, like a small beak. Your palm faces you, not the camera.", H: "Hand on its side: index and middle fingers together, pointing sideways. Your palm faces you, not the camera.",
   I: "Make a fist with only your little finger up.", J: "Make an I, then draw a J in the air with your little finger: down, then curve.",
   K: "Peace sign with your thumb tip touching the middle finger between them.", L: "Index finger up and thumb out to the side, like the letter L.",
   M: "Fist with your thumb tucked under your first three fingers.", N: "Fist with your thumb tucked under your first two fingers.",
-  O: "Touch all your fingertips to your thumb to make an O.", P: "Make a K, then turn it so your fingers point down.",
-  Q: "Make a G, then turn it so your finger and thumb point down.", R: "Cross your middle finger over your index finger, both up.",
+  O: "Touch all your fingertips to your thumb to make an O.", P: "Make a K, then turn it so your fingers point down. Your palm faces down, not the camera.",
+  Q: "Make a G, then turn it so your finger and thumb point down. Your palm faces down, not the camera.", R: "Cross your middle finger over your index finger, both up.",
   S: "Fist with your thumb across the front of your fingers.", T: "Fist with your thumb tucked between your index and middle fingers.",
   U: "Index and middle fingers up and pressed together.", V: "The peace sign: index and middle fingers up and apart.",
   W: "Index, middle and ring fingers up and spread apart.", X: "Fist with your index finger raised and bent like a hook.",
@@ -492,6 +493,7 @@ function loop() {
   const edge = one && one.some(p => p.x < 0.02 || p.x > 0.98 || p.y < 0.02 || p.y > 0.98);
   const small = one && dist(one[0], one[9]) < 0.05;
   latest = one && !edge && !small ? { t: now, pts: one } : null;
+  if (video.videoWidth) cameraSize = `${video.videoWidth}x${video.videoHeight}`;
   if (!recording) {
     if (!hands.length) setPill("bad", "No hand seen – show your hand");
     else if (hands.length > 1) setPill("bad", "Two hands seen – show only one");
@@ -509,10 +511,11 @@ function drawHand(pts) {
 }
 
 /* ---------- J and Z: the app's own movement rules (core.js), to measure how often they are detected ---------- */
-function detectMotion(frames) {  // frames: [{t, pts}], one whole recorded try
+let cameraSize = "";  // the camera picture's width x height, saved with every letter (phones often give a tall picture)
+function detectMotion(frames, aspect) {  // frames: [{t, pts}], one whole recorded try
   const trail = [];
   for (const f of frames) {
-    trail.push(core.trailFrame(f.t, f.pts));
+    trail.push(core.trailFrame(f.t, core.trueShape(f.pts, aspect)));  // the real hand shape, like the app
     const found = core.detectMotion(trail, f.t);
     if (found) return found;
   }
@@ -585,7 +588,8 @@ function finishRecording() {
   if (MOTION.includes(l)) {
     if (buffer.length < 15) { setStatus("warn", "Your hand was not seen clearly enough. Please try again."); return; }
     const frames = buffer.map(f => ({ t: f.t, pts: f.pts.map(([x, y, z]) => ({ x, y, z })) }));
-    const detected = detectMotion(frames);
+    const detected = detectMotion(frames, video.videoWidth / video.videoHeight || 4 / 3);
+    (data.cameras ||= {})[l] = cameraSize;
     data.motion[l].push({ frames: buffer, detected });
     save();
     const left = TRIALS - data.motion[l].length;
@@ -595,6 +599,7 @@ function finishRecording() {
   } else {
     if (buffer.length < 20) { setStatus("warn", `Only ${buffer.length} good frames – keep your whole hand in the picture and try again.`); return; }
     data.static[l] = buffer.map(f => [l, ...f.pts.flat()]);
+    (data.cameras ||= {})[l] = cameraSize;
     save();
     setStatus("good", `✓ Saved ${buffer.length} samples of ${l}.`);
     afterLetter();
@@ -616,9 +621,9 @@ $("skipBtn").onclick = () => {
 /* ---------- finish: the file ---------- */
 function buildFile() {
   const out = { ...data, finished: new Date().toISOString(),
-    device: { mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent), screen: `${screen.width}x${screen.height}`, camera: `${video.videoWidth}x${video.videoHeight}` },
-    columns: "static rows: label, then x,y,z for 21 hand points (mirrored like the app; 0..1 of the picture)" };
-  const name = `signspeak-data-${data.participant.code}.txt`;  // .txt: phones allow sharing and saving text files (not .json)
+    device: { mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent), screen: `${screen.width}x${screen.height}`, camera: cameraSize || `${video.videoWidth}x${video.videoHeight}` },
+    columns: "static rows: label, then x,y,z for 21 hand points (mirrored like the app; 0..1 of the picture's width and height; cameras: picture size per letter)" };
+  const name = `signspeak-data-${data.participant.code}${data.round > 1 ? "-round" + data.round : ""}.txt`;  // .txt: phones allow sharing and saving text files (not .json)
   return { name, file: new File([JSON.stringify(out)], name, { type: "text/plain" }) };
 }
 $("finishBtn").onclick = () => {
@@ -662,6 +667,13 @@ $("shareBtn").onclick = async () => {
 };
 function setFileStatus(kind, text) { $("fileStatus").className = "status " + kind; $("fileStatus").textContent = text; }
 $("backRecord").onclick = () => { show("stepRecord"); startCamera(); };
+// another round on another day: the same person and code, all letters again (the model learns day-to-day variation)
+$("newRound").onclick = () => {
+  const q = "Start a new round? The letters are recorded again under the same code, so the model learns how your signs vary from day to day. Send the file from this round first.";
+  if (!confirm(window.I18N ? I18N.t(q) : q)) return;
+  data = { ...fresh(), participant: data.participant, consent: data.consent, round: (data.round || 1) + 1 };
+  save(); location.reload();
+};
 $("eraseBtn").onclick = () => {
   const q = "Delete your recording from this browser? Download or share the file first if you want to send it.";
   if (!confirm(window.I18N ? I18N.t(q) : q)) return;

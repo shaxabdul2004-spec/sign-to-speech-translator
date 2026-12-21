@@ -47,9 +47,10 @@ class SignTranslator:
         self.status = "Show your hand to the camera"
         self.no_hand_count = 0
 
-    def guess(self, hand):
-        """Guess the letter for one hand. The model learned both hands (mirrored copies)."""
-        chances = signmodel.predict_proba(self.model, [[point.x, point.y] for point in hand])
+    def guess(self, hand, aspect=4 / 3):
+        """Guess the letter for one hand. The model learned both hands (mirrored copies).
+        aspect = the picture's width / height: x is multiplied by it so the hand has its real shape."""
+        chances = signmodel.predict_proba(self.model, [[point.x * aspect, point.y] for point in hand])
         best = chances.argmax()
         return self.model["letters"][best], chances[best]
 
@@ -72,6 +73,7 @@ class SignTranslator:
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         now = time.monotonic() * 1000
         hands = self.detector.detect_for_video(image, int(now)).hand_landmarks
+        aspect = frame.shape[1] / frame.shape[0]  # width / height of the picture
         assigned = self.assign_hands(hands)
 
         new_letters = []
@@ -81,7 +83,7 @@ class SignTranslator:
             letter, sure = None, 0.0
             if hand:
                 draw_hand(frame, hand)
-                guessed, sure = self.guess(hand)
+                guessed, sure = self.guess(hand, aspect)
                 if sure > SURE_ENOUGH:
                     letter = guessed
                 slot["missing"] = 0
@@ -91,7 +93,7 @@ class SignTranslator:
                 if slot["missing"] == LOWER_FRAMES:
                     slot["added"] = None
 
-            moved = self.check_motion(slot, hand, now) if hand else None
+            moved = self.check_motion(slot, hand, now, aspect) if hand else None
             if moved:
                 letter = moved
                 # the still letter added at the start of the movement (e.g. I before J) is replaced
@@ -130,9 +132,9 @@ class SignTranslator:
             self.speak_word()
         self.status = self.make_status(hands)
 
-    def check_motion(self, slot, hand, now):
+    def check_motion(self, slot, hand, now, aspect=4 / 3):
         """J and Z: keep the last 3 seconds of this hand's movement and check the rules (motion.py)."""
-        points = [[point.x, point.y] for point in hand]
+        points = [[point.x * aspect, point.y] for point in hand]
         slot["trail"] = [f for f in slot["trail"] if now - f[0] <= motion.Z_WINDOW_MS]
         slot["trail"].append(motion.frame_info(now, points))
         if now < slot["cooldown_until"]:

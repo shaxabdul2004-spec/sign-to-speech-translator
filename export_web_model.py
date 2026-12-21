@@ -8,8 +8,9 @@ numpy (signmodel.py). How the model is built is explained in signmodel.py:
 - every sample is also learned slightly turned and stretched ("augmentation"), so a tilted or
   differently shaped hand is still recognised
 - every sample is also learned mirrored, so the left hand works too
+- x is multiplied by the camera picture's width / height, so tall phone pictures give the same shape
 
-Training data: dataset_all.csv (you + volunteers, made by import_contributions.py) if it exists,
+Training data: data/landmarks.csv (you + volunteers, made by import_contributions.py) if it exists,
 else data.csv (your recordings only). For honest accuracy numbers, run evaluate.py: it tests on
 people the model has never seen.
 """

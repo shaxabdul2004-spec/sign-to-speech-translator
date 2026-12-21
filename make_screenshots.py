@@ -16,8 +16,8 @@ def main():
 
         # dark and light theme, the app reading a letter
         page = fakecam.open_app(browser, base)
-        page.evaluate("window.__show = 'F'")
-        page.wait_for_function("document.getElementById('sentence').value.endsWith('F')", timeout=15000)
+        page.evaluate("window.__show = 'C'")
+        page.wait_for_function("document.getElementById('sentence').value.endsWith('C')", timeout=15000)
         page.wait_for_timeout(300)
         page.screenshot(path=OUT + "app-dark.png")
         page.evaluate("window.__show = null")

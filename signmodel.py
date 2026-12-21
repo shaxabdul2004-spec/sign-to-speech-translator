@@ -7,6 +7,12 @@ numpy (predict_proba), and tests/test_web.py checks that both give the same answ
 Input: the 21 hand points from MediaPipe, x and y only (the browser's MediaPipe measures depth
 differently, so z is left out). They are moved so the wrist is at 0 and scaled so the biggest
 distance is 1, so the hand's position and size in the picture don't matter.
+
+Camera shape: MediaPipe gives x as a share of the picture's WIDTH and y as a share of its HEIGHT.
+In a tall phone picture the same hand gets a much smaller x than in a wide laptop picture, so it
+looks squashed. true_shape() multiplies x by width / height first, so the hand keeps its real shape
+whatever the camera. Every recording is stored as it came from the camera, with its camera shape in
+data/participants.json, and corrected when it is loaded.
 """
 import csv
 import json
@@ -24,6 +30,13 @@ def normalize_xy(points):
     points = points - points[0]
     biggest = np.abs(points).max()
     return (points / biggest if biggest > 0 else points).flatten()
+
+
+def true_shape(points, aspect):
+    """Multiply x by the picture's width / height, so the hand has its real shape. Same as trueShape() in docs/core.js."""
+    p = np.array(points, float)
+    p[:, 0] *= aspect
+    return p
 
 
 def mirror(points):
@@ -70,6 +83,7 @@ def to_json(model):
     """The trained network as plain numbers, for docs/model.json."""
     return {
         "features": "xy",
+        "shape": "x is multiplied by the picture's width / height before normalising (true_shape)",
         "letters": [str(letter) for letter in model.classes_],
         "layers": [{"weights": w.round(6).tolist(), "biases": b.round(6).tolist()}
                    for w, b in zip(model.coefs_, model.intercepts_)],
@@ -94,23 +108,50 @@ def predict_proba(net, hand):
     return e / e.sum()
 
 
-def load_people(prefer_all=True):
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.path.join(HERE, "data")
+OWNER_ASPECT = 640 / 480  # the owner recorded data.csv with record_data.py: OpenCV's default 640 x 480 camera
+
+
+def takes_in_order(labels):
+    """Number the takes: a new take starts whenever the letter changes in recording order."""
+    takes, n = [], 0
+    for i, L in enumerate(labels):
+        if i and L != labels[i - 1]:
+            n += 1
+        takes.append(n)
+    return takes
+
+
+def load_people(prefer_all=True, correct_shape=True):
     """Every recorded sample, grouped by person, in recording order.
 
-    dataset_all.csv (made by import_contributions.py: owner + volunteers) if it exists, else data.csv (owner only).
-    Returns {person: {"hand", "experience", "labels": [...], "hands": [21 x 3 arrays]}}.
+    data/landmarks.csv (owner + volunteers, made by import_contributions.py) if it exists, else data.csv (owner only).
+    Returns {person: {"hand", "experience", "aspect", "labels": [...], "takes": [...], "aspects": [...], "hands": [21 x 3 arrays]}}.
+    "takes" numbers the separate recordings: frames with the same take number come from one continuous hold.
+    correct_shape=False gives the hands as the camera reported them (only to measure what the camera fix changes).
     """
-    here = os.path.dirname(os.path.abspath(__file__))
     people = {}
-    if prefer_all and os.path.exists(os.path.join(here, "dataset_all.csv")):
-        for r in csv.reader(open(os.path.join(here, "dataset_all.csv"))):
-            if len(r) == 67:
-                p = people.setdefault(r[0], {"hand": r[1], "experience": r[2], "labels": [], "hands": []})
-                p["labels"].append(r[3])
-                p["hands"].append(np.array(r[4:], float).reshape(21, 3))
+    landmarks = os.path.join(DATA, "landmarks.csv")
+    if prefer_all and os.path.exists(landmarks):
+        reader = csv.reader(open(landmarks))
+        next(reader)  # header: participant, hand, experience, round, take, aspect, label, x0, y0, z0, ...
+        for r in reader:
+            p = people.setdefault(r[0], {"hand": r[1], "experience": r[2], "labels": [], "takes": [], "aspects": [], "hands": []})
+            p["takes"].append(int(r[4]))
+            p["aspects"].append(float(r[5]))
+            p["labels"].append(r[6])
+            p["hands"].append(np.array(r[7:], float).reshape(21, 3))
     else:
-        p = people.setdefault("P-OWNER", {"hand": "right", "experience": "learning", "labels": [], "hands": []})
-        for r in csv.reader(open(os.path.join(here, "data.csv"))):
-            p["labels"].append(r[0])
-            p["hands"].append(np.array(r[1:], float).reshape(21, 3))
+        p = people.setdefault("P-OWNER", {"hand": "right", "experience": "learning", "labels": [], "takes": [], "aspects": [], "hands": []})
+        for r in csv.reader(open(os.path.join(HERE, "data.csv"))):
+            if r:
+                p["labels"].append(r[0])
+                p["hands"].append(np.array(r[1:], float).reshape(21, 3))
+        p["takes"] = takes_in_order(p["labels"])
+        p["aspects"] = [OWNER_ASPECT] * len(p["labels"])
+    for p in people.values():
+        p["aspect"] = float(np.median(p["aspects"]))  # the usual camera shape of this person
+        if correct_shape:
+            p["hands"] = [true_shape(h, a) for h, a in zip(p["hands"], p["aspects"])]
     return people

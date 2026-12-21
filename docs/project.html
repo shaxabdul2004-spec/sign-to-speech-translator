@@ -32,7 +32,7 @@ header nav{margin-left:auto;display:flex;gap:4px;overflow-x:auto}
 header nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500;padding:6px 10px;border-radius:8px;white-space:nowrap}
 header nav a:hover{color:var(--ink);background:var(--sunk)}
 @media (max-width:760px){header nav{display:none}}
-.hero{padding:64px 0 40px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+.hero{padding-top:64px;padding-bottom:40px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
 @media (max-width:860px){.hero{grid-template-columns:1fr;padding-top:40px}}
 .kicker{color:var(--accent2);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
 .hero h1{font-size:clamp(38px,6vw,58px)}
@@ -79,6 +79,10 @@ td code,p code,li code{font:14px ui-monospace,Consolas,monospace;background:var(
 .bar.low i{background:var(--warn)}
 .legend{color:var(--muted);font-size:13px;margin:8px 4px 0}
 .mixups{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.heat th,.heat td{text-align:center;padding:6px 5px;font-size:13px;min-width:30px}
+.heat td.fail,.key.fail{background:#991b1b;color:#fff;font-weight:700}
+.heat td.weak,.key.weak{background:#854d0e;color:#fff}
+.key{padding:1px 6px;border-radius:5px}
 .mix{background:var(--sunk);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px}
 .mix b{color:var(--warn)}
 ul.clean{margin:0;padding-left:20px;color:var(--muted)}
@@ -117,7 +121,7 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
         <a class="btn ghost" href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator">Source code on GitHub</a>
       </div>
     </div>
-    <figure><img class="shot" src="screenshots/app-dark.png" alt="SignSpeak AI recognising the letter F from a hand on camera" width="1280" height="760"></figure>
+    <figure><img class="shot" src="screenshots/app-dark.png" alt="SignSpeak AI recognising the letter C from a hand on camera" width="1280" height="760"></figure>
   </div>
 
   <section id="overview" aria-labelledby="h-overview">
@@ -125,9 +129,9 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
       <h2 id="h-overview">Overview</h2>
       <p class="sub">SignSpeak AI reads the 26 letters of the ASL manual alphabet, one at a time, from a webcam. In <b>Practice</b> mode it shows a letter and tells you whether your hand shape is right. In <b>Spell</b> mode the recognised letters become words, which are spoken aloud.</p>
       <div class="grid g4" id="stats">
-        <div class="card stat"><b id="sNew">–</b><span>letters right for a person the model has never seen</span></div>
+        <div class="card stat"><b id="sNew">–</b><span>of frames read right for a person the model has never seen (some letters still fail completely)</span></div>
         <div class="card stat"><b>26</b><span>ASL letters (24 hand shapes + J and Z by movement)</span></div>
-        <div class="card stat"><b id="sSamples">–</b><span>recorded hand samples</span></div>
+        <div class="card stat"><b id="sSamples">–</b><span>separate recordings (takes): one continuous hold of one letter</span></div>
         <div class="card stat"><b>0</b><span>requests to other servers: video and hand points stay on the device</span></div>
       </div>
       <div class="grid g3" style="margin-top:16px">
@@ -224,19 +228,21 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
   <section id="data" aria-labelledby="h-data">
     <div class="wrap">
       <h2 id="h-data">Dataset</h2>
-      <p class="sub">Each sample is one camera frame: a letter and the x, y, z of 21 hand points, never the image. The owner recorded with <code>record_data.py</code> (hold a sign and its letter key); volunteers recorded on the <a href="contribute.html">data collection page</a> after giving consent, under an anonymous code.</p>
+      <p class="sub">Each sample is one camera frame: a letter and the x, y, z of 21 hand points, never the image. The owner recorded with <code>record_data.py</code> (hold a sign and its letter key); volunteers recorded on the <a href="contribute.html">data collection page</a> after giving consent, under an anonymous code. The whole dataset is open, in <a href="https://github.com/shaxabdul2004-spec/sign-to-speech-translator/tree/main/data"><code>data/</code></a>, so every number on this page can be reproduced.</p>
       <div class="grid g4">
-        <div class="card stat"><b id="dSamples">–</b><span>samples</span></div>
-        <div class="card stat"><b id="dPeople">–</b><span>people (one left-handed)</span></div>
-        <div class="card stat"><b>24</b><span>static letters (all except J, Z)</span></div>
+        <div class="card stat"><b id="dTakes">–</b><span>separate takes (one continuous hold of one letter): the real amount of data</span></div>
+        <div class="card stat"><b id="dSamples">–</b><span>frames in those takes</span></div>
+        <div class="card stat"><b id="dPeople">–</b><span>people (one left-handed); none of them knows sign language well yet</span></div>
         <div class="card stat"><b id="dDup">–</b><span>frames almost identical to the frame before</span></div>
       </div>
-      <div class="tablebox" tabindex="0" role="region" aria-label="Samples per person" style="margin-top:16px">
-        <table><thead><tr><th scope="col">Person</th><th scope="col">Hand</th><th scope="col">Sign-language experience</th><th scope="col">Samples</th></tr></thead><tbody id="dPeopleRows"></tbody></table>
+      <div class="note"><b>Why takes, not frames.</b> The camera records about 30 frames a second, so one 4-second hold of a letter gives about 100 frames that are nearly the same. The volunteers recorded each letter once; the owner recorded 9 letters two or three times. The dataset is therefore closer to <b id="dTakes2">–</b> examples than to <span id="dSamples2">–</span>.</div>
+      <div class="tablebox" tabindex="0" role="region" aria-label="Data per person" style="margin-top:16px">
+        <table><thead><tr><th scope="col">Person</th><th scope="col">Hand</th><th scope="col">Sign-language experience</th><th scope="col">Camera picture</th><th scope="col">Takes</th><th scope="col">Frames</th></tr></thead><tbody id="dPeopleRows"></tbody></table>
       </div>
+      <p class="legend">Two volunteers recorded on phones held upright. Their files did not save the camera size (a bug, now fixed), so the picture shape was worked out from the hand itself: bones do not change length, so the right shape is the one that keeps bone lengths constant. On the two recordings with a known 640 × 480 camera, this method also points to a wide picture.</p>
       <div class="card" style="margin-top:16px">
-        <h3>Samples per letter (all people)</h3>
-        <div class="bars" id="countBars" role="img" aria-label="Bar chart of samples per letter"></div>
+        <h3>Frames per letter (all people)</h3>
+        <div class="bars" id="countBars" role="img" aria-label="Bar chart of frames per letter"></div>
       </div>
     </div>
   </section>
@@ -244,27 +250,36 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
   <section id="results" aria-labelledby="h-results">
     <div class="wrap">
       <h2 id="h-results">Evaluation</h2>
-      <p class="sub">Reproduce with <code>python evaluate.py</code>. Every test trains the same model as the app; what changes is <b>which samples are held back</b> for testing. The first number is the honest one.</p>
+      <p class="sub">Reproduce with <code>python evaluate.py</code> (it uses the open dataset). Every test trains the same model as the app; what changes is <b>which samples are held back</b>. A fair test never has frames of the same take in both training and testing. The first number is the honest one.</p>
       <div class="tablebox" tabindex="0" role="region" aria-label="Evaluation results table">
         <table>
-          <thead><tr><th scope="col">Test</th><th scope="col">Held back for testing</th><th scope="col">Accuracy</th><th scope="col">What it shows</th></tr></thead>
+          <thead><tr><th scope="col">Test</th><th scope="col">Held back for testing</th><th scope="col">Accuracy (share of frames)</th><th scope="col">What it shows</th></tr></thead>
           <tbody id="testRows"><tr><td colspan="4">Loading results…</td></tr></tbody>
         </table>
       </div>
       <div class="note" id="leakNote">
-        <b>Why a random split is misleading.</b> The camera records about 30 frames a second, so most frames are near-copies of the frame before. A random test frame almost always has a twin in the training data. Test 3 removes that leak and still scores about 99%, so the real gap is <b>between people</b>, not between moments: the model needs more signers.
+        <b>Why a random split is misleading.</b> Almost every frame has near-copies from the same take, so a random test frame nearly always has a twin in the training data. An earlier version of this page also had a “same people, new moment” test that cut each take into time blocks. A reviewer showed that it still leaked, because the blocks come from the same continuous hold. It was replaced by test 4, which holds out whole takes.
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>1 · A person the model has never seen: every letter</h3>
+        <p id="piText">Train on everyone except one person, test on that person, repeat for each person.</p>
+        <div class="tablebox" tabindex="0" role="region" aria-label="Accuracy per person and letter">
+          <table class="heat"><thead id="heatHead"></thead><tbody id="heatRows"></tbody></table>
+        </div>
+        <p class="legend"><span class="key fail">red</span> = fewer than half of the frames read right: for this person the letter fails. <span class="key weak">brown</span> = below 85%. The average hides these failures: a new user does not get random mistakes, some letters simply do not work for them.</p>
       </div>
 
       <div class="grid g2" style="margin-top:16px">
         <div class="card">
-          <h3>1 · A person the model has never seen</h3>
-          <p id="piText">Train on everyone except one person, test on that person, repeat for each person.</p>
-          <div class="tablebox" tabindex="0" role="region" aria-label="Results per person">
-            <table><thead><tr><th scope="col">Left-out person</th><th scope="col">Hand</th><th scope="col">Samples</th><th scope="col">Accuracy</th></tr></thead><tbody id="piRows"></tbody></table>
+          <h3>2 · The camera-shape fix</h3>
+          <p>Test 1 with and without correcting for tall phone pictures.</p>
+          <div class="tablebox" tabindex="0" role="region" aria-label="Accuracy before and after the camera fix">
+            <table><thead><tr><th scope="col">Left-out person</th><th scope="col">Camera</th><th scope="col">Before</th><th scope="col">After</th></tr></thead><tbody id="fixRows"></tbody></table>
           </div>
         </div>
         <div class="card">
-          <h3>2 · More people helps</h3>
+          <h3>3 · More people helps</h3>
           <p>Each volunteer tested by a model trained on the owner only, and by one trained on everyone else.</p>
           <div class="tablebox" tabindex="0" role="region" aria-label="Owner-only model compared with the model trained on everyone else">
             <table><thead><tr><th scope="col">Volunteer</th><th scope="col">Owner only</th><th scope="col">Everyone else</th></tr></thead><tbody id="mpRows"></tbody></table>
@@ -273,9 +288,17 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
       </div>
 
       <div class="card" style="margin-top:16px">
+        <h3>4 · A new take by a person the model knows</h3>
+        <p id="takeText">Loading…</p>
+        <div class="tablebox" tabindex="0" role="region" aria-label="Accuracy on each held-out take">
+          <table><thead><tr><th scope="col">Letter</th><th scope="col">Each held-out take</th></tr></thead><tbody id="takeRows"></tbody></table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
         <h3>F1 score per letter for a new person</h3>
         <div class="bars" id="f1Bars" role="img" aria-label="Bar chart of F1 score per letter for people the model has not seen"></div>
-        <p class="legend">Pooled over the four “new person” tests. Yellow = below 85%.</p>
+        <p class="legend">Pooled over the four “new person” tests. Brown = below 85%.</p>
         <div class="mixups" id="mixups"></div>
       </div>
 
@@ -297,7 +320,8 @@ footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);f
       <h2 id="h-limits">Known limitations</h2>
       <div class="grid g2">
         <div class="card"><h3>Data and accuracy</h3><ul class="clean">
-          <li><b>Few signers.</b> 4 people so far. A new person gets about 9 in 10 letters right; for the owner, whose G, P and U differ from the volunteers', a model that never saw them gets 78.7%.</li>
+          <li><b>Little data.</b> 4 people and about 110 separate takes (each letter held once by each volunteer). No signer is fluent, so nobody has checked that the recorded hand shapes are right.</li>
+          <li><b>Some letters fail completely</b> for some new people (see the red cells above), even though the average is about 9 in 10 frames.</li>
           <li><b>Similar shapes</b> cause most mistakes for new people: U read as V, Q and P read as X, G read as X.</li>
           <li><b>J and Z</b> use hand-tuned rules, checked on only 23 recorded tries.</li>
           <li>Lighting, busy backgrounds and hands at the frame edge reduce reliability.</li>
@@ -353,34 +377,53 @@ const json = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => nul
 
 Promise.all([json("evaluation.json"), json("motion_evaluation.json"), json("speed.json")]).then(([e, m, s]) => {
   if (!e) { $("testRows").innerHTML = "<tr><td colspan='4'>Results could not be loaded. Run evaluate.py.</td></tr>"; return; }
-  const d = e.dataset, pi = e.new_person, mp = e.more_people, b = e.same_people_new_moment, r = e.random_frames;
-  $("sSamples").textContent = $("dSamples").textContent = d.samples.toLocaleString("en");
+  const d = e.dataset, pi = e.new_person, fix = e.camera_fix, mp = e.more_people, nt = e.new_take, r = e.random_frames;
+  const n = v => v.toLocaleString("en");
+  const camera = a => a < 1 ? "phone, upright (tall)" : "wide";
+  $("sSamples").textContent = n(d.takes);
+  $("dSamples").textContent = $("dSamples2").textContent = n(d.samples);
+  $("dTakes").textContent = $("dTakes2").textContent = n(d.takes);
   $("dPeople").textContent = d.people;
-  $("dDup").textContent = d.near_duplicate_frames.toLocaleString("en");
-  rows("dPeopleRows", d.participants.map(p => [p.participant, p.hand, p.experience, p.samples.toLocaleString("en")]));
+  $("dDup").textContent = n(d.near_duplicate_frames);
+  rows("dPeopleRows", d.participants.map(p => [p.participant, p.hand, p.experience, `${camera(p.camera_aspect)} (${p.camera_aspect})`, p.takes, n(p.samples)]));
   const counts = Object.entries(d.per_letter), values = counts.map(c => c[1]);
-  bars($("countBars"), counts, Math.max(...values), 0, () => false, v => v + " samples");
+  bars($("countBars"), counts, Math.max(...values), 0, () => false, v => v + " frames");
   const tests = [];
-  if (pi) {
-    $("sNew").textContent = pct(pi.mean_accuracy);
-    tests.push(["<b>1 · New person</b>", `one whole person, for each of ${pi.people} people`, `<b>${pct(pi.mean_accuracy)}</b> (worst ${pct(pi.worst_accuracy)})`, "What a new user can expect. <b>The headline number.</b>"]);
-    $("piText").innerHTML = `Train on everyone except one person, test on that person, repeat for each of <b>${pi.people}</b> people. Mean <b>${pct(pi.mean_accuracy)}</b>, best ${pct(pi.best_accuracy)}, worst ${pct(pi.worst_accuracy)}.`;
-    rows("piRows", pi.results.map(x => [x.participant, x.hand, x.samples.toLocaleString("en"), `<b>${pct(x.accuracy)}</b>`]));
-    bars($("f1Bars"), Object.entries(pi.per_letter).map(([k, v]) => [k, v.f1]), 1, 0, v => v < 0.85, v => "F1 " + pct(v));
-    $("mixups").innerHTML = "<span class='legend' style='margin:0'>Most common mix-ups for new people:</span>" +
-      pi.top_confusions.map(c => `<span class="mix">${c.true} read as <b>${c.predicted}</b> × ${c.count}</span>`).join("");
+  $("sNew").textContent = pct(pi.mean_accuracy);
+  tests.push(["<b>1 · New person</b>", `one whole person, for each of ${pi.people} people`, `<b>${pct(pi.mean_accuracy)}</b> (worst person ${pct(pi.worst_accuracy)})`,
+    `What a new user can expect. <b>The headline number</b>, but ${pi.letters_failing_total} person–letter pairs fail completely (below 50%).`]);
+  $("piText").innerHTML = `Mean <b>${pct(pi.mean_accuracy)}</b> of frames, best person ${pct(pi.best_accuracy)}, worst ${pct(pi.worst_accuracy)}. ` +
+    pi.results.map(x => `<b>${x.participant}</b>: ${pct(x.accuracy)}, failing: ${x.letters_failing.length ? x.letters_failing.join(", ") : "none"}`).join(" · ");
+  const letters = Object.keys(pi.per_letter);
+  $("heatHead").innerHTML = "<tr><th scope='col'>Person</th>" + letters.map(L => `<th scope="col">${L}</th>`).join("") + "</tr>";
+  $("heatRows").innerHTML = pi.results.map(x => `<tr><th scope="row">${x.participant}</th>` + letters.map(L => {
+    const v = x.per_letter[L];
+    return v === undefined ? "<td>–</td>" : `<td class="${v < 0.5 ? "fail" : v < 0.85 ? "weak" : ""}">${Math.round(v * 100)}</td>`;
+  }).join("") + "</tr>").join("");
+  bars($("f1Bars"), Object.entries(pi.per_letter).map(([k, v]) => [k, v.f1]), 1, 0, v => v < 0.85, v => "F1 " + pct(v));
+  $("mixups").innerHTML = "<span class='legend' style='margin:0'>Most common mix-ups for new people:</span>" +
+    pi.top_confusions.map(c => `<span class="mix">${c.true} read as <b>${c.predicted}</b> × ${c.count}</span>`).join("");
+  if (fix) {
+    tests.push(["<b>2 · Camera fix</b>", "test 1 without and with the correction for tall phone pictures", `${pct(fix.mean_before)} → <b>${pct(fix.mean_after)}</b>`,
+      `Failing person–letter pairs: ${fix.failing_before} → ${fix.failing_after}.`]);
+    const aspect = Object.fromEntries(d.participants.map(p => [p.participant, p.camera_aspect]));
+    rows("fixRows", Object.keys(fix.after).map(k => [k, camera(aspect[k]), pct(fix.before[k]), `<b>${pct(fix.after[k])}</b>`]));
   }
   if (mp) {
-    tests.push(["<b>2 · More people</b>", "each volunteer: owner-only model vs. everyone-else model", `${pct(mp.mean_owner_only)} → <b>${pct(mp.mean_everyone_else)}</b>`, "Data from more signers is the most useful next step."]);
+    tests.push(["<b>3 · More people</b>", "each volunteer: owner-only model vs. everyone-else model", `${pct(mp.mean_owner_only)} → <b>${pct(mp.mean_everyone_else)}</b>`, "Data from more signers is the most useful next step."]);
     rows("mpRows", mp.volunteers.map(v => [v, pct(mp.owner_only[v]), `<b>${pct(mp.everyone_else[v])}</b>`]));
   }
-  tests.push(["<b>3 · Same people, new moment</b>", `one of ${b.blocks} blocks of each person's recording, in time order`, `${pct(b.mean_accuracy)} ± ${pct(b.std)}`, "The model learns each signer well; the gap is between people."]);
-  tests.push(["4 · Random frames", "a random 20% of frames", `${pct(r.accuracy)} <span class="legend" style="display:inline">(inflated)</span>`, "For comparison only: test frames have near-identical twins in training."]);
+  if (nt) {
+    tests.push(["<b>4 · New take</b>", `whole takes of the owner's ${nt.letters} letters recorded more than once (${nt.takes} takes)`, `${pct(nt.mean_accuracy)} (worst take ${pct(nt.worst_take)})`,
+      "Only one person and 9 letters, so treat it as a rough check."]);
+    $("takeText").innerHTML = `The owner recorded ${nt.letters} letters two or three times. Each whole take was tested by a model trained on everything else, including the owner's other takes of that letter. Mean <b>${pct(nt.mean_accuracy)}</b>; the worst take scored ${pct(nt.worst_take)}. Even for a person the model knows, a new take can go wrong.`;
+    rows("takeRows", Object.entries(nt.per_letter).map(([L, v]) => [L, v.map(pct).join(" · ")]));
+  }
+  tests.push(["5 · Random frames", "a random 20% of frames", `${pct(r.accuracy)} <span class="legend" style="display:inline">(inflated)</span>`, "For comparison only: test frames have near-identical twins in training."]);
   rows("testRows", tests);
-  $("leakNote").querySelector("b").insertAdjacentText("afterend", ` ${d.near_duplicate_frames.toLocaleString("en")} of ${d.samples.toLocaleString("en")} frames are within 0.01 of the frame before.`);
   if (m) {
     const parts = Object.entries(m.per_person).map(([k, v]) => `${k} ${v}`).join(", ");
-    $("jzText").innerHTML = `On <b>${m.tries}</b> J and Z tries recorded by volunteers, the rules catch <b>${m.current.caught}</b> (${pct(m.current.caught / m.tries)}), with ${m.current.mixups} J/Z mix-ups. Per person: ${parts}. The first rules caught 10 of the first 20 tries. The Z rule was then tuned on those 20 tries, so they are not an independent test; the 3 tries recorded after the change were all caught.`;
+    $("jzText").innerHTML = `On <b>${m.tries}</b> J and Z tries recorded by volunteers, the rules catch <b>${m.current.caught}</b> (${pct(m.current.caught / m.tries)}), with ${m.current.mixups} J/Z mix-ups. Per person: ${parts}. The first rules caught 10 of the first 20 tries. The Z rule was then tuned on those 20 tries, so this is not an independent test.`;
   }
   if (s) {
     $("speedText").innerHTML = `Even a perfect signer who changes hand shape instantly (a fake camera, <code>measure_speed.py</code>) reaches only <b>${s.wpm} words per minute</b> (${s.letters_per_minute} letters per minute), because every letter is held for 0.5 s, every word ends with 1.5 s of hands down, and the hand tracker runs on the processor (about 4 checks a second on the test laptop). People type about <b>${s.typing_reference.wpm}</b> words per minute on a phone (Palin et al., 2019). Real signers are slower than the fake camera; the app measures your own speed in Statistics.`;

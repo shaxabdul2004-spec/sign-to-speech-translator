@@ -14,6 +14,38 @@ know ASL fingerspelling** first, and with **ASL learners** second.
   different manual alphabet. They can give valuable feedback on the idea and the design, but
   they cannot test ASL letter recognition fairly. Record their answers separately.
 
+## Step 0: a fluent signer checks the alphabet (do this first)
+
+No volunteer so far knows sign language: they copied the app's pictures. If a picture or tip is wrong,
+the data and the model learn the mistake. Before recording more people, ask one fluent ASL signer (a Deaf
+signer or an ASL teacher) to go through the Sign Guide with you (about 15 minutes, can be a video call).
+
+For every letter A–Z, write down: **picture correct? tip correct? how you would sign it instead.**
+Questions to ask in particular:
+
+- Should the guide show the hand **as another person sees it** or **as in a mirror** (the app shows a mirror)? Which hand?
+- **G and H:** is the palm facing the signer? Does the G picture show the thumb correctly?
+- **P and Q:** which way do the palm and fingers point?
+- **J and Z:** which way does the movement go, as the signer sees it and as the viewer sees it? Are the arrows right?
+- **M, N, T, E, S, A:** are the thumb positions right? (These are easy to get wrong from pictures.)
+- Do any of the AI-made pictures look unnatural?
+
+Then have them sign each letter in the app's Practice mode and note which letters fail for a fluent signer.
+Fix the pictures and tips, write what changed in the README, and only then record more people.
+
+## Recording plan for the next round of data
+
+The current data is 4 people and about 110 separate takes: each volunteer held each letter once.
+To measure how the model works for new people and on new days:
+
+- **10 or more people**, including left-handed people, different ages and skin tones, and at least
+  a few fluent signers.
+- **3 separate takes per letter on different days:** after finishing, the volunteer page has a
+  button *"Record another round on another day"*, which keeps the same anonymous code.
+- A mix of laptops and phones, held upright and sideways (the camera shape is saved with every letter).
+- Then run `import_contributions.py` and `evaluate.py`, and report results **per person and per letter**
+  (the project page shows a red cell for every letter that fails for a person).
+
 ## Before the session
 
 - Explain the app in one sentence: *"It reads the ASL fingerspelling alphabet from the camera,
@@ -54,6 +86,9 @@ Keep one row per person. Don't write names.
 | T01 | | | | | | | | | | |
 
 ## Afterwards
+
+- **Publish what failed, not only what worked.** Add a short section to the README with every problem
+  the testers found, including the ones you could not fix.
 
 - Add a summary to the README: how many people, who they were, average speed, the most
   common problems and what you changed because of them.

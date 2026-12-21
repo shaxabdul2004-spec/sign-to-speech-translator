@@ -36,7 +36,7 @@ I18N.add("pt", {
 121: "Ligue a câmera e faça esta letra.", 122: "Faça esta forma de mão e mantenha parada.",
 123: "Ainda não há letras marcadas como difíceis, então a mistura inteligente está sendo usada. Toque em “Acho esta difícil” em qualquer letra.",
 124: "Você domina todas as letras – aqui está uma rodada completa de revisão.", 125: "Guia de língua de sinais", 126: "Ver todas as 26 →", 127: "Ver menos ←",
-128: "Toque em uma letra para ver como fazê-la. Vire a palma para a câmera.", 129: "Voz", 130: "Voz padrão", 131: "Vozes naturais", 132: "Vozes básicas",
+128: "Toque em uma letra para ver como fazê-la. Copie a mão da imagem: na maioria das letras a palma fica virada para a câmera, mas não em G, H, P e Q.", 129: "Voz", 130: "Voz padrão", 131: "Vozes naturais", 132: "Vozes básicas",
 133: "No momento só há vozes básicas. As vozes naturais vêm da internet: verifique sua conexão e depois", 134: ". Se ainda não aparecerem, feche e abra o navegador de novo (o Edge tem as vozes mais naturais).",
 135: "Velocidade da fala", 136: "Câmera", 137: "Câmera padrão", 138: "Limite de confiança", 139: "Tempo para segurar cada letra",
 140: "Falar cada letra", 141: "Modo escuro", 142: "Limpar tudo", 143: "Frases salvas",
@@ -72,12 +72,12 @@ I18N.add("pt", {
 208: "Feche a mão. Apoie o polegar na lateral do indicador.", 209: "Mão reta, dedos juntos para cima. Dobre o polegar sobre a palma.",
 210: "Curve os dedos e o polegar em forma de C, como se segurasse uma xícara.", 211: "Indicador para cima. Os outros dedos tocam o polegar formando um pequeno círculo.",
 212: "Dobre as pontas dos quatro dedos para baixo, sobre o polegar, que fica atravessado na palma.", 213: "O sinal de OK: polegar e indicador se tocam, os outros três dedos para cima.",
-214: "Indicador e polegar apontam para o lado, paralelos, como um pequeno bico.", 215: "Indicador e médio juntos, apontando para o lado.",
+214: "Mão de lado: o indicador e o polegar apontam para o lado, paralelos, como um biquinho. A palma fica virada para você, não para a câmera.", 215: "Mão de lado: o indicador e o dedo médio juntos, apontando para o lado. A palma fica virada para você, não para a câmera.",
 216: "Feche a mão com só o dedo mínimo levantado.", 217: "Faça um I e desenhe um J no ar com o mínimo: para baixo, depois em curva.",
 218: "Sinal de paz com a ponta do polegar tocando o dedo médio, entre os dois dedos.", 219: "Indicador para cima e polegar para o lado, como a letra L.",
 220: "Mão fechada com o polegar sob os três primeiros dedos.", 221: "Mão fechada com o polegar sob os dois primeiros dedos.",
-222: "Encoste as pontas de todos os dedos no polegar para formar um O.", 223: "Faça um K e gire a mão para os dedos apontarem para baixo.",
-224: "Faça um G e gire a mão para o dedo e o polegar apontarem para baixo.", 225: "Cruze o dedo médio sobre o indicador, os dois para cima.",
+222: "Encoste as pontas de todos os dedos no polegar para formar um O.", 223: "Faça um K e gire a mão para que os dedos apontem para baixo. A palma fica virada para baixo, não para a câmera.",
+224: "Faça um G e gire a mão para que o indicador e o polegar apontem para baixo. A palma fica virada para baixo, não para a câmera.", 225: "Cruze o dedo médio sobre o indicador, os dois para cima.",
 226: "Mão fechada com o polegar atravessado na frente dos dedos.", 227: "Mão fechada com o polegar entre o indicador e o médio.",
 228: "Indicador e médio para cima e juntos.", 229: "O sinal de paz: indicador e médio para cima e separados.",
 230: "Indicador, médio e anelar para cima e separados.", 231: "Mão fechada com o indicador levantado e dobrado como um gancho.",
@@ -156,5 +156,7 @@ I18N.add("pt", {
 403: "O que é – e o que não é:",
 404: "O SignSpeak AI ajuda você a aprender e usar o alfabeto manual da ASL. Ele lê as 26 configurações de mão das letras, uma de cada vez. Não entende sinais completos, expressões faciais nem a gramática da língua de sinais, e soletrar cada palavra é mais lento do que digitar, por isso não substitui a língua de sinais nem um intérprete. Muitas comunidades surdas usam outras línguas de sinais e outros alfabetos manuais.",
 405: "Usa o reconhecimento de voz do seu navegador. No Chrome e no Edge, o áudio é enviado ao Google ou à Microsoft para virar texto.",
-406: "A velocidade é medida como a de digitação: cada palavra soletrada é cronometrada da primeira letra até ser concluída, e cada 5 letras contam como uma palavra. Para comparação, as pessoas digitam cerca de 36 palavras por minuto no celular."
+406: "A velocidade é medida como a de digitação: cada palavra soletrada é cronometrada da primeira letra até ser concluída, e cada 5 letras contam como uma palavra. Para comparação, as pessoas digitam cerca de 36 palavras por minuto no celular.",
+407: "Gravar outra rodada em outro dia",
+408: "Começar uma nova rodada? As letras são gravadas de novo com o mesmo código, para que o modelo aprenda como seus sinais variam de um dia para outro. Envie primeiro o arquivo desta rodada."
 });

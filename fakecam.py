@@ -2,6 +2,7 @@
 
 The fake camera shows the sign-guide photos (docs/signs/<letter>.png) on a plain background.
 window.__show = "H" shows the H photo; window.__show = null shows no hand.
+open_app(..., camera=(480, 640)) gives a tall picture, like a phone held upright.
 Needs: pip install playwright  (and Microsoft Edge, or `playwright install chromium`).
 """
 import functools
@@ -13,16 +14,17 @@ DOCS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
 
 FAKE_CAMERA = """
 (() => {
-  const c = document.createElement('canvas'); c.width = 640; c.height = 480;
+  const W = window.__camW || 640, H = window.__camH || 480;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   const imgs = {};
   for (const L of 'ABCDEFGHIKLMNOPQRSTUVWXY') { const i = new Image(); i.src = 'signs/' + L + '.png'; imgs[L] = i; }
   window.__show = null;
   function draw() {
-    const grad = g.createLinearGradient(0, 0, 0, 480); grad.addColorStop(0, '#c9c3b8'); grad.addColorStop(1, '#a9a39a');
-    g.fillStyle = grad; g.fillRect(0, 0, 640, 480);
+    const grad = g.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, '#c9c3b8'); grad.addColorStop(1, '#a9a39a');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
     const i = imgs[window.__show];
-    if (i && i.complete) { const h = 380, w = i.width * h / i.height; g.drawImage(i, 320 - w / 2, 60, w, h); }
+    if (i && i.complete) { const h = Math.min(380, W * 0.8 * i.height / i.width), w = i.width * h / i.height; g.drawImage(i, W / 2 - w / 2, H / 2 - h / 2 + 20, w, h); }
     requestAnimationFrame(draw);
   }
   draw();
@@ -52,10 +54,10 @@ def launch(playwright):
         return playwright.chromium.launch(headless=True, args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
 
 
-def open_app(browser, base_url, lang="en", viewport=(1280, 760)):
+def open_app(browser, base_url, lang="en", viewport=(1280, 760), camera=(640, 480)):
     """Open the app with the fake camera, press Start camera, and wait until the AI has loaded."""
     page = browser.new_page(viewport={"width": viewport[0], "height": viewport[1]}, device_scale_factor=1)
-    page.add_init_script(f"localStorage.setItem('lang', '{lang}');" + FAKE_CAMERA)
+    page.add_init_script(f"localStorage.setItem('lang', '{lang}'); window.__camW = {camera[0]}; window.__camH = {camera[1]};" + FAKE_CAMERA)
     page.goto(base_url + "index.html?theme=dark")
     page.click("#startBtn")
     page.wait_for_function("document.documentElement.dataset.ai === 'ready'", timeout=90000)

@@ -2,36 +2,45 @@
  "dataset": {
   "people": 4,
   "samples": 9934,
+  "takes": 109,
   "letters": 24,
-  "near_duplicate_frames": 5704,
+  "near_duplicate_frames": 5703,
   "participants": [
    {
     "participant": "P-OWNER",
     "hand": "right",
     "experience": "learning",
     "samples": 6994,
-    "letters": 24
+    "takes": 37,
+    "letters": 24,
+    "camera_aspect": 1.33
    },
    {
     "participant": "P-FE8D",
     "hand": "right",
     "experience": "none",
     "samples": 1263,
-    "letters": 24
+    "takes": 24,
+    "letters": 24,
+    "camera_aspect": 0.75
    },
    {
     "participant": "P-N39D",
     "hand": "left",
     "experience": "none",
     "samples": 583,
-    "letters": 24
+    "takes": 24,
+    "letters": 24,
+    "camera_aspect": 1.33
    },
    {
     "participant": "P01",
     "hand": "right",
     "experience": "none",
     "samples": 1094,
-    "letters": 24
+    "takes": 24,
+    "letters": 24,
+    "camera_aspect": 0.75
    }
   ],
   "per_letter": {
@@ -75,41 +84,48 @@
  },
  "new_person": {
   "people": 4,
-  "mean_accuracy": 0.8994,
-  "worst_accuracy": 0.7865,
-  "best_accuracy": 0.9863,
+  "mean_accuracy": 0.9017,
+  "worst_accuracy": 0.7817,
+  "best_accuracy": 0.9914,
   "results": [
    {
     "participant": "P-OWNER",
     "hand": "right",
     "experience": "learning",
     "samples": 6994,
-    "accuracy": 0.7865,
+    "takes": 37,
+    "accuracy": 0.7817,
+    "letters_failing": [
+     "G",
+     "P",
+     "U",
+     "X"
+    ],
     "per_letter": {
-     "A": 0.933,
+     "A": 0.93,
      "B": 0.993,
      "C": 1.0,
      "D": 1.0,
-     "E": 0.992,
-     "F": 0.997,
+     "E": 0.988,
+     "F": 1.0,
      "G": 0.0,
-     "H": 0.869,
+     "H": 0.88,
      "I": 0.993,
-     "K": 0.744,
+     "K": 0.78,
      "L": 0.996,
-     "M": 0.737,
-     "N": 0.897,
-     "O": 0.98,
+     "M": 0.763,
+     "N": 0.77,
+     "O": 0.983,
      "P": 0.0,
-     "Q": 0.367,
-     "R": 1.0,
-     "S": 1.0,
-     "T": 0.793,
-     "U": 0.199,
+     "Q": 0.538,
+     "R": 0.996,
+     "S": 0.996,
+     "T": 0.773,
+     "U": 0.177,
      "V": 0.992,
      "W": 0.984,
-     "X": 0.504,
-     "Y": 0.762
+     "X": 0.34,
+     "Y": 0.759
     }
    },
    {
@@ -117,7 +133,12 @@
     "hand": "right",
     "experience": "none",
     "samples": 1263,
-    "accuracy": 0.9089,
+    "takes": 24,
+    "accuracy": 0.8884,
+    "letters_failing": [
+     "P",
+     "Q"
+    ],
     "per_letter": {
      "A": 1.0,
      "B": 1.0,
@@ -133,16 +154,16 @@
      "M": 1.0,
      "N": 1.0,
      "O": 1.0,
-     "P": 0.852,
-     "Q": 0.481,
-     "R": 0.5,
-     "S": 0.875,
-     "T": 0.564,
-     "U": 0.87,
+     "P": 0.0,
+     "Q": 0.222,
+     "R": 0.759,
+     "S": 0.732,
+     "T": 0.636,
+     "U": 1.0,
      "V": 0.909,
-     "W": 0.792,
+     "W": 1.0,
      "X": 1.0,
-     "Y": 0.793
+     "Y": 0.776
     }
    },
    {
@@ -150,7 +171,9 @@
     "hand": "left",
     "experience": "none",
     "samples": 583,
-    "accuracy": 0.9863,
+    "takes": 24,
+    "accuracy": 0.9914,
+    "letters_failing": [],
     "per_letter": {
      "A": 1.0,
      "B": 1.0,
@@ -168,13 +191,13 @@
      "O": 1.0,
      "P": 1.0,
      "Q": 1.0,
-     "R": 0.72,
+     "R": 0.96,
      "S": 1.0,
      "T": 1.0,
      "U": 1.0,
      "V": 1.0,
      "W": 1.0,
-     "X": 1.0,
+     "X": 0.857,
      "Y": 1.0
     }
    },
@@ -183,12 +206,16 @@
     "hand": "right",
     "experience": "none",
     "samples": 1094,
-    "accuracy": 0.9159,
+    "takes": 24,
+    "accuracy": 0.9452,
+    "letters_failing": [
+     "D"
+    ],
     "per_letter": {
      "A": 1.0,
      "B": 1.0,
      "C": 1.0,
-     "D": 0.0,
+     "D": 0.042,
      "E": 1.0,
      "F": 1.0,
      "G": 1.0,
@@ -205,156 +232,156 @@
      "S": 1.0,
      "T": 1.0,
      "U": 1.0,
-     "V": 1.0,
+     "V": 0.909,
      "W": 1.0,
-     "X": 0.0,
+     "X": 0.773,
      "Y": 1.0
     }
    }
   ],
   "per_letter": {
    "A": {
-    "precision": 0.886,
-    "recall": 0.954,
-    "f1": 0.919,
+    "precision": 0.877,
+    "recall": 0.952,
+    "f1": 0.913,
     "samples": 433
    },
    "B": {
-    "precision": 0.953,
+    "precision": 0.966,
     "recall": 0.995,
-    "f1": 0.974,
+    "f1": 0.98,
     "samples": 428
    },
    "C": {
-    "precision": 0.991,
+    "precision": 0.995,
     "recall": 1.0,
-    "f1": 0.995,
+    "f1": 0.998,
     "samples": 434
    },
    "D": {
-    "precision": 0.865,
-    "recall": 0.887,
-    "f1": 0.876,
+    "precision": 0.812,
+    "recall": 0.892,
+    "f1": 0.85,
     "samples": 425
    },
    "E": {
-    "precision": 0.971,
-    "recall": 0.995,
-    "f1": 0.983,
+    "precision": 0.951,
+    "recall": 0.992,
+    "f1": 0.971,
     "samples": 370
    },
    "F": {
-    "precision": 0.998,
-    "recall": 0.998,
-    "f1": 0.998,
+    "precision": 0.991,
+    "recall": 1.0,
+    "f1": 0.995,
     "samples": 430
    },
    "G": {
-    "precision": 0.588,
+    "precision": 0.557,
     "recall": 0.3,
-    "f1": 0.397,
+    "f1": 0.39,
     "samples": 357
    },
    "H": {
-    "precision": 0.982,
-    "recall": 0.91,
-    "f1": 0.945,
+    "precision": 0.928,
+    "recall": 0.918,
+    "f1": 0.923,
     "samples": 366
    },
    "I": {
-    "precision": 0.968,
+    "precision": 0.97,
     "recall": 0.995,
-    "f1": 0.981,
+    "f1": 0.983,
     "samples": 424
    },
    "K": {
-    "precision": 0.891,
-    "recall": 0.829,
-    "f1": 0.859,
+    "precision": 0.906,
+    "recall": 0.853,
+    "f1": 0.879,
     "samples": 374
    },
    "L": {
-    "precision": 0.752,
+    "precision": 0.767,
     "recall": 0.997,
-    "f1": 0.857,
+    "f1": 0.867,
     "samples": 374
    },
    "M": {
-    "precision": 0.977,
-    "recall": 0.811,
-    "f1": 0.886,
+    "precision": 0.97,
+    "recall": 0.83,
+    "f1": 0.894,
     "samples": 423
    },
    "N": {
-    "precision": 0.895,
-    "recall": 0.927,
-    "f1": 0.911,
+    "precision": 0.904,
+    "recall": 0.838,
+    "f1": 0.869,
     "samples": 425
    },
    "O": {
-    "precision": 0.946,
-    "recall": 0.986,
-    "f1": 0.965,
+    "precision": 0.963,
+    "recall": 0.988,
+    "f1": 0.976,
     "samples": 424
    },
    "P": {
-    "precision": 0.782,
-    "recall": 0.308,
-    "f1": 0.442,
+    "precision": 0.958,
+    "recall": 0.185,
+    "f1": 0.31,
     "samples": 373
    },
    "Q": {
-    "precision": 0.691,
-    "recall": 0.509,
-    "f1": 0.586,
+    "precision": 0.821,
+    "recall": 0.611,
+    "f1": 0.7,
     "samples": 352
    },
    "R": {
-    "precision": 0.628,
-    "recall": 0.909,
-    "f1": 0.743,
+    "precision": 0.638,
+    "recall": 0.96,
+    "f1": 0.766,
     "samples": 374
    },
    "S": {
-    "precision": 0.81,
-    "recall": 0.981,
-    "f1": 0.887,
+    "precision": 0.811,
+    "recall": 0.958,
+    "f1": 0.878,
     "samples": 377
    },
    "T": {
-    "precision": 0.837,
-    "recall": 0.798,
-    "f1": 0.817,
+    "precision": 0.754,
+    "recall": 0.793,
+    "f1": 0.773,
     "samples": 425
    },
    "U": {
-    "precision": 0.77,
-    "recall": 0.373,
-    "f1": 0.503,
+    "precision": 0.781,
+    "recall": 0.369,
+    "f1": 0.501,
     "samples": 531
    },
    "V": {
-    "precision": 0.563,
-    "recall": 0.985,
-    "f1": 0.717,
+    "precision": 0.598,
+    "recall": 0.977,
+    "f1": 0.742,
     "samples": 520
    },
    "W": {
-    "precision": 0.981,
-    "recall": 0.966,
-    "f1": 0.973,
+    "precision": 0.964,
+    "recall": 0.988,
+    "f1": 0.976,
     "samples": 493
    },
    "X": {
-    "precision": 0.417,
-    "recall": 0.547,
-    "f1": 0.473,
+    "precision": 0.364,
+    "recall": 0.52,
+    "f1": 0.428,
     "samples": 371
    },
    "Y": {
-    "precision": 0.972,
-    "recall": 0.805,
-    "f1": 0.881,
+    "precision": 0.964,
+    "recall": 0.8,
+    "f1": 0.875,
     "samples": 431
    }
   },
@@ -362,27 +389,27 @@
    {
     "true": "U",
     "predicted": "V",
-    "count": 314
-   },
-   {
-    "true": "Q",
-    "predicted": "X",
-    "count": 97
+    "count": 301
    },
    {
     "true": "P",
     "predicted": "X",
-    "count": 96
-   },
-   {
-    "true": "P",
-    "predicted": "R",
-    "count": 94
+    "count": 170
    },
    {
     "true": "G",
     "predicted": "X",
-    "count": 87
+    "count": 101
+   },
+   {
+    "true": "P",
+    "predicted": "R",
+    "count": 89
+   },
+   {
+    "true": "X",
+    "predicted": "L",
+    "count": 76
    },
    {
     "true": "Y",
@@ -390,16 +417,36 @@
     "count": 72
    },
    {
-    "true": "K",
-    "predicted": "V",
-    "count": 54
+    "true": "N",
+    "predicted": "T",
+    "count": 57
    },
    {
-    "true": "M",
-    "predicted": "S",
-    "count": 54
+    "true": "Q",
+    "predicted": "X",
+    "count": 55
    }
-  ]
+  ],
+  "letters_failing_total": 7,
+  "people_with_failing_letters": 3
+ },
+ "camera_fix": {
+  "before": {
+   "P-OWNER": 0.7865,
+   "P-FE8D": 0.9074,
+   "P-N39D": 0.9931,
+   "P01": 0.9205
+  },
+  "mean_before": 0.9019,
+  "failing_before": 7,
+  "after": {
+   "P-OWNER": 0.7817,
+   "P-FE8D": 0.8884,
+   "P-N39D": 0.9914,
+   "P01": 0.9452
+  },
+  "mean_after": 0.9017,
+  "failing_after": 7
  },
  "more_people": {
   "volunteers": [
@@ -408,32 +455,69 @@
    "P01"
   ],
   "owner_only": {
-   "P-FE8D": 0.8337,
-   "P-N39D": 0.9314,
-   "P01": 0.809
+   "P-FE8D": 0.8298,
+   "P-N39D": 0.9365,
+   "P01": 0.7697
   },
   "everyone_else": {
-   "P-FE8D": 0.9089,
-   "P-N39D": 0.9863,
-   "P01": 0.9159
+   "P-FE8D": 0.8884,
+   "P-N39D": 0.9914,
+   "P01": 0.9452
   },
-  "mean_owner_only": 0.858,
-  "mean_everyone_else": 0.937
+  "mean_owner_only": 0.8453,
+  "mean_everyone_else": 0.9417
  },
- "same_people_new_moment": {
-  "blocks": 5,
-  "mean_accuracy": 0.9814,
-  "std": 0.007,
-  "per_person": {
-   "P-OWNER": 0.977,
-   "P-FE8D": 0.9823,
-   "P-N39D": 0.9984,
-   "P01": 1.0
+ "new_take": {
+  "letters": 9,
+  "takes": 22,
+  "mean_accuracy": 0.9556,
+  "worst_take": 0.235,
+  "per_letter": {
+   "C": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "F": [
+    1.0,
+    1.0
+   ],
+   "I": [
+    1.0,
+    1.0,
+    0.987
+   ],
+   "L": [
+    0.99,
+    1.0
+   ],
+   "O": [
+    1.0,
+    0.947
+   ],
+   "U": [
+    1.0,
+    0.235
+   ],
+   "V": [
+    1.0,
+    1.0,
+    0.929
+   ],
+   "W": [
+    1.0,
+    0.948
+   ],
+   "Y": [
+    1.0,
+    1.0,
+    0.987
+   ]
   }
  },
  "random_frames": {
-  "accuracy": 0.996,
+  "accuracy": 0.995,
   "test_samples": 1987,
-  "note": "Inflated: most test frames have a near-identical neighbouring frame in the training set. For comparison only."
+  "note": "Inflated: almost every test frame has a near-copy from the same take in the training set. For comparison only."
  }
 }

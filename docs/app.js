@@ -18,8 +18,8 @@ const TIPS = {
   D: "Index finger up. The other fingers touch your thumb in a small circle.",
   E: "Bend all four fingertips down onto your thumb, which lies across your palm.",
   F: "The OK sign: thumb and index finger touch, the other three fingers up.",
-  G: "Index finger and thumb point sideways, parallel, like a small beak.",
-  H: "Index and middle fingers together, pointing sideways.",
+  G: "Hand on its side: index finger and thumb point sideways, parallel, like a small beak. Your palm faces you, not the camera.",
+  H: "Hand on its side: index and middle fingers together, pointing sideways. Your palm faces you, not the camera.",
   I: "Make a fist with only your little finger up.",
   J: "Make an I, then draw a J in the air with your little finger: down, then curve.",
   K: "Peace sign with your thumb tip touching the middle finger between them.",
@@ -27,8 +27,8 @@ const TIPS = {
   M: "Fist with your thumb tucked under your first three fingers.",
   N: "Fist with your thumb tucked under your first two fingers.",
   O: "Touch all your fingertips to your thumb to make an O.",
-  P: "Make a K, then turn it so your fingers point down.",
-  Q: "Make a G, then turn it so your finger and thumb point down.",
+  P: "Make a K, then turn it so your fingers point down. Your palm faces down, not the camera.",
+  Q: "Make a G, then turn it so your finger and thumb point down. Your palm faces down, not the camera.",
   R: "Cross your middle finger over your index finger, both up.",
   S: "Fist with your thumb across the front of your fingers.",
   T: "Fist with your thumb tucked between your index and middle fingers.",
@@ -503,6 +503,7 @@ function frame() {
   const hands = (result.landmarks || []).map(h => h.map(p => ({ x: 1 - p.x, y: p.y, z: p.z })))  // mirror, like the Python app
     .filter(h => dist(h[0], h[9]) > MIN_HAND);                       // skip tiny fake "hands"
   const assigned = assign(hands);
+  const aspect = video.videoWidth / video.videoHeight || 4 / 3;
   const shown = [], added = [], addInfo = [];
   let bestHold = 0, bestSure = 0, any = false, cutOff = false, bestGuess = null;
   checkLighting(now);
@@ -520,14 +521,15 @@ function frame() {
     slot.missingSince = null;
     if (now - slot.seenSince < SETTLE_MS) { drawHand(pts, null, 0); return; }
     if (offEdge(pts)) { cutOff = true; slot.last = null; slot.trail = []; drawHand(pts, null, 0); return; }  // part of the hand is outside the picture
-    const g = guess(pts);
+    const shape = core.trueShape(pts, aspect);  // the real hand shape, whatever the camera's width and height
+    const g = guess(shape);
     if (g.sure > bestSure) bestGuess = g.letter;
     bestSure = Math.max(bestSure, g.sure);
     let letter = g.sure > SURE ? g.letter : null;
     if (slot.attemptStart === null && g.letter !== slot.added) slot.attemptStart = now;  // the user started a new hand shape
 
     slot.trail = slot.trail.filter(f => now - f.t <= Z_MS);
-    slot.trail.push(core.trailFrame(now, pts));
+    slot.trail.push(core.trailFrame(now, shape));
     const moved = now > slot.cooldownUntil ? detectMotion(slot.trail, now) : null;
     if (moved) {
       // the still letter added at the start of the movement (e.g. I before J) is replaced

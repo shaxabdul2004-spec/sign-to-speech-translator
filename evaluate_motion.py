@@ -3,7 +3,8 @@
 Run after import_contributions.py:   .venv\\Scripts\\python.exe evaluate_motion.py
 Self-test with made-up movements:     .venv\\Scripts\\python.exe evaluate_motion.py --selftest
 
-It reads motion_all.json (every J and Z try recorded on contribute.html), runs the same movement
+It reads data/motion.json (every J and Z try recorded on contribute.html), corrects each try for the
+camera's shape (saved with each try in data/motion.json, like the app does), runs the same movement
 rules as the app (motion.py, the Python copy of docs/core.js), and reports
 - how many J and Z tries were caught, per letter and per person
 - mix-ups (a J read as Z or the other way round)
@@ -66,15 +67,20 @@ def main():
         print("Self-test with made-up movements (5 sizes each, from big to tiny):")
     else:
         try:
-            raw = json.load(open("motion_all.json"))
+            raw = json.load(open("data/motion.json"))
         except OSError:
-            print("No motion_all.json yet: collect files with contribute.html and run import_contributions.py first.")
+            print("No data/motion.json yet: collect files with contribute.html and run import_contributions.py first.")
             return
-        tries = [{"participant": t["participant"], "letter": t["letter"], "frames": [{"t": f["t"], "pts": f["pts"]} for f in t["frames"]]}
-                 for t in raw if len(t["frames"]) >= 10]
-        # the browser saved its own verdict: the Python copy of the rules must agree with it
-        same = sum(detect(t["frames"]) == r.get("detected") for t, r in zip(tries, [r for r in raw if len(r["frames"]) >= 10]))
-        print(f"Python rules agree with the browser on {same} of {len(tries)} tries" + ("" if same == len(tries) else "  (expected if the tries were recorded before the rules changed; otherwise check motion.py against docs/core.js)"))
+        raw = [t for t in raw if len(t["frames"]) >= 10]
+        tries = [{"participant": t["participant"], "letter": t["letter"],
+                  "frames": [{"t": f["t"], "pts": [[x * t["aspect"], y] for x, y, *_ in f["pts"]]} for f in t["frames"]]}
+                 for t in raw]
+        # the browser saved its own verdict when the try was recorded (without the camera-shape correction)
+        uncorrected = sum(detect(t["frames"]) == t.get("detected_live") for t in raw)
+        print(f"Without the camera-shape correction, the Python rules agree with the browser's live verdict on {uncorrected} of {len(raw)} tries"
+              + ("" if uncorrected == len(raw) else " (expected for tries recorded before the rules changed)"))
+        caught_raw = sum(detect(t["frames"]) == t["letter"] for t in raw)
+        print(f"Caught without the correction: {caught_raw} of {len(raw)}; with it: see below")
     if not tries:
         print("No usable tries.")
         return

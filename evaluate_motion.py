@@ -4,7 +4,7 @@ Run after import_contributions.py:   .venv\\Scripts\\python.exe evaluate_motion.
 Self-test with made-up movements:     .venv\\Scripts\\python.exe evaluate_motion.py --selftest
 
 It reads motion_all.json (every J and Z try recorded on contribute.html), runs the same movement
-rules as the app (a copy of detectMotion in docs/index.html), and reports
+rules as the app (motion.py, the Python copy of docs/core.js), and reports
 - how many J and Z tries were caught, per letter and per person
 - mix-ups (a J read as Z or the other way round)
 - a search over the rule settings, suggesting values that catch more tries without mix-ups
@@ -16,72 +16,8 @@ import math
 import sys
 from collections import defaultdict
 
-# The app's current settings (docs/index.html, detectMotion)
-# J: last 1.8 s. Z: last 3 s, pointing shape in at least half the frames, at least 2 sideways strokes on every frame's
-# fingertip, and a clear vertical drop (changed after volunteer tests: the old rule caught 1 of 10 Z tries)
-CURRENT = {"share": 0.7, "j_path": 1.4, "j_drop": 0.5, "j_side": 0.3, "z_share": 0.5, "z_stroke": 0.3, "z_height": 0.35, "z_strokes": 2}
-WINDOW_MS, Z_WINDOW_MS = 1800, 3000
+from motion import CURRENT, detect  # the rules themselves live in motion.py (same as docs/core.js)
 
-
-def dist(a, b):
-    return math.hypot(a[0] - b[0], a[1] - b[1])
-
-
-def is_straight(p, tip, joint):
-    return dist(p[0], p[tip]) > dist(p[0], p[joint]) * 1.15
-
-
-def finger_shape(p):
-    index, middle, ring, pinky = is_straight(p, 8, 6), is_straight(p, 12, 10), is_straight(p, 16, 14), is_straight(p, 20, 18)
-    if pinky and not index and not middle and not ring:
-        return "pinky"
-    if index and not middle and not ring and not pinky:
-        return "index"
-    return None
-
-
-def path_length(points):
-    return sum(dist(points[i - 1], points[i]) for i in range(1, len(points)))
-
-
-def sideways_strokes(points, minimum):
-    strokes, direction, extreme, anchor = 0, 0, points[0][0], points[0][0]
-    for x, _ in points:
-        if direction == 0:
-            if abs(x - anchor) > minimum:
-                direction, extreme = (1 if x > anchor else -1), x
-        elif (x - extreme) * direction > 0:
-            extreme = x
-        elif abs(extreme - x) > minimum:
-            strokes += 1
-            direction, extreme = -direction, x
-    return strokes + (1 if direction else 0)
-
-
-def detect(frames, s=CURRENT):
-    """Same logic as the app (docs/index.html, detectMotion)."""
-    info = [(f["t"], finger_shape(f["pts"]), f["pts"][8][:2], f["pts"][20][:2], dist(f["pts"][0], f["pts"][9])) for f in frames]
-    for end in range(len(info)):
-        t_end = info[end][0]
-        every = [x for x in info[: end + 1] if t_end - x[0] <= Z_WINDOW_MS]
-        trail = [x for x in every if t_end - x[0] <= WINDOW_MS]
-        if len(trail) >= 10:
-            size = sum(x[4] for x in trail) / len(trail)
-            pinky = [x[3] for x in trail if x[1] == "pinky"]
-            if len(pinky) >= len(trail) * s["share"]:
-                drop = max(p[1] for p in pinky) - pinky[0][1]
-                side = abs(pinky[-1][0] - pinky[0][0])
-                if path_length(pinky) > s["j_path"] * size and drop > s["j_drop"] * size and side > s["j_side"] * size:
-                    return "J"
-        if len(every) < 6:
-            continue
-        size = sum(x[4] for x in every) / len(every)
-        if sum(x[1] == "index" for x in every) >= len(every) * s["z_share"]:
-            tips = [x[2] for x in every]
-            height = max(p[1] for p in tips) - min(p[1] for p in tips)
-            if sideways_strokes(tips, s["z_stroke"] * size) >= s["z_strokes"] and height > s["z_height"] * size:
-                return "Z"
-    return None
 
 def score(tries, s):
     caught = sum(detect(t["frames"], s) == t["letter"] for t in tries)
@@ -138,7 +74,7 @@ def main():
                  for t in raw if len(t["frames"]) >= 10]
         # the browser saved its own verdict: the Python copy of the rules must agree with it
         same = sum(detect(t["frames"]) == r.get("detected") for t, r in zip(tries, [r for r in raw if len(r["frames"]) >= 10]))
-        print(f"Python rules agree with the browser on {same} of {len(tries)} tries" + ("" if same == len(tries) else "  (expected if the tries were recorded before the rules changed; otherwise check the copy of detectMotion)"))
+        print(f"Python rules agree with the browser on {same} of {len(tries)} tries" + ("" if same == len(tries) else "  (expected if the tries were recorded before the rules changed; otherwise check motion.py against docs/core.js)"))
     if not tries:
         print("No usable tries.")
         return

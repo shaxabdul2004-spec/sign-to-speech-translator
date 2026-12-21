@@ -1,12 +1,13 @@
-"""The brain of the translator: finds hands, guesses letters, builds words and speaks them.
+"""The brain of the desktop app (app.py): finds hands, guesses letters, builds words and speaks them.
 
-Both app.py (the friendly app window) and translator.py (the simple OpenCV window) use this.
+It uses the same letter model as the website (docs/model.json, through signmodel.py) and the same
+J and Z movement rules (motion.py), so both apps behave the same way.
 """
-import pickle
 import time
 import mediapipe as mp
 from mediapipe.tasks.python import BaseOptions, vision
-from features import normalize
+import motion
+import signmodel
 from speech import say
 from ui import draw_hand, draw_hand_label
 
@@ -19,13 +20,13 @@ FINISH_FRAMES = 45   # frames with no hands before the word is spoken (about 2 s
 
 def new_slot():
     """Memory for one hand: what it showed, for how long, and what was already added."""
-    return {"last": None, "count": 0, "added": None, "missing": 0}
+    return {"last": None, "count": 0, "added": None, "missing": 0, "trail": [], "cooldown_until": 0.0,
+            "last_add_time": 0.0, "last_add_letter": None}
 
 
 class SignTranslator:
     def __init__(self):
-        with open("model.pkl", "rb") as file:
-            self.model = pickle.load(file)
+        self.model = signmodel.load()
         options = vision.HandLandmarkerOptions(
             base_options=BaseOptions(model_asset_path="hand_landmarker.task"),
             running_mode=vision.RunningMode.VIDEO,
@@ -34,7 +35,7 @@ class SignTranslator:
             min_hand_presence_confidence=0.6,
         )
         self.detector = vision.HandLandmarker.create_from_options(options)
-        self.letters = [str(letter) for letter in self.model.classes_]
+        self.letters = sorted(self.model["letters"] + ["J", "Z"])  # J and Z come from the movement rules
         self.slots = [new_slot(), new_slot()]  # slot 0 = left of the screen, slot 1 = right
         self.voice = VOICES[0]
         self.word = ""
@@ -48,12 +49,9 @@ class SignTranslator:
 
     def guess(self, hand):
         """Guess the letter for one hand. The model learned both hands (mirrored copies)."""
-        numbers = []
-        for point in hand:
-            numbers += [point.x, point.y, point.z]
-        chances = self.model.predict_proba([normalize(numbers)])[0]
+        chances = signmodel.predict_proba(self.model, [[point.x, point.y] for point in hand])
         best = chances.argmax()
-        return str(self.model.classes_[best]), chances[best]
+        return self.model["letters"][best], chances[best]
 
     def assign_hands(self, hands):
         """Decide which hand goes into which slot."""
@@ -72,7 +70,8 @@ class SignTranslator:
         """Handle one camera frame (BGR, already mirrored). Draws the hands onto it."""
         rgb = frame[:, :, ::-1].copy()
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-        hands = self.detector.detect_for_video(image, int(time.monotonic() * 1000)).hand_landmarks
+        now = time.monotonic() * 1000
+        hands = self.detector.detect_for_video(image, int(now)).hand_landmarks
         assigned = self.assign_hands(hands)
 
         new_letters = []
@@ -88,16 +87,29 @@ class SignTranslator:
                 slot["missing"] = 0
             else:
                 slot["missing"] += 1
+                slot["trail"] = []
                 if slot["missing"] == LOWER_FRAMES:
                     slot["added"] = None
+
+            moved = self.check_motion(slot, hand, now) if hand else None
+            if moved:
+                letter = moved
+                # the still letter added at the start of the movement (e.g. I before J) is replaced
+                if now - slot["last_add_time"] < motion.Z_WINDOW_MS + 300 and self.word.endswith(slot["last_add_letter"] or "-"):
+                    self.word = self.word[:-1]
+                slot["added"], slot["last"], slot["count"] = moved, moved, HOLD_FRAMES
+                new_letters.append(moved)
+            elif now < slot["cooldown_until"]:
+                letter = slot["added"]
 
             if letter == slot["last"]:
                 slot["count"] += 1
             else:
                 slot["count"] = 0
                 slot["last"] = letter
-            if letter and slot["count"] == HOLD_FRAMES and letter != slot["added"]:
+            if not moved and letter and slot["count"] == HOLD_FRAMES and letter != slot["added"]:
                 slot["added"] = letter
+                slot["last_add_time"], slot["last_add_letter"] = now, letter
                 new_letters.append(letter)
 
             hold = 1.0 if letter and letter == slot["added"] else (slot["count"] / HOLD_FRAMES if letter else 0.0)
@@ -117,6 +129,19 @@ class SignTranslator:
         if self.no_hand_count == FINISH_FRAMES:
             self.speak_word()
         self.status = self.make_status(hands)
+
+    def check_motion(self, slot, hand, now):
+        """J and Z: keep the last 3 seconds of this hand's movement and check the rules (motion.py)."""
+        points = [[point.x, point.y] for point in hand]
+        slot["trail"] = [f for f in slot["trail"] if now - f[0] <= motion.Z_WINDOW_MS]
+        slot["trail"].append(motion.frame_info(now, points))
+        if now < slot["cooldown_until"]:
+            return None
+        found = motion.check(slot["trail"], now)
+        if found:
+            slot["trail"] = []
+            slot["cooldown_until"] = now + 1000
+        return found
 
     def make_status(self, hands):
         """A short hint telling the user what to do next."""

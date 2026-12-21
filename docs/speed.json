@@ -1,0 +1,65 @@
+{
+ "what": "The app's own speed limit: a fake camera that changes hand shape instantly (measure_speed.py). Real signers are slower.",
+ "words": [
+  {
+   "word": "HEY",
+   "seconds": 5.78,
+   "wpm": 8.3
+  },
+  {
+   "word": "BYE",
+   "seconds": 4.83,
+   "wpm": 9.9
+  },
+  {
+   "word": "FEW",
+   "seconds": 4.88,
+   "wpm": 9.8
+  },
+  {
+   "word": "WEB",
+   "seconds": 4.79,
+   "wpm": 10.0
+  },
+  {
+   "word": "LEG",
+   "seconds": 5.49,
+   "wpm": 8.7
+  },
+  {
+   "word": "FLEW",
+   "seconds": 5.69,
+   "wpm": 10.5
+  },
+  {
+   "word": "WELL",
+   "seconds": 6.64,
+   "wpm": 9.0
+  },
+  {
+   "word": "BELL",
+   "seconds": 6.93,
+   "wpm": 8.7
+  },
+  {
+   "word": "YELL",
+   "seconds": 6.81,
+   "wpm": 8.8
+  },
+  {
+   "word": "HELL",
+   "seconds": 7.31,
+   "wpm": 8.2
+  }
+ ],
+ "wpm": 9.1,
+ "letters_per_minute": 35.5,
+ "settings": {
+  "hold_ms": 500,
+  "finish_word_ms": 1500
+ },
+ "typing_reference": {
+  "wpm": 36.2,
+  "source": "Palin et al. 2019, 'How do people type on mobile devices?', MobileHCI"
+ }
+}

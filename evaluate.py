@@ -1,150 +1,164 @@
-"""Measure how well both models work and save the numbers to docs/evaluation.json.
+"""Measure the letter model honestly and save the numbers to docs/evaluation.json.
 
-Run:  .venv\\Scripts\\python.exe evaluate.py
+Run:  .venv\\Scripts\\python.exe evaluate.py      (about 15-20 minutes)
 
-What it reports:
-- the dataset (samples per letter)
-- web model (small neural network, x/y only) and desktop model (Random Forest, x/y/z):
-  accuracy on a held-out 20% test split, on the same hands mirrored (left hand),
-  and 5-fold cross-validation
-- precision / recall / F1 for every letter, and the most common mix-ups
+Uses dataset_all.csv (you + volunteers, from import_contributions.py), or data.csv if that is missing.
+Every test trains the same model as the app (signmodel.fit) on some samples and tests it on others.
+What matters is WHICH samples are held back:
 
-- if dataset_all.csv exists (from import_contributions.py): a participant-independent test,
-  training on everyone except one person and testing on that person (the honest number)
-
-Important: the first three numbers use one person's recordings, and the test split is
-drawn from the same recording sessions, so these numbers are an upper bound.
-They do not show how well the app works for other people.
+1. New person (the headline): train on everyone except one person, test on that person, repeat for
+   each person. This is what a new user can expect.
+2. More people helps: the owner-only model vs. the model trained on everyone else, on each volunteer.
+3. Same people, new moment: each person's frames of each letter are cut into 5 blocks in recording
+   order; test on one block, train on the other four. No test frame has its neighbour in training.
+4. Random frames (for comparison only): a random 20% of frames. The camera records about 30 frames a
+   second, so most test frames have a near-identical neighbour in the training set. This number is
+   inflated, and is shown only to explain why the first three tests are needed.
 """
-import csv
 import json
-import os
 from collections import Counter
 
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import precision_recall_fscore_support
-from sklearn.model_selection import StratifiedKFold, train_test_split
-from sklearn.neural_network import MLPClassifier
+from sklearn.model_selection import train_test_split
 
-from features import normalize
+import signmodel
 
-exec(open("export_web_model.py", encoding="utf-8-sig").read().split("labels = []")[0])  # normalize_xy, augment, mirror, with_mirrors
+OWNER = "P-OWNER"
+BLOCKS = 5
 
-rows = list(csv.reader(open("data.csv")))
-labels = np.array([r[0] for r in rows])
-hands_xyz = [np.array(r[1:], float).reshape(21, 3) for r in rows]
-hands_xy = [h[:, :2] for h in hands_xyz]
-letters = sorted(set(labels))
-
-
-def mirror_xyz(h):
-    m = h.copy()
-    m[:, 0] = 1 - m[:, 0]
-    return m
+people = signmodel.load_people()
+names = list(people)
+all_hands = [h for p in people.values() for h in p["hands"]]
+all_labels = np.array([L for p in people.values() for L in p["labels"]])
+all_person = np.array([name for name, p in people.items() for _ in p["labels"]])
+letters = sorted(set(all_labels))
 
 
-def web_fit(train_hands, train_labels):
-    X, y = augment(*with_mirrors(train_hands, train_labels))
-    return MLPClassifier(hidden_layer_sizes=(96,), max_iter=1500, random_state=42).fit(X, y)
+def accuracy(model, hands, labels):
+    return float((model.predict(signmodel.features(hands)) == np.asarray(labels)).mean())
 
 
-def web_x(hands):
-    return [normalize_xy(h) for h in hands]
+def r4(x):
+    return round(float(x), 4)
 
 
-def desk_fit(train_hands, train_labels):
-    X = [normalize(h) for h in train_hands] + [normalize(mirror_xyz(h)) for h in train_hands]
-    return RandomForestClassifier(n_estimators=100, class_weight="balanced", random_state=42).fit(X, list(train_labels) * 2)
+def near_duplicates():
+    """Frames whose every coordinate is within 0.01 of the frame recorded just before (same person, same letter)."""
+    count = 0
+    for p in people.values():
+        for i in range(1, len(p["labels"])):
+            if p["labels"][i] == p["labels"][i - 1] and np.abs(p["hands"][i] - p["hands"][i - 1]).max() < 0.01:
+                count += 1
+    return count
 
 
-def desk_x(hands):
-    return [normalize(h) for h in hands]
-
-
-def report(name, fit, to_x, hands, mirror_fn):
-    idx = np.arange(len(labels))
-    tr, te = train_test_split(idx, test_size=0.2, stratify=labels, random_state=42)
-    model = fit([hands[i] for i in tr], labels[tr])
-    test = [hands[i] for i in te]
-    pred = model.predict(to_x(test))
-    pred_m = model.predict(to_x([mirror_fn(h) for h in test]))
-    p, r, f, n = precision_recall_fscore_support(labels[te], pred, labels=letters, zero_division=0)
-    confusions = Counter((a, b) for a, b in zip(np.concatenate([labels[te], labels[te]]), np.concatenate([pred, pred_m])) if a != b)
-
-    folds = []
-    for ftr, fte in StratifiedKFold(5, shuffle=True, random_state=0).split(idx, labels):
-        m = fit([hands[i] for i in ftr], labels[ftr])
-        folds.append(float((m.predict(to_x([hands[i] for i in fte])) == labels[fte]).mean()))
-
-    result = {
-        "test_samples": int(len(te)),
-        "accuracy": round(float((pred == labels[te]).mean()), 4),
-        "accuracy_mirrored": round(float((pred_m == labels[te]).mean()), 4),
-        "cv5_mean": round(float(np.mean(folds)), 4),
-        "cv5_std": round(float(np.std(folds)), 4),
-        "per_letter": {L: {"precision": round(float(p[i]), 3), "recall": round(float(r[i]), 3), "f1": round(float(f[i]), 3), "test_samples": int(n[i])} for i, L in enumerate(letters)},
-        "top_confusions": [{"true": a, "predicted": b, "count": c} for (a, b), c in confusions.most_common(6)],
-    }
-    print(f"{name}: test {result['accuracy']:.1%}, mirrored {result['accuracy_mirrored']:.1%}, "
-          f"5-fold {result['cv5_mean']:.1%} ± {result['cv5_std']:.1%}; mix-ups {[(c['true'], c['predicted'], c['count']) for c in result['top_confusions']]}")
-    return result
-
-
-def participant_independent():
-    """The honest test: train on everyone except one person, test on that person, repeat.
-
-    Needs dataset_all.csv from import_contributions.py with at least 2 people.
-    Each person's result shows how well the app would work for a new user it has never seen.
-    """
-    if not os.path.exists("dataset_all.csv"):
-        print("Participant-independent test: skipped (no dataset_all.csv yet - run import_contributions.py)")
-        return None
-    people = {}
-    for r in csv.reader(open("dataset_all.csv")):
-        if len(r) == 67:
-            people.setdefault(r[0], {"hand": r[1], "experience": r[2], "labels": [], "hands": []})
-            people[r[0]]["labels"].append(r[3])
-            people[r[0]]["hands"].append(np.array(r[4:], float).reshape(21, 3)[:, :2])
-    if len(people) < 2:
-        print(f"Participant-independent test: skipped (only {len(people)} person in dataset_all.csv)")
-        return None
-    results, confusions = [], Counter()
-    for test_person, info in people.items():
-        train_h, train_y = [], []
-        for person, other in people.items():
-            if person != test_person:
-                train_h += other["hands"]; train_y += other["labels"]
-        model = web_fit(train_h, np.array(train_y))
+def new_person():
+    """1. Train on everyone except one person, test on that person."""
+    results, truth_all, pred_all, models = [], [], [], {}
+    for test in names:
+        train = all_person != test
+        model = signmodel.fit([h for h, k in zip(all_hands, train) if k], all_labels[train])
+        models[test] = model
+        info = people[test]
         truth = np.array(info["labels"])
-        known = np.isin(truth, model.classes_)  # letters nobody else recorded cannot be tested
-        pred = model.predict(web_x([h for h, k in zip(info["hands"], known) if k]))
-        acc = float((pred == truth[known]).mean()) if known.any() else float("nan")
-        per_letter = {L: round(float((pred[truth[known] == L] == L).mean()), 3) for L in sorted(set(truth[known]))}
-        confusions.update((a, b) for a, b in zip(truth[known], pred) if a != b)
-        results.append({"participant": test_person, "hand": info["hand"], "experience": info["experience"],
-                        "samples": int(known.sum()), "accuracy": round(acc, 4), "per_letter": per_letter})
-        print(f"  trained without {test_person:10} -> accuracy on {test_person}: {acc:.1%} ({known.sum()} samples)")
+        known = np.isin(truth, model.classes_)  # a letter nobody else recorded cannot be tested
+        pred = model.predict(signmodel.features([h for h, k in zip(info["hands"], known) if k]))
+        truth = truth[known]
+        acc = float((pred == truth).mean())
+        truth_all += list(truth); pred_all += list(pred)
+        results.append({"participant": test, "hand": info["hand"], "experience": info["experience"], "samples": int(known.sum()),
+                        "accuracy": r4(acc), "per_letter": {L: round(float((pred[truth == L] == L).mean()), 3) for L in sorted(set(truth))}})
+        print(f"  1. trained without {test:8} -> {acc:.1%} on {test} ({known.sum()} samples)", flush=True)
     accs = [r["accuracy"] for r in results]
-    summary = {"people": len(results), "mean_accuracy": round(float(np.mean(accs)), 4), "worst_accuracy": round(float(min(accs)), 4),
-               "best_accuracy": round(float(max(accs)), 4), "results": results,
+    p, r, f, n = precision_recall_fscore_support(truth_all, pred_all, labels=letters, zero_division=0)
+    confusions = Counter((a, b) for a, b in zip(truth_all, pred_all) if a != b)
+    summary = {"people": len(results), "mean_accuracy": r4(np.mean(accs)), "worst_accuracy": r4(min(accs)), "best_accuracy": r4(max(accs)),
+               "results": results,
+               "per_letter": {L: {"precision": round(float(p[i]), 3), "recall": round(float(r[i]), 3), "f1": round(float(f[i]), 3), "samples": int(n[i])}
+                              for i, L in enumerate(letters)},
                "top_confusions": [{"true": a, "predicted": b, "count": c} for (a, b), c in confusions.most_common(8)]}
-    print(f"Participant-independent (web model): mean {summary['mean_accuracy']:.1%}, worst {summary['worst_accuracy']:.1%}, people {len(results)}")
-    return summary
+    print(f"1. New person: mean {summary['mean_accuracy']:.1%} (worst {summary['worst_accuracy']:.1%}, best {summary['best_accuracy']:.1%})", flush=True)
+    return summary, models
 
 
-counts = Counter(labels)
+def more_people(new_person_summary):
+    """2. Does data from more people help? Owner-only model vs. everyone-else model, on each volunteer."""
+    volunteers = [n for n in names if n != OWNER]
+    if OWNER not in people or not volunteers:
+        return None
+    owner = people[OWNER]
+    model = signmodel.fit(owner["hands"], np.array(owner["labels"]))
+    owner_only = {}
+    for v in volunteers:
+        keep = np.isin(people[v]["labels"], model.classes_)
+        owner_only[v] = r4(accuracy(model, [h for h, k in zip(people[v]["hands"], keep) if k], np.array(people[v]["labels"])[keep]))
+    everyone_else = {r["participant"]: r["accuracy"] for r in new_person_summary["results"] if r["participant"] in volunteers}
+    out = {"volunteers": volunteers, "owner_only": owner_only, "everyone_else": everyone_else,
+           "mean_owner_only": r4(np.mean(list(owner_only.values()))), "mean_everyone_else": r4(np.mean(list(everyone_else.values())))}
+    print(f"2. More people: owner only {out['mean_owner_only']:.1%} -> everyone else {out['mean_everyone_else']:.1%} on volunteers", flush=True)
+    return out
+
+
+def same_people_new_moment():
+    """3. Cut each person's frames of each letter into blocks in recording order; test on one block at a time."""
+    block = np.zeros(len(all_labels), int)
+    start = 0
+    for name in names:
+        labels = np.array(people[name]["labels"])
+        for L in sorted(set(labels)):
+            idx = np.flatnonzero(labels == L) + start
+            for b, part in enumerate(np.array_split(idx, BLOCKS)):
+                block[part] = b
+        start += len(labels)
+    folds, per_person = [], {n: [] for n in names}
+    for b in range(BLOCKS):
+        test = block == b
+        model = signmodel.fit([h for h, k in zip(all_hands, ~test) if k], all_labels[~test])
+        pred = model.predict(signmodel.features([h for h, k in zip(all_hands, test) if k]))
+        folds.append(float((pred == all_labels[test]).mean()))
+        for n in names:
+            mine = all_person[test] == n
+            per_person[n].append(float((pred[mine] == all_labels[test][mine]).mean()))
+        print(f"  3. block {b + 1}/{BLOCKS}: {folds[-1]:.1%}", flush=True)
+    out = {"blocks": BLOCKS, "mean_accuracy": r4(np.mean(folds)), "std": r4(np.std(folds)),
+           "per_person": {n: r4(np.mean(v)) for n, v in per_person.items()}}
+    print(f"3. Same people, new moment: {out['mean_accuracy']:.1%} ± {out['std']:.1%}", flush=True)
+    return out
+
+
+def random_frames():
+    """4. For comparison only: a random 20% of frames (inflated by near-identical neighbouring frames)."""
+    idx = np.arange(len(all_labels))
+    tr, te = train_test_split(idx, test_size=0.2, stratify=all_labels, random_state=42)
+    model = signmodel.fit([all_hands[i] for i in tr], all_labels[tr])
+    acc = accuracy(model, [all_hands[i] for i in te], all_labels[te])
+    print(f"4. Random frames (inflated): {acc:.1%}", flush=True)
+    return {"accuracy": r4(acc), "test_samples": int(len(te)),
+            "note": "Inflated: most test frames have a near-identical neighbouring frame in the training set. For comparison only."}
+
+
+counts = Counter(all_labels)
+dataset = {
+    "people": len(people),
+    "samples": int(len(all_labels)),
+    "letters": len(letters),
+    "near_duplicate_frames": near_duplicates(),
+    "participants": [{"participant": n, "hand": p["hand"], "experience": p["experience"], "samples": len(p["labels"]),
+                      "letters": len(set(p["labels"]))} for n, p in people.items()],
+    "per_letter": {L: int(counts[L]) for L in letters},
+    "features_per_sample": 42,
+}
+print(f"{dataset['samples']} samples from {dataset['people']} people; {dataset['near_duplicate_frames']} frames are near-copies of the frame before")
+pi, _ = new_person() if len(people) >= 2 else (None, None)
 out = {
-    "dataset": {
-        "samples": len(labels),
-        "letters": len(letters),
-        "per_letter": {L: counts[L] for L in letters},
-        "features_per_sample": 63,
-        "signers": 1,
-    },
-    "web_model": report("Web model (MLP, x/y)", web_fit, web_x, hands_xy, mirror),
-    "desktop_model": report("Desktop model (Random Forest, x/y/z)", desk_fit, desk_x, hands_xyz, mirror_xyz),
-    "participant_independent": participant_independent(),
+    "dataset": dataset,
+    "model": {"type": "neural network (MLP)", "inputs": 42, "hidden": signmodel.HIDDEN, "outputs": len(letters),
+              "file": "docs/model.json", "used_by": ["web app", "desktop app"]},
+    "new_person": pi,
+    "more_people": more_people(pi) if pi else None,
+    "same_people_new_moment": same_people_new_moment(),
+    "random_frames": random_frames(),
 }
 with open("docs/evaluation.json", "w") as file:
     json.dump(out, file, indent=1)

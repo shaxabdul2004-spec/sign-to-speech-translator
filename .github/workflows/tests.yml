@@ -1,0 +1,21 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python packages
+        run: pip install -r requirements-dev.txt
+      - name: Install the test browser
+        run: python -m playwright install --with-deps chromium
+      - name: Run the tests (Python + the real web app in a browser)
+        run: python -m pytest -v

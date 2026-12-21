@@ -7,9 +7,7 @@
 <title>Help train SignSpeak AI</title>
 <meta name="description" content="Record your hand signs to help SignSpeak AI recognise the ASL alphabet for more people. Only hand-point numbers are saved – no video, no photos.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <script>try{const t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch{}</script>
 <script>/* language: hide the page until its translation has loaded (at most 2.5 s), so no English flashes */(function(){try{var L=localStorage.getItem("lang");if(!L){var P=navigator.languages||[navigator.language||"en"];for(var i=0;i<P.length;i++){var c=(P[i]||"").slice(0,2).toLowerCase();if(c==="in")c="id";if("en zh hi es ar fr bn pt ru id ur uz".split(" ").indexOf(c)>=0){L=c;break}}}if(L&&L!=="en"){var H=document.documentElement;H.classList.add("i18n-wait");if(L==="ar"||L==="ur")H.dir="rtl";setTimeout(function(){H.classList.remove("i18n-wait")},2500)}}catch(e){}})()</script>
 <style>.i18n-wait body{visibility:hidden}</style>
@@ -171,7 +169,7 @@ header [data-lang-slot]+a{margin-left:12px}
   <section id="stepIntro" aria-labelledby="h1">
     <div class="card">
       <h1 id="h1">Help train SignSpeak AI</h1>
-      <p class="lead">SignSpeak AI was trained on only one person’s hands, so it makes more mistakes with other people. By recording the ASL alphabet with your hands (about 6 minutes), you help it work for everyone.</p>
+      <p class="lead">SignSpeak AI has learned from only a few people’s hands so far, so it makes more mistakes with new people. By recording the ASL alphabet with your hands (about 6 minutes), you help it work for everyone.</p>
       <div class="story" id="story" role="progressbar" aria-label="Walkthrough watched" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
       <div class="demo" role="region" aria-label="How it works, step by step">
         <div class="phone" aria-hidden="true">
@@ -292,6 +290,7 @@ header [data-lang-slot]+a{margin-left:12px}
 
 <script src="i18n.js"></script>
 <script type="module">
+import * as core from "./core.js";
 
 const $ = id => document.getElementById(id);
 const STATIC = "ABCDEFGHIKLMNOPQRSTUVWXY".split("");     // 24 hand shapes
@@ -440,10 +439,10 @@ async function fetchWithProgress(url) {
 const trackerReady = (async () => {
   try {
     const [{ HandLandmarker, FilesetResolver }, handModel] = await Promise.all([
-      import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs"),
-      fetchWithProgress("https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"),
+      import("./vendor/mediapipe/vision_bundle.mjs"),
+      fetchWithProgress("models/hand_landmarker.task"),
     ]);
-    const files = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+    const files = await FilesetResolver.forVisionTasks(new URL("vendor/mediapipe/wasm", location.href).href);
     landmarker = await HandLandmarker.createFromOptions(files, {
       baseOptions: { modelAssetBuffer: handModel },
       runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5,
@@ -509,44 +508,13 @@ function drawHand(pts) {
   for (const [x, y] of xy) { ctx.beginPath(); ctx.arc(x, y, Math.max(4, W / 140), 0, 7); ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#3b82f6"; ctx.stroke(); }
 }
 
-/* ---------- J and Z: same movement rules as the app, to measure how often they are detected ---------- */
-const isStraight = (p, tip, joint) => dist(p[0], p[tip]) > dist(p[0], p[joint]) * 1.15;
-function fingerShape(p) {
-  const index = isStraight(p, 8, 6), middle = isStraight(p, 12, 10), ring = isStraight(p, 16, 14), pinky = isStraight(p, 20, 18);
-  if (pinky && !index && !middle && !ring) return "pinky";
-  if (index && !middle && !ring && !pinky) return "index";
-  return null;
-}
-const pathLength = pts => pts.slice(1).reduce((s, p, i) => s + dist(pts[i], p), 0);
-function sidewaysStrokes(points, minimum) {
-  let strokes = 0, direction = 0, extreme = points[0].x; const anchor = points[0].x;
-  for (const { x } of points) {
-    if (direction === 0) { if (Math.abs(x - anchor) > minimum) { direction = Math.sign(x - anchor); extreme = x; } }
-    else if ((x - extreme) * direction > 0) extreme = x;
-    else if (Math.abs(extreme - x) > minimum) { strokes++; direction = -direction; extreme = x; }
-  }
-  return strokes + (direction !== 0 ? 1 : 0);
-}
-function detectMotion(frames) {  // frames: [{t, pts}] — same rules as the app
-  for (let end = 0; end < frames.length; end++) {
-    const t = frames[end].t;
-    const all = frames.filter(f => f.t <= t && t - f.t <= 3000).map(f => ({ t: f.t, shape: fingerShape(f.pts), index: f.pts[8], pinky: f.pts[20], size: dist(f.pts[0], f.pts[9]) }));
-    const trail = all.filter(f => t - f.t <= 1800);
-    if (trail.length >= 10) {
-      const size = trail.reduce((s, f) => s + f.size, 0) / trail.length;
-      const pinky = trail.filter(f => f.shape === "pinky").map(f => f.pinky);
-      if (pinky.length >= trail.length * 0.7) {
-        const drop = Math.max(...pinky.map(p => p.y)) - pinky[0].y, sideways = Math.abs(pinky.at(-1).x - pinky[0].x);
-        if (pathLength(pinky) > 1.4 * size && drop > 0.5 * size && sideways > 0.3 * size) return "J";
-      }
-    }
-    if (all.length < 6) continue;
-    const size = all.reduce((s, f) => s + f.size, 0) / all.length;
-    if (all.filter(f => f.shape === "index").length >= all.length * 0.5) {
-      const tips = all.map(f => f.index);
-      const height = Math.max(...tips.map(p => p.y)) - Math.min(...tips.map(p => p.y));
-      if (sidewaysStrokes(tips, 0.3 * size) >= 2 && height > 0.35 * size) return "Z";
-    }
+/* ---------- J and Z: the app's own movement rules (core.js), to measure how often they are detected ---------- */
+function detectMotion(frames) {  // frames: [{t, pts}], one whole recorded try
+  const trail = [];
+  for (const f of frames) {
+    trail.push(core.trailFrame(f.t, f.pts));
+    const found = core.detectMotion(trail, f.t);
+    if (found) return found;
   }
   return null;
 }
